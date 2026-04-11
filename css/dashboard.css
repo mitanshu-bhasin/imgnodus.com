@@ -555,3 +555,19 @@ td {
         font-size: 1.25rem;
     }
 }
+
+/* ===== BYOS / Storage Responsive ===== */
+@media (max-width: 900px) {
+    .byos-grid { grid-template-columns: 1fr !important; }
+    .storage-how-grid { grid-template-columns: 1fr 1fr !important; }
+}
+
+@media (max-width: 560px) {
+    .storage-how-grid { grid-template-columns: 1fr !important; }
+}
+
+@keyframes ping {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.4); }
+}
+
