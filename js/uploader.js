@@ -44,10 +44,37 @@ async function convertToWebP(file) {
  * Uploads an image to Firebase Storage and records it in Firestore
  * @param {File} file - The image file to upload
  * @param {string} folder - The folder path (default: 'root')
+ * @param {boolean} useApi - Whether to use the ImgNodus API (for BYOS)
+ * @param {string} apiKey - API key to use (if useApi is true)
  */
-export async function uploadImage(file, folder = 'root') {
+export async function uploadImage(file, folder = 'root', useApi = false, apiKey = null) {
     const user = auth.currentUser;
     if (!user) throw new Error("Not authenticated");
+
+    if (useApi && apiKey) {
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('folder', folder === 'root' ? '' : folder);
+        
+        const response = await fetch('https://imgnodus-api-411853553644.us-central1.run.app/v1/upload', {
+            method: 'POST',
+            headers: { 'X-API-Key': apiKey },
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.error || 'API Upload failed');
+        }
+        
+        const res = await response.json();
+        return { 
+            url: res.data.url, 
+            name: res.data.fileName, 
+            size: res.data.optimizedSize, 
+            folder: res.data.folder 
+        };
+    }
 
     // 1. Convert to WebP
     const webpBlob = await convertToWebP(file);

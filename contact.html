@@ -75,28 +75,44 @@
     </style>
     <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 </head>
-<body class="bg-mesh text-main">
+<body>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
     <nav class="navbar">
         <div class="container nav-container">
             <a href="index.html" class="logo">
                 <img src="assets/logo.png" alt="ImgNodus Logo">
                 ImgNodus
             </a>
-            <div class="nav-links">
-                <a href="index.html" class="nav-item">Home</a>
-                <a href="docs.html" class="nav-item">Developers</a>
-                <a href="login.html" class="btn btn-secondary">Login</a>
-                <a href="signup.html" class="btn btn-primary">Sign Up</a>
+            <div class="nav-links" id="navLinks">
+                <div class="mobile-nav-top">
+                    <a href="index.html" class="logo"><img src="assets/logo.png" alt="ImgNodus"> ImgNodus</a>
+                    <button class="btn" id="closeMenuBtn" style="padding:0;background:transparent;border:none;color:var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button>
+                </div>
+                <div class="mobile-nav-body">
+                    <a href="index.html" class="mobile-nav-item"><i data-lucide="home" size="20"></i> Home</a>
+                    <a href="docs.html" class="mobile-nav-item"><i data-lucide="book-open" size="20"></i> Developers</a>
+                    <a href="index.html#pricing" class="mobile-nav-item"><i data-lucide="credit-card" size="20"></i> Pricing</a>
+                    <a href="contact.html" class="mobile-nav-item active"><i data-lucide="mail" size="20"></i> Contact</a>
+                </div>
+                <div class="mobile-nav-footer">
+                    <a href="signup.html" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started Free</a>
+                </div>
+                <a href="index.html" class="nav-item desktop-only">Home</a>
+                <a href="docs.html" class="nav-item desktop-only">Developers</a>
+                <a href="index.html#pricing" class="nav-item desktop-only">Pricing</a>
+                <div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;">
+                    <a href="login.html" class="btn btn-secondary">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
             </div>
-        </div>
-    <button class="mobile-menu-btn" id="mobileMenuBtn" style="position:absolute; right: 2rem; top: 1.5rem;"><i data-lucide="menu" size="24"></i></button>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
         </div>
     </nav>
 
     <header class="contact-hero">
         <div class="container">
             <h1>Get in <span>Touch</span></h1>
-            <p style="color: #64748b; max-width: 600px; margin: 0 auto; font-size: 1.25rem;">Have questions? Our engineering team is ready to help you scale.</p>
+            <p style="color:#64748b;max-width:600px;margin:0 auto;font-size:1.25rem;">Have questions? Our engineering team is ready to help you scale.</p>
         </div>
     </header>
 
@@ -106,28 +122,38 @@
                 <div class="info-item">
                     <div class="info-icon"><i data-lucide="mail"></i></div>
                     <div>
-                        <h4 style="color: #0f172a; margin-bottom: 0.25rem;">Email Us</h4>
-                        <p style="color: #64748b;">support@imgnodus.com</p>
+                        <h4 style="color:#0f172a;margin-bottom:0.25rem;">Email Us</h4>
+                        <p style="color:#64748b;">support@imgnodus.com</p>
                     </div>
                 </div>
                 <div class="info-item">
                     <div class="info-icon"><i data-lucide="map-pin"></i></div>
                     <div>
-                        <h4 style="color: #0f172a; margin-bottom: 0.25rem;">Visit Us</h4>
-                        <p style="color: #64748b;">Nodal Hub, Bangalore, India</p>
+                        <h4 style="color:#0f172a;margin-bottom:0.25rem;">Visit Us</h4>
+                        <p style="color:#64748b;">Nodal Hub, Bangalore, India</p>
                     </div>
                 </div>
                 <div class="info-item">
                     <div class="info-icon"><i data-lucide="message-square"></i></div>
                     <div>
-                        <h4 style="color: #0f172a; margin-bottom: 0.25rem;">Live Chat</h4>
-                        <p style="color: #64748b;">Available 24/7 for Pro users</p>
+                        <h4 style="color:#0f172a;margin-bottom:0.25rem;">Live Chat</h4>
+                        <p style="color:#64748b;">Available 24/7 for Pro users</p>
+                    </div>
+                </div>
+                <div style="margin-top:2rem;padding-top:2rem;border-top:1px solid #e2e8f0;">
+                    <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Follow Us</p>
+                    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                        <a href="https://instagram.com/imgnodus" class="social-btn" title="Instagram"><i data-lucide="instagram" size="18"></i></a>
+                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn"><i data-lucide="linkedin" size="18"></i></a>
+                        <a href="https://twitter.com/imgnodus" class="social-btn" title="X (Twitter)"><i data-lucide="twitter" size="18"></i></a>
+                        <a href="https://facebook.com/imgnodus" class="social-btn" title="Facebook"><i data-lucide="facebook" size="18"></i></a>
+                        <a href="https://youtube.com/@imgnodus" class="social-btn" title="YouTube"><i data-lucide="youtube" size="18"></i></a>
                     </div>
                 </div>
             </div>
 
             <form class="contact-form">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;">
                     <div class="form-group">
                         <label>First Name</label>
                         <input type="text" class="form-input" placeholder="Mitanshu">
@@ -143,21 +169,74 @@
                 </div>
                 <div class="form-group">
                     <label>How can we help?</label>
-                    <textarea class="form-input" style="height: 150px; resize: none;" placeholder="Tell us about your infrastructure needs..."></textarea>
+                    <textarea class="form-input" style="height:150px;resize:none;" placeholder="Tell us about your infrastructure needs..."></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1.25rem;">Send Message</button>
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:1.25rem;">Send Message <i data-lucide="send" size="16"></i></button>
             </form>
         </div>
     </main>
 
+    <!-- Footer -->
     <footer class="footer">
-        <div class="container" style="text-align: center; padding: 4rem 0;">
-            <p style="font-size: 0.875rem; color: #94a3b8;">© 2026 ImgNodus. Dedicated to visual excellence.</p>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brands-col">
+                    <a href="index.html" class="logo" style="margin-bottom:1.5rem;">
+                        <img src="assets/logo.png" alt="ImgNodus Logo"> ImgNodus
+                    </a>
+                    <p>The nodal architecture behind India's next hundred million developers. Built for speed, scaled for global demand.</p>
+                    <div class="footer-partners" style="margin-top:2rem;">
+                        <span style="display:block;font-size:0.75rem;color:var(--on-surface-muted);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;">Infrastructure Powered By</span>
+                        <div style="display:flex;gap:1.5rem;filter:grayscale(1) opacity(0.6);">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/9/94/Cloudflare_Logo.png" alt="Cloudflare" style="height:20px;">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg" alt="Google Cloud" style="height:20px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Product</h4>
+                    <a href="index.html#playground">API Playground</a>
+                    <a href="docs.html">Documentation</a>
+                    <a href="index.html#pricing">Pricing</a>
+                    <a href="#">Network Status</a>
+                    <a href="contact.html">Support</a>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Connect</h4>
+                    <a href="tel:+918076108584" style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:var(--primary);"><i data-lucide="phone" size="16"></i> +91 8076108584</a>
+                    <a href="mailto:support@imgnodus.com">support@imgnodus.com</a>
+                    <div style="display:flex;gap:1rem;margin-top:2rem;">
+                        <a href="https://instagram.com/imgnodus" class="social-btn" title="Instagram"><i data-lucide="instagram" size="20"></i></a>
+                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn"><i data-lucide="linkedin" size="20"></i></a>
+                        <a href="https://twitter.com/imgnodus" class="social-btn" title="X (Twitter)"><i data-lucide="twitter" size="20"></i></a>
+                        <a href="https://facebook.com/imgnodus" class="social-btn" title="Facebook"><i data-lucide="facebook" size="20"></i></a>
+                        <a href="https://youtube.com/@imgnodus" class="social-btn" title="YouTube"><i data-lucide="youtube" size="20"></i></a>
+                    </div>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Ecosystem</h4>
+                    <ul class="footer-links" style="list-style:none;padding:0;">
+                        <li><a href="sdk/react.html">React Component</a></li>
+                        <li><a href="sdk/nextjs.html">Next.js SDK</a></li>
+                        <li><a href="sdk/vite.html">Vite Plugin</a></li>
+                        <li><a href="sdk/svelte.html">Svelte Bridge</a></li>
+                        <li><a href="sdk/astro.html">Astro Loader</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div style="padding-top:2.5rem;border-top:1px solid rgba(173,198,255,0.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;">
+                <p style="font-size:0.75rem;color:var(--outline);">© 2026 ImgNodus by Explyra. All rights reserved.</p>
+                <div style="display:flex;gap:1.5rem;">
+                    <a href="reports.html" style="font-size:0.75rem;color:var(--error);text-decoration:none;display:flex;align-items:center;gap:4px;"><i data-lucide="shield-alert" size="12"></i> Report Abuse</a>
+                    <a href="privacy.html" style="font-size:0.75rem;color:var(--outline);text-decoration:none;">Privacy Policy</a>
+                    <a href="terms.html" style="font-size:0.75rem;color:var(--outline);text-decoration:none;">Terms of Service</a>
+                </div>
+            </div>
         </div>
     </footer>
 
-    <script>
-        lucide.createIcons();
-    </script>
+    <script src="js/main.js"></script>
+    <script>lucide.createIcons();</script>
 </body>
 </html>
+

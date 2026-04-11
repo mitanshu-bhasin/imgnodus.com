@@ -4,40 +4,177 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Terms of Use | ImgNodus</title>
+    <meta name="description" content="Read the Terms of Use for ImgNodus — India's fastest image infrastructure platform.">
     <link rel="stylesheet" href="css/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; background: #ffffff; color: #172b4d; padding: 4rem 2rem; max-width: 800px; margin: auto; }
-        h1 { font-size: 2.5rem; margin-bottom: 2rem; }
-        h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; }
-        p, li { line-height: 1.7; color: #42526e; margin-bottom: 1rem; }
+        .legal-hero {
+            padding: 10rem 0 4rem;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(77,142,255,0.07) 0%, transparent 100%);
+        }
+        .legal-hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 0.75rem; }
+        .legal-hero h1 span { background: linear-gradient(135deg, var(--primary), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .legal-body {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem 8rem;
+        }
+        .legal-body h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--on-surface);
+            margin: 2.5rem 0 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .legal-body p, .legal-body li {
+            color: var(--on-surface-variant);
+            line-height: 1.8;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+        .legal-body ul { padding-left: 1.5rem; }
+        .legal-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(77,142,255,0.1);
+            color: var(--primary);
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
     </style>
-    <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 </head>
 <body>
-    <a href="index.html" style="color: #2563eb; text-decoration: none; font-weight: 600;">&larr; Back to ImgNodus</a>
-    <h1>Terms of Use</h1>
-    <p>Last updated: April 12, 2026</p>
-    
-    <h2>1. Acceptance of Terms</h2>
-    <p>By accessing or using the ImgNodus service, you agree to be bound by these Terms of Use and our Privacy Policy.</p>
-    
-    <h2>2. Use of the Service</h2>
-    <p>You may use our service only for lawful purposes. You are responsible for any content you upload, including ensuring you have the necessary rights and permissions to do so.</p>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <img src="assets/logo.png" alt="ImgNodus Logo">
+                ImgNodus
+            </a>
+            <div class="nav-links" id="navLinks">
+                <div class="mobile-nav-top">
+                    <a href="index.html" class="logo"><img src="assets/logo.png" alt="ImgNodus"> ImgNodus</a>
+                    <button class="btn" id="closeMenuBtn" style="padding:0;background:transparent;border:none;color:var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button>
+                </div>
+                <div class="mobile-nav-body">
+                    <a href="index.html" class="mobile-nav-item"><i data-lucide="home" size="20"></i> Home</a>
+                    <a href="docs.html" class="mobile-nav-item"><i data-lucide="book-open" size="20"></i> Developers</a>
+                    <a href="index.html#pricing" class="mobile-nav-item"><i data-lucide="credit-card" size="20"></i> Pricing</a>
+                </div>
+                <div class="mobile-nav-footer">
+                    <a href="signup.html" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started Free</a>
+                </div>
+                <a href="index.html" class="nav-item desktop-only">Home</a>
+                <a href="docs.html" class="nav-item desktop-only">Developers</a>
+                <a href="index.html#pricing" class="nav-item desktop-only">Pricing</a>
+                <div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;">
+                    <a href="login.html" class="btn btn-secondary">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
+        </div>
+    </nav>
 
-    <h2>3. API Usage</h2>
-    <p>You agree not to abuse the API, including attempting to circumvent rate limits or usage restrictions. We reserve the right to revoke API access at any time.</p>
-    
-    <h2>4. Limitation of Liability</h2>
-    <p>ImgNodus shall not be liable for any indirect, incidental, special, consequential or punitive damages resulting from your use of or inability to use the service.</p>
+    <header class="legal-hero">
+        <div class="container">
+            <h1>Terms of <span>Use</span></h1>
+            <p style="color:var(--on-surface-variant);max-width:520px;margin:0 auto;">Please read these terms carefully before using ImgNodus.</p>
+        </div>
+    </header>
 
-    <script>
-        const mobBtn = document.getElementById('mobileMenuBtn');
-        const navLks = document.querySelector('.nav-links');
-        if(mobBtn && navLks) {
-            mobBtn.addEventListener('click', () => {
-                navLks.classList.toggle('active');
-            });
-        }
-    </script>
+    <div class="legal-body">
+        <div class="legal-meta"><i data-lucide="calendar" size="14"></i> Last updated: April 12, 2026</div>
+
+        <h2>1. Acceptance of Terms</h2>
+        <p>By accessing or using the ImgNodus service, you agree to be bound by these Terms of Use and our Privacy Policy. If you do not agree, please do not use the service.</p>
+
+        <h2>2. Use of the Service</h2>
+        <p>You may use our service only for lawful purposes. You are responsible for any content you upload, including ensuring you have the necessary rights and permissions to do so.</p>
+        <ul>
+            <li>Do not upload content that violates intellectual property rights.</li>
+            <li>Do not use the service for illegal, harmful, or abusive purposes.</li>
+            <li>Do not attempt to reverse-engineer or exploit our infrastructure.</li>
+        </ul>
+
+        <h2>3. API Usage</h2>
+        <p>You agree not to abuse the API, including attempting to circumvent rate limits or usage restrictions. We reserve the right to revoke API access at any time for violations. Each API key is for single-account use only and must not be shared publicly.</p>
+
+        <h2>4. Data & Privacy</h2>
+        <p>We store your uploaded images securely on Google Cloud Platform. Images uploaded without authentication are automatically deleted after 1 hour. Authenticated user images are retained per your chosen plan. See our <a href="privacy.html" style="color:var(--primary);">Privacy Policy</a> for full details.</p>
+
+        <h2>5. Limitation of Liability</h2>
+        <p>ImgNodus shall not be liable for any indirect, incidental, special, consequential or punitive damages resulting from your use of or inability to use the service. The service is provided "as is" without warranties of any kind.</p>
+
+        <h2>6. Modifications</h2>
+        <p>We reserve the right to modify these Terms at any time. Continued use of the service after changes constitutes acceptance of the new terms. We will notify users of significant changes via email.</p>
+
+        <h2>7. Contact</h2>
+        <p>Questions about these Terms? Email us at <a href="mailto:legal@imgnodus.com" style="color:var(--primary);">legal@imgnodus.com</a>.</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brands-col">
+                    <a href="index.html" class="logo" style="margin-bottom:1.5rem;">
+                        <img src="assets/logo.png" alt="ImgNodus Logo"> ImgNodus
+                    </a>
+                    <p>The nodal architecture behind India's next hundred million developers. Built for speed, scaled for global demand.</p>
+                    <div class="footer-partners" style="margin-top:2rem;">
+                        <span style="display:block;font-size:0.75rem;color:var(--on-surface-muted);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;">Infrastructure Powered By</span>
+                        <div style="display:flex;gap:1.5rem;filter:grayscale(1) opacity(0.6);">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/9/94/Cloudflare_Logo.png" alt="Cloudflare" style="height:20px;">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg" alt="Google Cloud" style="height:20px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Product</h4>
+                    <a href="index.html#playground">API Playground</a>
+                    <a href="docs.html">Documentation</a>
+                    <a href="index.html#pricing">Pricing</a>
+                    <a href="#">Network Status</a>
+                    <a href="contact.html">Support</a>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Connect</h4>
+                    <a href="tel:+918076108584" style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:var(--primary);"><i data-lucide="phone" size="16"></i> +91 8076108584</a>
+                    <a href="mailto:support@imgnodus.com">support@imgnodus.com</a>
+                    <div style="display:flex;gap:1rem;margin-top:2rem;">
+                        <a href="https://instagram.com/imgnodus" class="social-btn" title="Instagram"><i data-lucide="instagram" size="20"></i></a>
+                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn"><i data-lucide="linkedin" size="20"></i></a>
+                        <a href="https://twitter.com/imgnodus" class="social-btn" title="X (Twitter)"><i data-lucide="twitter" size="20"></i></a>
+                        <a href="https://facebook.com/imgnodus" class="social-btn" title="Facebook"><i data-lucide="facebook" size="20"></i></a>
+                        <a href="https://youtube.com/@imgnodus" class="social-btn" title="YouTube"><i data-lucide="youtube" size="20"></i></a>
+                    </div>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Legal</h4>
+                    <a href="terms.html" style="color:var(--primary);font-weight:600;">Terms of Use</a>
+                    <a href="privacy.html">Privacy Policy</a>
+                    <a href="reports.html">Report Abuse</a>
+                </div>
+            </div>
+            <div style="padding-top:2.5rem;border-top:1px solid rgba(173,198,255,0.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;">
+                <p style="font-size:0.75rem;color:var(--outline);">© 2026 ImgNodus by Explyra. All rights reserved.</p>
+                <div style="display:flex;gap:1.5rem;">
+                    <a href="reports.html" style="font-size:0.75rem;color:var(--error);text-decoration:none;display:flex;align-items:center;gap:4px;"><i data-lucide="shield-alert" size="12"></i> Report Abuse</a>
+                    <a href="privacy.html" style="font-size:0.75rem;color:var(--outline);text-decoration:none;">Privacy Policy</a>
+                    <a href="terms.html" style="font-size:0.75rem;color:var(--primary);text-decoration:none;">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>lucide.createIcons();</script>
 </body>
 </html>

@@ -22,6 +22,7 @@
                 <a href="#" class="nav-item active" data-section="home"><i data-lucide="layout-dashboard"></i> Dashboard</a>
                 <a href="#" class="nav-item" data-section="images"><i data-lucide="image"></i> My Images</a>
                 <a href="#" class="nav-item" data-section="api-keys"><i data-lucide="key"></i> API Keys</a>
+                <a href="#" class="nav-item" data-section="storage"><i data-lucide="database"></i> Connect Storage</a>
                 <a href="#" class="nav-item" data-section="settings"><i data-lucide="settings"></i> Settings</a>
                 <a href="reports.html" class="nav-item" style="color: #ef4444;"><i data-lucide="shield-alert"></i> Report Abuse</a>
             </nav>
@@ -230,6 +231,58 @@
 
                 </div>
             </div>
+            <!-- Storage Section (BYOS) -->
+            <section id="section-storage" class="dashboard-section">
+                <div class="stat-card">
+                    <div style="margin-bottom: 2.5rem;">
+                        <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--on-surface);">Bring Your Own Storage (BYOS)</h3>
+                        <p style="color: var(--on-surface-variant); font-size: 0.95rem; margin-top: 0.5rem;">Connect your GCP bucket to ImgNodus for virtually unlimited bandwidth and 100GB extra management storage.</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start;">
+                        <!-- Configuration Form -->
+                        <div style="background: var(--surface-alt); padding: 2rem; border-radius: 16px; border: 1px solid var(--outline-variant);">
+                            <h4 style="margin-bottom: 1.5rem; font-weight: 700; color: var(--on-surface); display: flex; align-items: center; gap: 0.75rem;">
+                                <i data-lucide="settings-2" size="18" style="color: var(--primary);"></i> Configure Bucket
+                            </h4>
+                            <form id="byosForm">
+                                <div class="form-group" style="margin-bottom: 1.5rem;">
+                                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--on-surface-variant); display: block; margin-bottom: 0.5rem;">GCP Project ID</label>
+                                    <input type="text" id="gcpProjectId" class="form-input" placeholder="e.g. my-awesome-project-123" required style="width: 100%; box-sizing: border-box; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--outline-variant);">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 2rem;">
+                                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--on-surface-variant); display: block; margin-bottom: 0.5rem;">GCS Bucket Name</label>
+                                    <input type="text" id="gcsBucketName" class="form-input" placeholder="e.g. my-images-bucket" required style="width: 100%; box-sizing: border-box; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--outline-variant);">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; justify-content: center; font-weight: 700;">Connect My Bucket</button>
+                            </form>
+                        </div>
+
+                        <!-- Access Command -->
+                        <div id="accessCommandBox" style="display: none;">
+                            <h4 style="margin-bottom: 1.25rem; font-weight: 700; color: var(--on-surface); display: flex; align-items: center; gap: 0.75rem;">
+                                <i data-lucide="terminal" size="18" style="color: var(--primary);"></i> Grant Access
+                            </h4>
+                            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-bottom: 1.5rem;">Run this command in your terminal (Google Cloud SDK) to grant ImgNodus access to your bucket.</p>
+                            
+                            <div style="background: #0f172a; padding: 1.25rem; border-radius: 12px; position: relative; border: 1px solid rgba(255,255,255,0.1);">
+                                <code id="gsutilCommand" style="color: #67e8f9; font-family: 'Courier New', Courier, monospace; font-size: 0.85rem; word-break: break-all;">loading...</code>
+                                <button id="copyGsutilBtn" style="position: absolute; right: 0.75rem; top: 0.75rem; background: rgba(255,255,255,0.1); border: none; color: white; padding: 0.4rem; border-radius: 6px; cursor: pointer; transition: 0.2s;"><i data-lucide="copy" size="14"></i></button>
+                            </div>
+
+                            <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; align-items: center; color: var(--success); font-size: 0.85rem; font-weight: 600; background: #f0fdf4; padding: 0.75rem; border-radius: 8px;">
+                                <i data-lucide="check-circle" size="16"></i> Once done, ImgNodus will automatically detect the access.
+                            </div>
+                        </div>
+
+                        <!-- Status Placeholder -->
+                        <div id="byosStatusEmpty" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem; text-align: center; border: 2px dashed var(--outline-variant); border-radius: 16px;">
+                            <i data-lucide="unlock" size="48" style="color: var(--on-surface-muted); margin-bottom: 1rem;"></i>
+                            <p style="color: var(--on-surface-variant); font-size: 0.95rem;">Enter your bucket details to see the access command.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <!-- Settings Section -->
             <section id="section-settings" class="dashboard-section">

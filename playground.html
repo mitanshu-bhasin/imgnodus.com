@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Playground | ImgNodus</title>
+    <meta name="description" content="Test the ImgNodus API live — upload images, list assets, and check usage right in your browser.">
+    <link rel="stylesheet" href="css/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { --pg-bg: #0d1117; --pg-surface: #161b22; --pg-border: #30363d; }
+
+        .playground-page {
+            min-height: 100vh;
+            background: var(--background);
+            padding-top: 80px;
+        }
+
+        .playground-hero {
+            background: linear-gradient(180deg, rgba(77,142,255,0.06) 0%, transparent 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 4rem 0 3rem;
+            text-align: center;
+        }
+
+        .playground-hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+        }
+
+        .playground-hero p {
+            color: var(--on-surface-variant);
+            font-size: 1.1rem;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .playground-tabs {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .pg-tab {
+            padding: 0.55rem 1.25rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--on-surface-variant);
+            transition: all 0.2s;
+        }
+
+        .pg-tab.active, .pg-tab:hover {
+            background: rgba(77,142,255,0.12);
+            border-color: rgba(77,142,255,0.4);
+            color: var(--primary);
+        }
+
+        .playground-grid {
+            max-width: 1080px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .playground-grid { grid-template-columns: 1fr; }
+        }
+
+        .pg-card {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 1.75rem;
+        }
+
+        .pg-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--on-surface);
+        }
+
+        .pg-card h3 .method-badge {
+            font-size: 0.72rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .method-post { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .method-get  { background: rgba(59,130,246,0.15); color: #3b82f6; }
+        .method-del  { background: rgba(239,68,68,0.15);  color: #ef4444; }
+
+        .pg-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--on-surface-variant);
+            margin-bottom: 0.4rem;
+        }
+
+        .pg-input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            color: var(--on-surface);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            box-sizing: border-box;
+            transition: border 0.2s;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .pg-input:focus {
+            outline: none;
+            border-color: rgba(77,142,255,0.5);
+            background: rgba(77,142,255,0.04);
+        }
+
+        .pg-response {
+            background: #0d1117;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 1.25rem;
+            min-height: 140px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-y: auto;
+            max-height: 320px;
+        }
+
+        .pg-execute-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: opacity 0.2s;
+        }
+
+        .pg-execute-btn:hover { opacity: 0.9; }
+        .pg-execute-btn:disabled { opacity: 0.5; cursor: default; }
+
+        .pg-full { grid-column: 1 / -1; }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .response-header span {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--on-surface-muted);
+        }
+
+        .copy-response-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--on-surface-variant);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-response-btn:hover {
+            background: rgba(255,255,255,0.06);
+            color: var(--on-surface);
+        }
+
+        .apikey-global {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .apikey-bar {
+            background: var(--surface);
+            border: 1px solid rgba(77,142,255,0.15);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .apikey-bar label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            white-space: nowrap;
+            color: var(--on-surface-variant);
+        }
+
+        .apikey-bar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.6rem 1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            color: var(--on-surface);
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+        }
+
+        .apikey-bar input:focus {
+            outline: none;
+            border-color: rgba(77,142,255,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo"><img src="assets/logo.png" alt="ImgNodus"> ImgNodus</a>
+            <div class="nav-links" id="navLinks">
+                <div class="mobile-nav-top">
+                    <a href="index.html" class="logo"><img src="assets/logo.png" alt="ImgNodus"> ImgNodus</a>
+                    <button class="btn" id="closeMenuBtn" style="padding:0;background:transparent;border:none;color:var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button>
+                </div>
+                <div class="mobile-nav-body">
+                    <a href="index.html" class="mobile-nav-item"><i data-lucide="home" size="20"></i> Home</a>
+                    <a href="docs.html" class="mobile-nav-item"><i data-lucide="book-open" size="20"></i> Docs</a>
+                </div>
+                <div class="mobile-nav-footer">
+                    <a href="signup.html" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started Free</a>
+                </div>
+                <a href="index.html" class="nav-item desktop-only">Home</a>
+                <a href="docs.html" class="nav-item desktop-only">Docs</a>
+                <a href="index.html#pricing" class="nav-item desktop-only">Pricing</a>
+                <div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;">
+                    <a href="login.html" class="btn btn-secondary">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
+        </div>
+    </nav>
+
+    <div class="playground-page">
+        <div class="playground-hero">
+            <div class="container">
+                <span style="background:rgba(77,142,255,0.1);color:var(--primary);padding:0.3rem 1rem;border-radius:999px;font-size:0.78rem;font-weight:700;display:inline-block;margin-bottom:1rem;">🛝 Live Playground</span>
+                <h1>API Playground</h1>
+                <p>Test every ImgNodus endpoint live — no code needed. Try uploading an image, listing your assets, or checking usage.</p>
+
+                <div class="playground-tabs">
+                    <button class="pg-tab active" onclick="switchTab('upload', this)"><i data-lucide="upload-cloud" size="14"></i> Upload</button>
+                    <button class="pg-tab" onclick="switchTab('list', this)"><i data-lucide="image" size="14"></i> List Assets</button>
+                    <button class="pg-tab" onclick="switchTab('usage', this)"><i data-lucide="bar-chart-2" size="14"></i> Usage</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Key bar -->
+        <div class="apikey-global" style="margin-top:2rem;">
+            <div class="apikey-bar">
+                <label><i data-lucide="key" size="16" style="vertical-align:middle;margin-right:0.25rem;"></i> API Key</label>
+                <input type="password" id="globalApiKey" placeholder="IR_KEY_xxxxxxxxxxxxxxxx  (leave blank for guest upload)">
+                <button class="btn btn-secondary" id="toggleKey" onclick="toggleKeyVis()" style="white-space:nowrap;font-size:0.8rem;padding:0.5rem 1rem;">Show</button>
+            </div>
+        </div>
+
+        <!-- Panels -->
+        <div class="playground-grid">
+            <!-- UPLOAD PANEL -->
+            <div id="panel-upload" class="pg-card">
+                <h3><span class="method-badge method-post">POST</span> /v1/upload</h3>
+                <label class="pg-label">Image File</label>
+                <input type="file" id="pgFile" accept="image/*" class="pg-input" style="padding:0.5rem;">
+                <label class="pg-label">Folder (Optional)</label>
+                <input type="text" id="pgFolder" class="pg-input" placeholder="e.g. products">
+                <button class="pg-execute-btn" id="uploadBtn" onclick="executeUpload()">
+                    <i data-lucide="zap" size="16"></i> Execute Upload
+                </button>
+            </div>
+
+            <!-- LIST PANEL -->
+            <div id="panel-list" class="pg-card" style="display:none;">
+                <h3><span class="method-badge method-get">GET</span> /v1/images</h3>
+                <label class="pg-label">Folder Filter (Optional)</label>
+                <input type="text" id="pgListFolder" class="pg-input" placeholder="Leave blank for all">
+                <label class="pg-label">Limit</label>
+                <input type="number" id="pgListLimit" class="pg-input" placeholder="50" value="20">
+                <button class="pg-execute-btn" id="listBtn" onclick="executeList()">
+                    <i data-lucide="zap" size="16"></i> Execute List
+                </button>
+            </div>
+
+            <!-- USAGE PANEL -->
+            <div id="panel-usage" class="pg-card" style="display:none;">
+                <h3><span class="method-badge method-get">GET</span> /v1/usage</h3>
+                <p style="color:var(--on-surface-variant);font-size:0.875rem;margin:0 0 1.5rem;">Retrieve storage and bandwidth usage for your account. Requires API key.</p>
+                <button class="pg-execute-btn" id="usageBtn" onclick="executeUsage()">
+                    <i data-lucide="zap" size="16"></i> Check Usage
+                </button>
+            </div>
+
+            <!-- RESPONSE (full width) -->
+            <div class="pg-card pg-full">
+                <div class="response-header">
+                    <h3 style="margin:0;font-size:0.9rem;">Response</h3>
+                    <div style="display:flex;gap:0.5rem;align-items:center;">
+                        <span id="statusBadge" style="display:none;font-size:0.75rem;font-weight:700;padding:0.2rem 0.65rem;border-radius:6px;"></span>
+                        <button class="copy-response-btn" onclick="copyResponse()"><i data-lucide="copy" size="12"></i> Copy</button>
+                    </div>
+                </div>
+                <div class="pg-response" id="pgResponse">// Response will appear here after you execute a request...</div>
+            </div>
+        </div>
+
+        <!-- Description row -->
+        <div style="max-width:1080px;margin:0 auto 4rem;padding:0 1.5rem;">
+            <div class="pg-card" style="display:flex;gap:2rem;flex-wrap:wrap;align-items:center;background:linear-gradient(135deg,rgba(77,142,255,0.06),transparent);">
+                <div><i data-lucide="shield-check" size="28" style="color:var(--primary);"></i></div>
+                <div style="flex:1;">
+                    <strong style="display:block;margin-bottom:0.25rem;">Leave key blank for guest mode</strong>
+                    <span style="color:var(--on-surface-variant);font-size:0.875rem;">Upload without an API key — result is auto-deleted after 1 hour. Perfect for quick testing.</span>
+                </div>
+                <a href="docs.html" class="btn btn-secondary"><i data-lucide="book-open" size="16"></i> View Docs</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        lucide.createIcons();
+        const BASE = 'https://imgnodus-api-411853553644.us-central1.run.app';
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.pg-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            ['upload','list','usage'].forEach(p => {
+                document.getElementById('panel-' + p).style.display = p === tab ? 'block' : 'none';
+            });
+            lucide.createIcons();
+        }
+
+        function toggleKeyVis() {
+            const inp = document.getElementById('globalApiKey');
+            const btn = document.getElementById('toggleKey');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+        }
+
+        function setResponse(data, ok) {
+            const el = document.getElementById('pgResponse');
+            const badge = document.getElementById('statusBadge');
+            el.textContent = JSON.stringify(data, null, 2);
+            el.style.color = ok ? '#4ade80' : '#ef4444';
+            badge.style.display = 'inline';
+            badge.textContent = ok ? '200 OK' : 'Error';
+            badge.style.background = ok ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)';
+            badge.style.color = ok ? '#22c55e' : '#ef4444';
+            lucide.createIcons();
+        }
+
+        function showLoading(id) {
+            document.getElementById(id).disabled = true;
+            document.getElementById('pgResponse').textContent = 'Awaiting response...';
+            document.getElementById('pgResponse').style.color = '#94a3b8';
+            document.getElementById('statusBadge').style.display = 'none';
+        }
+
+        function endLoading(id) {
+            document.getElementById(id).disabled = false;
+        }
+
+        function getKey() {
+            return document.getElementById('globalApiKey').value.trim();
+        }
+
+        async function executeUpload() {
+            showLoading('uploadBtn');
+            try {
+                const fileInput = document.getElementById('pgFile');
+                const folder = document.getElementById('pgFolder').value.trim();
+                const apiKey = getKey();
+
+                if (!fileInput.files[0]) throw new Error('Please select an image file.');
+                const fd = new FormData();
+                fd.append('image', fileInput.files[0]);
+                if (folder) fd.append('folder', folder);
+
+                const headers = {};
+                if (apiKey) headers['X-API-Key'] = apiKey;
+                const url = apiKey ? `${BASE}/v1/upload` : `${BASE}/v1/guest/upload`;
+
+                const res = await fetch(url, { method: 'POST', headers, body: fd });
+                setResponse(await res.json(), res.ok);
+            } catch(e) { setResponse({ error: e.message }, false); }
+            endLoading('uploadBtn');
+        }
+
+        async function executeList() {
+            showLoading('listBtn');
+            const apiKey = getKey();
+            if (!apiKey) { setResponse({ error: 'API Key required for listing assets.' }, false); endLoading('listBtn'); return; }
+            try {
+                const folder = document.getElementById('pgListFolder').value.trim();
+                const limit = document.getElementById('pgListLimit').value || 20;
+                let url = `${BASE}/v1/images?limit=${limit}`;
+                if (folder) url += `&folder=${encodeURIComponent(folder)}`;
+                const res = await fetch(url, { headers: { 'X-API-Key': apiKey } });
+                setResponse(await res.json(), res.ok);
+            } catch(e) { setResponse({ error: e.message }, false); }
+            endLoading('listBtn');
+        }
+
+        async function executeUsage() {
+            showLoading('usageBtn');
+            const apiKey = getKey();
+            if (!apiKey) { setResponse({ error: 'API Key required for usage stats.' }, false); endLoading('usageBtn'); return; }
+            try {
+                const res = await fetch(`${BASE}/v1/usage`, { headers: { 'X-API-Key': apiKey } });
+                setResponse(await res.json(), res.ok);
+            } catch(e) { setResponse({ error: e.message }, false); }
+            endLoading('usageBtn');
+        }
+
+        function copyResponse() {
+            navigator.clipboard.writeText(document.getElementById('pgResponse').textContent);
+        }
+    </script>
+</body>
+</html>

@@ -39,6 +39,7 @@ function switchSection(sectionId) {
         section.classList.toggle('active', section.id === `section-${sectionId}`);
     });
     if (sectionId === 'api-keys') renderApiKeyList();
+    if (sectionId === 'storage') setupBYOSListeners();
 }
 
 // ── Auth Check ──
@@ -328,7 +329,14 @@ async function handleUpload(file) {
     if (window.lucide) window.lucide.createIcons();
 
     try {
-        const result = await uploadImage(file, uploadFolder);
+        const useApi = !!(currentUserData?.byosBucket);
+        const activeKey = userApiKeys.find(k => k.status === 'active')?.key;
+        
+        if (useApi && !activeKey) {
+            throw new Error("BYOS active but no active API key found. Create one in 'API Keys' section.");
+        }
+
+        const result = await uploadImage(file, uploadFolder, useApi, activeKey);
         dropZone.innerHTML = `
             <div style="color: #22c55e; margin-bottom: 1rem;"><i data-lucide="check-circle" size="48"></i></div>
             <h3>Upload Successful!</h3>
@@ -881,3 +889,73 @@ document.getElementById('logoutBtn')?.addEventListener('click', () => {
         signOut(auth).then(() => window.location.href = 'index.html');
     }
 });
+
+// ── BYOS (Bring Your Own Storage) ──
+function setupBYOSListeners() {
+    const byosForm = document.getElementById('byosForm');
+    const accessBox = document.getElementById('accessCommandBox');
+    const emptyBox = document.getElementById('byosStatusEmpty');
+    const gsutilCode = document.getElementById('gsutilCommand');
+    const copyBtn = document.getElementById('copyGsutilBtn');
+
+    if (!byosForm) return;
+
+    if (currentUserData?.byosBucket) {
+        // Pre-fill if already set
+        document.getElementById('gcpProjectId').value = currentUserData.byosProjectId || '';
+        document.getElementById('gcsBucketName').value = currentUserData.byosBucket || '';
+        showCommand(currentUserData.byosBucket);
+    }
+
+    byosForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const projectId = document.getElementById('gcpProjectId').value.trim();
+        const bucketName = document.getElementById('gcsBucketName').value.trim();
+
+        if (!projectId || !bucketName) return;
+
+        const btn = byosForm.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = 'Saving Configuration...';
+
+        try {
+            await setDoc(doc(db, "users", auth.currentUser.uid), {
+                byosProjectId: projectId,
+                byosBucket: bucketName,
+                storageLimit: 107374182400, // 100GB extra
+                bandwidthLimit: 1099511627776, // 1TB (effectively unlimited for marketing)
+                tier: 'pro-byos'
+            }, { merge: true });
+
+            window.showToast("Bucket configured! Now grant access.", "success");
+            showCommand(bucketName);
+        } catch (err) {
+            window.showToast("Failed to save: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Connect My Bucket';
+        }
+    };
+
+    function showCommand(bucket) {
+        const cmd = `gsutil iam ch serviceAccount:imgnodus-sa@imgnodus-infra.iam.gserviceaccount.com:objectAdmin gs://${bucket}`;
+        gsutilCode.textContent = cmd;
+        accessBox.style.display = 'block';
+        emptyBox.style.display = 'none';
+        
+        if (window.lucide) window.lucide.createIcons();
+    }
+
+    copyBtn.onclick = () => {
+        navigator.clipboard.writeText(gsutilCode.textContent).then(() => {
+            const orig = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i data-lucide="check" size="14"></i>';
+            if (window.lucide) window.lucide.createIcons();
+            setTimeout(() => {
+                copyBtn.innerHTML = orig;
+                if (window.lucide) window.lucide.createIcons();
+            }, 2000);
+        });
+    };
+}
+

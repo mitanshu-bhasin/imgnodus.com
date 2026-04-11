@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication | ImgNodus Docs</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/docs.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="../index.html" class="logo"><img src="../assets/logo.png" alt="ImgNodus"> ImgNodus</a>
+            <div class="nav-links" id="navLinks">
+                <div class="mobile-nav-top">
+                    <a href="../index.html" class="logo"><img src="../assets/logo.png" alt="ImgNodus"> ImgNodus</a>
+                    <button class="btn" id="closeMenuBtn" style="padding:0;background:transparent;border:none;color:var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button>
+                </div>
+                <div class="mobile-nav-body">
+                    <a href="../index.html" class="mobile-nav-item"><i data-lucide="home" size="20"></i> Home</a>
+                    <a href="../docs.html" class="mobile-nav-item active"><i data-lucide="book-open" size="20"></i> Docs</a>
+                </div>
+                <div class="mobile-nav-footer">
+                    <a href="../signup.html" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started Free</a>
+                </div>
+                <a href="../index.html" class="nav-item desktop-only">Home</a>
+                <a href="../docs.html" class="nav-item active desktop-only" style="color:var(--primary);">Docs</a>
+                <a href="../index.html#pricing" class="nav-item desktop-only">Pricing</a>
+                <div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;">
+                    <a href="../login.html" class="btn btn-secondary">Login</a>
+                    <a href="../signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
+        </div>
+    </nav>
+
+    <div class="docs-layout">
+        <aside class="docs-sidebar">
+            <h5>Getting Started</h5>
+            <a href="../docs.html" class="docs-nav-link">Introduction</a>
+            <a href="auth.html" class="docs-nav-link active">Authentication</a>
+            <h5>Image API</h5>
+            <a href="upload.html" class="docs-nav-link">Upload Image</a>
+            <a href="list.html" class="docs-nav-link">List Assets</a>
+            <a href="delete.html" class="docs-nav-link">Delete Asset</a>
+            <h5>Optimization</h5>
+            <a href="webp.html" class="docs-nav-link">Auto WebP</a>
+            <a href="resize.html" class="docs-nav-link">On-the-fly Resize</a>
+            <h5>SDKs</h5>
+            <a href="node.html" class="docs-nav-link">Node.js</a>
+            <a href="react-sdk.html" class="docs-nav-link">React</a>
+            <a href="netlify.html" class="docs-nav-link">Netlify & SPAs</a>
+            <h5>More</h5>
+            <a href="../playground.html" class="docs-nav-link">🛝 API Playground</a>
+            <a href="tutorial.html" class="docs-nav-link">📖 Guided Tutorial</a>
+        </aside>
+
+        <main class="docs-content">
+            <section class="doc-section">
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+                    <span style="background:rgba(77,142,255,0.12);color:var(--primary);padding:0.3rem 0.8rem;border-radius:999px;font-size:0.78rem;font-weight:700;">Authentication</span>
+                </div>
+                <h1>Authentication</h1>
+                <p>Every request to the ImgNodus API (except guest upload) must include your API key. Your key authenticates you and ties usage to your account's plan.</p>
+
+                <h2>API Key Header</h2>
+                <p>Include your key in the <code>X-API-Key</code> or <code>Authorization: Bearer</code> header:</p>
+                <pre><code>X-API-Key: IR_KEY_xxxxxxxxxxxxxxxxxx
+
+# OR using Bearer
+Authorization: Bearer IR_KEY_xxxxxxxxxxxxxxxxxx</code><button class="copy-btn-docs">Copy</button></pre>
+
+                <blockquote style="border-left:3px solid #f59e0b;background:rgba(245,158,11,0.08);padding:1rem 1.5rem;border-radius:0 8px 8px 0;margin:1.5rem 0;">
+                    ⚠️ <strong>Never expose your API key in client-side code.</strong> Use environment variables in your backend or server functions. Our React SDK handles this securely.
+                </blockquote>
+
+                <h2>Where to Find Your Key</h2>
+                <p>Log in to your <a href="../dashboard.html" style="color:var(--primary);">Dashboard</a> → Developer → API Keys. You can rotate or revoke keys at any time.</p>
+
+                <h2>Example: cURL</h2>
+                <pre><code>curl -X GET https://imgnodus-api-411853553644.us-central1.run.app/v1/images \
+  -H "X-API-Key: IR_KEY_xxxxxxxxxx"</code><button class="copy-btn-docs">Copy</button></pre>
+
+                <h2>Example: JavaScript</h2>
+                <pre><code>const res = await fetch('https://imgnodus-api-411853553644.us-central1.run.app/v1/images', {
+  headers: { 'X-API-Key': process.env.IMGNODUS_API_KEY }
+});
+const data = await res.json();</code><button class="copy-btn-docs">Copy</button></pre>
+            </section>
+
+            <!-- Next/Prev navigation -->
+            <div class="docs-nav-pagination">
+                <a href="../docs.html" class="docs-prev-btn"><i data-lucide="arrow-left" size="16"></i> Introduction</a>
+                <a href="upload.html" class="docs-next-btn">Upload Image <i data-lucide="arrow-right" size="16"></i></a>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script>
+        lucide.createIcons();
+        document.querySelectorAll('.copy-btn-docs').forEach(btn => {
+            btn.addEventListener('click', () => {
+                navigator.clipboard.writeText(btn.parentElement.querySelector('code').innerText);
+                btn.innerText = 'Copied!';
+                setTimeout(() => btn.innerText = 'Copy', 2000);
+            });
+        });
+    </script>
+</body>
+</html>

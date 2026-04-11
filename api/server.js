@@ -114,21 +114,31 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
         }
 
         const upFolder = req.body.folder ? req.body.folder.replace(/[^a-zA-Z0-9-]/g, '') : '';
+        const userBucketName = req.user.byosBucket || bucket.name;
+        const targetBucket = req.user.byosBucket ? admin.storage().bucket(req.user.byosBucket) : bucket;
+
         const pathPrefix = upFolder ? `users/${req.user.uid}/${upFolder}` : `users/${req.user.uid}`;
-        const fileName = `${Date.now()}_${pathPrefix.replace(/\//g, '_')}_${Math.random().toString(36).substring(7)}${finalExt}`; // to avoid name clashes in bucket 
+        const fileName = `${Date.now()}_${pathPrefix.replace(/\//g, '_')}_${Math.random().toString(36).substring(7)}${finalExt}`; 
         const actualFileName = `${Date.now()}_${path.parse(originalName).name}${finalExt}`;
         const filePath = `${pathPrefix}/${actualFileName}`;
-        const file = bucket.file(filePath);
+        const file = targetBucket.file(filePath);
 
         await file.save(finalBuffer, {
             metadata: {
                 contentType: finalMime,
-                metadata: { originalName, uploadedVia: 'api', apiKeyLabel: req.apiKeyUsed.label }
+                metadata: { originalName, uploadedVia: 'api', apiKeyLabel: req.apiKeyUsed.label, storageType: req.user.byosBucket ? 'byos' : 'internal' }
             }
         });
 
         await file.makePublic();
-        const publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
+        
+        let publicUrl;
+        if (req.user.byosBucket) {
+            // URL format as requested: i.imgnodus.com/user-bucket/image.jpg
+            publicUrl = `https://i.imgnodus.com/${req.user.byosBucket}/${filePath}`;
+        } else {
+            publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
+        }
         
         let expiresAt = null;
         if (req.body.expiresIn) {
@@ -148,7 +158,10 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
             uploadedAt: admin.firestore.FieldValue.serverTimestamp(),
             uploadedVia: 'api',
             folder: upFolder,
-            storagePath: filePath
+            folder: upFolder,
+            storagePath: filePath,
+            bucket: userBucketName,
+            isBYOS: !!req.user.byosBucket
         };
         
         if (expiresAt) {
@@ -272,7 +285,8 @@ app.delete('/v1/images/:id', validateApiKey, async (req, res) => {
         if (!imgDoc.exists) return res.status(404).json({ error: 'Not found' });
 
         const data = imgDoc.data();
-        try { await bucket.file(`users/${req.user.uid}/${data.name}`).delete(); } catch (e) {}
+        const targetBucket = data.isBYOS ? admin.storage().bucket(data.bucket) : bucket;
+        try { await targetBucket.file(data.storagePath).delete(); } catch (e) {}
         await imgDoc.ref.delete();
         await db.collection('users').doc(req.user.uid).update({
             storageUsed: admin.firestore.FieldValue.increment(-(data.size || 0))

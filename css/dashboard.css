@@ -499,10 +499,29 @@ td {
     }
 
     .top-bar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 1.5rem;
+        flex-direction: row; /* Keep it row for better use of space */
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
         margin-bottom: 2rem;
+        padding: 0.5rem 0;
+    }
+
+    .top-bar h2 {
+        font-size: 1.25rem;
+    }
+
+    .top-bar p {
+        font-size: 0.85rem;
+    }
+
+    .btn-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 40px;
+        padding: 0 !important;
     }
 
     .top-bar h2 {
