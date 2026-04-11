@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Imagerazor</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="auth-page">
+        <!-- Sidebar -->
+        <div class="auth-sidebar">
+            <div class="auth-sidebar-content">
+                <a href="index.html" class="logo" style="color: white; margin-bottom: 2rem;">Imagerazor</a>
+                <h2>The infrastructure for India's <span>next-gen</span> creators.</h2>
+                <p>Join 25,000+ developers scaling their visual assets with Imagerazor.</p>
+            </div>
+            <img src="https://images.unsplash.com/photo-1558494949-ef010ccdcc58?auto=format&fit=crop&q=80&w=1000" class="auth-sidebar-img" alt="Global Network">
+        </div>
+
+        <!-- Form -->
+        <div class="auth-content">
+            <div class="auth-card">
+                <h3>Login to Imagerazor</h3>
+                <p class="subtitle">Enter your details to access your dashboard</p>
+
+                <button class="social-btn" id="googleLogin">
+                    <img src="https://img.icons8.com/color/48/google-logo.png" width="20" alt="Google">
+                    Login with Google
+                </button>
+
+                <div class="divider">or</div>
+
+                <div id="authError" class="auth-error"></div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" placeholder="name@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">
+                        Sign In <i data-lucide="arrow-right"></i>
+                    </button>
+                    
+                    <p style="text-align: center; margin-top: 2rem; font-size: 0.875rem;">
+                        Don't have an account? <a href="signup.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign Up</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/auth.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

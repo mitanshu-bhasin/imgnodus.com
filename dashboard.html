@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Imagerazor</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="index.html" class="logo" style="color: white;">
+                <img src="assets/logo.png" alt="Logo"> Imagerazor
+            </a>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="home"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+                <a href="#" class="nav-item" data-section="images"><i data-lucide="image"></i> My Images</a>
+                <a href="#" class="nav-item" data-section="api-keys"><i data-lucide="key"></i> API Keys</a>
+                <a href="#" class="nav-item" data-section="settings"><i data-lucide="settings"></i> Settings</a>
+            </nav>
+
+            <div style="margin-top: auto;">
+                <button id="logoutBtn" class="nav-item" style="background: transparent; border: none; width: 100%; cursor: pointer;">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar (Persistent) -->
+            <div class="top-bar">
+                <div>
+                    <h2>Welcome back, <span id="userName">Developer</span></h2>
+                    <p style="font-size: 0.875rem;">Here's what's happening with your images today.</p>
+                </div>
+                <div class="user-profile">
+                    <div style="text-align: right;">
+                        <div id="userEmail" style="font-weight: 600; font-size: 0.875rem;">loading...</div>
+                        <div style="font-size: 0.75rem; color: #3395ff;">Free Plan</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Home Section -->
+            <section id="section-home" class="dashboard-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>STORAGE USAGE</span>
+                            <i data-lucide="database" size="16"></i>
+                        </div>
+                        <div class="usage-text"><span id="storageUsedText">0</span> / 100 MB</div>
+                        <div class="usage-bar">
+                            <div id="storageBar" class="usage-fill"></div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);"><span id="storagePercent">0</span>% used</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>BANDWIDTH USAGE</span>
+                            <i data-lucide="wifi" size="16"></i>
+                        </div>
+                        <div class="usage-text"><span id="bandwidthUsedText">0</span> / 10 GB</div>
+                        <div class="usage-bar">
+                            <div id="bandwidthBar" class="usage-fill" style="background: #fbbf24; width: 0%;"></div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);"><span id="bandwidthPercent">0</span>% used</p>
+                    </div>
+                </div>
+
+                <!-- API Key Preview -->
+                <div class="stat-card" style="margin-bottom: 3rem;">
+                    <div class="stat-header">
+                        <span>YOUR API KEY</span>
+                        <i data-lucide="shield-check" size="16"></i>
+                    </div>
+                    <p style="font-size: 0.875rem; color: var(--text-muted);">Enable terminal access via your single unique key.</p>
+                    <div class="api-key-container">
+                        <span id="apiKeyPreview" class="api-key">••••••••••••••••••••••••</span>
+                        <a href="#" data-section="api-keys" style="color: var(--primary); font-size: 0.75rem; font-weight: 600;">Manage Keys</a>
+                    </div>
+                </div>
+
+                <!-- Fast Upload -->
+                <div id="dropZone" class="upload-section">
+                    <div style="color: var(--primary); margin-bottom: 1rem;"><i data-lucide="cloud-upload" size="48"></i></div>
+                    <h3>Fast Upload</h3>
+                    <p style="font-size: 0.875rem; color: var(--text-muted);">Drag and drop to optimize instantly.</p>
+                    <input type="file" id="fileInput" hidden accept="image/*">
+                </div>
+            </section>
+
+            <!-- Images Section -->
+            <section id="section-images" class="dashboard-section">
+                <div class="file-list">
+                    <h3 style="margin-bottom: 1.5rem;">My Assets</h3>
+                    <div id="imageList">
+                        <p style="text-align: center; color: var(--text-muted); padding: 2rem;">No images uploaded yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- API Keys Section -->
+            <section id="section-api-keys" class="dashboard-section">
+                <div class="stat-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+                        <div>
+                            <h3>API Management</h3>
+                            <p style="color: var(--text-muted);">Create and manage multiple API keys for different environments.</p>
+                        </div>
+                        <button id="generateKeyBtn" class="btn btn-primary" style="padding: 0.6rem 1.2rem;">
+                            <i data-lucide="plus" size="16"></i> Create New Key
+                        </button>
+                    </div>
+                    
+                    <div class="table-container" style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--border); text-align: left; background: var(--bg-light);">
+                                    <th style="padding: 1rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Label</th>
+                                    <th style="padding: 1rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Key</th>
+                                    <th style="padding: 1rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Status</th>
+                                    <th style="padding: 1rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Created</th>
+                                    <th style="padding: 1rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Expires</th>
+                                    <th style="padding: 1rem; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiKeyList">
+                                <!-- Loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div style="margin-top: 2rem; padding: 1rem; background: #fffbeb; border-radius: 8px; border: 1px solid #fef3c7;">
+                        <p style="font-size: 0.875rem; color: #92400e;"><i data-lucide="alert-triangle" size="14"></i> Keep your keys secret. Reveling them to untrusted parties can lead to infrastructure misuse.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="section-settings" class="dashboard-section">
+                <div class="stat-card">
+                    <h3>Account Settings</h3>
+                    <div style="margin-top: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border);">
+                            <div>
+                                <div style="font-weight: 600;">Auto-WebP Conversion</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Automatically optimize all uploads.</div>
+                            </div>
+                            <div style="width: 40px; height: 20px; background: #22c55e; border-radius: 20px; position: relative;"><div style="width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; right: 2px; top: 2px;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script type="module" src="js/dashboard.js"></script>
+    <script type="module" src="js/uploader.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

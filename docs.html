@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation | Imagerazor API</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/docs.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Shared Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <img src="assets/logo.png" alt="Logo"> Imagerazor
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="docs.html" class="active" style="color: var(--primary);">Docs</a>
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="signup.html" class="btn btn-primary">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <h5>Getting Started</h5>
+            <a href="#intro" class="docs-nav-link active">Introduction</a>
+            <a href="#auth" class="docs-nav-link">Authentication</a>
+            
+            <h5>Image API</h5>
+            <a href="#upload" class="docs-nav-link">Upload Image</a>
+            <a href="#list" class="docs-nav-link">List Assets</a>
+            <a href="#delete" class="docs-nav-link">Delete Asset</a>
+
+            <h5>Optimization</h5>
+            <a href="#webp" class="docs-nav-link">Auto WebP</a>
+            <a href="#transformation" class="docs-nav-link">On-the-fly Resize</a>
+
+            <h5>SDKs</h5>
+            <a href="#node" class="docs-nav-link">Node.js</a>
+            <a href="#react" class="docs-nav-link">React</a>
+            <a href="#netlify" class="docs-nav-link">Netlify & SPAs</a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-content">
+            <section id="intro" class="doc-section">
+                <h1>API Documentation</h1>
+                <p>Imagerazor provides a powerful, REST-based API for developers to programmatically manage and optimize their image assets. Our infrastructure is built for speed, scale, and ease of use.</p>
+            </section>
+
+            <section id="netlify" class="doc-section">
+                <h2>Netlify & Frontend Integration</h2>
+                <p>Imagerazor is fully compatible with static sites (Next.js, Vite, Astro) and SPAs hosted on platforms like <strong>Netlify</strong> or Vercel.</p>
+                
+                <h3>Environment Variables</h3>
+                <p>To keep your API key secure, always store it in Netlify's environment variables. In your Netlify dashboard, go to <code>Site Settings > Build & Deploy > Environment</code> and add:</p>
+                <p><code>IMAGERAZOR_API_KEY = your_key_here</code></p>
+
+                <h3>Sample: Fetch in React/Netlify Function</h3>
+                <pre><code class="language-javascript">async function uploadToImagerazor(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch('https://api.imagerazor.com/v1/upload', {
+        method: 'POST',
+        headers: {
+            // Securely access via process.env in build or functions
+            'Authorization': `Bearer ${process.env.IMAGERAZOR_API_KEY}`
+        },
+        body: formData
+    });
+    return await response.json();
+}</code><button class="copy-btn-docs">Copy</button></pre>
+            </section>
+
+            <section id="auth" class="doc-section">
+                <h2>Authentication</h2>
+                <p>Authenticate your requests by including your secret API key in the <code>Authorization</code> header.</p>
+                <p>Your API key can be found in the <a href="dashboard.html">Developer Dashboard</a>.</p>
+                
+                <pre><code>Authorization: Bearer rzp_live_xxxxxxxxxxxxxxxx</code><button class="copy-btn-docs">Copy</button></pre>
+
+                <blockquote>
+                    [!WARNING]
+                    Never share your API key in client-side code (except when using our secure React SDK). Always use environment variables in your backend.
+                </blockquote>
+            </section>
+
+            <section id="upload" class="doc-section">
+                <h2>Upload Image</h2>
+                <p><span class="endpoint-tag method-post">POST</span> <code>/v1/upload</code></p>
+                <p>Upload a raw image file. The engine will automatically convert it to WebP and return a secure CDN URL.</p>
+
+                <h3>Parameters</h3>
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>file</td><td>Binary</td><td>The image file (Max 5MB).</td></tr>
+                        <tr><td>folder</td><td>String</td><td>(Optional) Target folder in your storage.</td></tr>
+                    </tbody>
+                </table>
+
+                <pre><code class="language-javascript">const res = await fetch('https://api.imagerazor.com/v1/upload', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer YOUR_KEY' },
+    body: formData
+});</code><button class="copy-btn-docs">Copy</button></pre>
+            </section>
+
+            <section id="webp" class="doc-section">
+                <h2>Auto WebP Conversion</h2>
+                <p>Imagerazor automatically converts all uploads to WebP unless specified otherwise. This reduces file size by an average of <strong>82%</strong> compared to JPEG while preserving visual fidelity.</p>
+            </section>
+
+            <footer style="margin-top: 5rem; border-top: 1px solid var(--doc-border); padding-top: 2rem; color: var(--doc-muted); font-size: 0.875rem;">
+                Need help? Join our <a href="#">Discord Community</a> or email <a href="#">support@explyra.com</a>.
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Simple Copy Logic
+        document.querySelectorAll('.copy-btn-docs').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const code = btn.parentElement.querySelector('code').innerText;
+                navigator.clipboard.writeText(code);
+                btn.innerText = 'Copied!';
+                setTimeout(() => btn.innerText = 'Copy', 2000);
+            });
+        });
+
+        // Scroll highlight
+        const links = document.querySelectorAll('.docs-nav-link');
+        const sections = document.querySelectorAll('.doc-section');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (pageYOffset >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            links.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

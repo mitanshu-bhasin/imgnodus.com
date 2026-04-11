@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imagerazor | AI-Native Image Infrastructure for Developers</title>
+    <meta name="description" content="Imagerazor is a high-performance image hosting platform for developers. Upload, convert to WebP, and deliver images with ease.">
+    <link rel="stylesheet" href="css/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-mesh">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <img src="assets/logo.png" alt="Imagerazor Logo">
+                Imagerazor
+            </a>
+                <div class="nav-links">
+                    <div class="nav-dropdown">
+                        <a href="#" class="nav-item">Product <i data-lucide="chevron-down" size="14"></i></a>
+                        <div class="mega-menu">
+                            <div class="container mega-grid">
+                                <div class="mega-column">
+                                    <h4>Core Infrastructure</h4>
+                                    <a href="#playground" class="mega-item">
+                                        <i data-lucide="play-circle"></i>
+                                        <div class="mega-item-text">
+                                            <span>API Playground</span>
+                                            <p>Test our optimization engine live in seconds.</p>
+                                        </div>
+                                    </a>
+                                    <a href="#" class="mega-item">
+                                        <i data-lucide="zap"></i>
+                                        <div class="mega-item-text">
+                                            <span>ImageRazor Pro</span>
+                                            <p>AI-driven image compression & optimization.</p>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="mega-column">
+                                    <h4>Developer Tools</h4>
+                                    <a href="docs.html" class="mega-item">
+                                        <i data-lucide="code"></i>
+                                        <div class="mega-item-text">
+                                            <span>SDKs & APIs</span>
+                                            <p>Powerful libraries for React, Node, and Python.</p>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="docs.html">Developers</a>
+                    <a href="#pricing">Pricing</a>
+                    <a href="login.html" class="btn btn-secondary">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Slider -->
+    <div class="hero-slider">
+        <!-- Slider Navigation Buttons -->
+        <button class="slider-btn prev" id="prevBtn"><i data-lucide="chevron-left"></i></button>
+        <button class="slider-btn next" id="nextBtn"><i data-lucide="chevron-right"></i></button>
+
+        <div class="slider-inner" id="sliderInner">
+            <!-- Slide 1 (Builders) -->
+            <div class="slide">
+                <div class="slide-bg" style="background-image: url('assets/human1.png'); opacity: 0.6;"></div>
+                <div class="container slide-content">
+                    <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 1rem;">The Builder's Foundation</span>
+                    <h1>Powering the <span>Infrastructure</span> of Tomorrow.</h1>
+                    <p>India's most intuitive image API. We handle the heavy lifting of delivery so you can focus on building the next big thing.</p>
+                    <div class="hero-buttons">
+                        <a href="signup.html" class="btn btn-primary">Start Building Now</a>
+                        <a href="#features" class="btn btn-secondary">Explore Features</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Slide 2 (Connectivity) -->
+            <div class="slide">
+                <div class="slide-bg" style="background-image: url('assets/human2.png'); opacity: 0.7;"></div>
+                <div class="container slide-content">
+                    <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 1rem;">Global Velocity</span>
+                    <h1>The <span>Digital Pulse</span>, Delivered in Milliseconds.</h1>
+                    <p>A global network optimized for speed. Every pixel served with precision across 200+ edge locations.</p>
+                    <div class="hero-buttons">
+                        <a href="signup.html" class="btn btn-primary">Join the Network</a>
+                    </div>
+                </div>
+                        <a href="#playground" class="btn btn-secondary">Try Demo</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Global Delivery -->
+            <div class="slide">
+                <div class="slide-bg" style="background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=2000');"></div>
+                <div class="container slide-content">
+                    <span class="badge" style="background: rgba(34, 197, 94, 0.1); color: #22c55e; border-color: rgba(34, 197, 94, 0.2);">GLOBAL EDGE NETWORK</span>
+                    <h2>Secure the Future of <span>Global Scale.</span></h2>
+                    <p>Scaling image delivery from zero to billions. Enterprise-grade security for India's most ambitious startups.</p>
+                    <div class="slide-actions">
+                        <a href="#" class="btn btn-primary">View Enterprise Plans</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Scale/Reliability -->
+            <div class="slide">
+                <div class="slide-bg" style="background-image: linear-gradient(rgba(30, 41, 59, 0.8), rgba(30, 41, 59, 0.8)), url('https://images.unsplash.com/photo-1542744094-3a31fe4a7c44?auto=format&fit=crop&q=80&w=2000');"></div>
+                <div class="container slide-content">
+                    <span class="badge" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b; border-color: rgba(245, 158, 11, 0.2);">AI-POWERED OPTIMIZATION</span>
+                    <h2>Optimization that pays for <span>itself.</span></h2>
+                    <p>Reduce bandwidth costs by up to 80% with our multi-format, AI-driven compression algorithms.</p>
+                    <div class="slide-actions">
+                        <a href="#" class="btn btn-primary">Read Documentation</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slider-nav" id="sliderNav">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section class="section" id="features">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Deliver like a <span>Global Giant</span></h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="zap"></i></div>
+                    <h3>Smart WebP</h3>
+                    <p>Automatic format conversion that saves 80% bandwidth with zero quality loss.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="database"></i></div>
+                    <h3>Dev Storage</h3>
+                    <p>100MB of high-performance cloud storage free for every developer.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="shield-check"></i></div>
+                    <h3>Enterprise Security</h3>
+                    <p>Role-based access, API key rotation, and encrypted transmission.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="section" id="pricing" style="background: var(--bg-light);">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 4rem;">Simple, <span>Transparent</span> Pricing</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Developer Free</h3>
+                    <div style="font-size: 2.5rem; font-weight: 700; margin: 1.5rem 0;">₹0</div>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 1rem;"><i data-lucide="check" size="16" style="color: #22c55e;"></i> 100MB Storage</li>
+                        <li style="margin-bottom: 1rem;"><i data-lucide="check" size="16" style="color: #22c55e;"></i> 10GB Bandwidth</li>
+                        <li style="margin-bottom: 1rem;"><i data-lucide="check" size="16" style="color: #22c55e;"></i> Community Support</li>
+                    </ul>
+                </div>
+                <div class="feature-card" style="border-color: var(--primary);">
+                    <h3>Pro Scale</h3>
+                    <div style="font-size: 2.5rem; font-weight: 700; margin: 1.5rem 0;">₹1,999</div>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 1rem;"><i data-lucide="check" size="16" style="color: #22c55e;"></i> 50GB Storage</li>
+                        <li style="margin-bottom: 1rem;"><i data-lucide="check" size="16" style="color: #22c55e;"></i> 1TB Bandwidth</li>
+                        <li style="margin-bottom: 1rem;"><i data-lucide="check" size="16" style="color: #22c55e;"></i> Priority 24/7 Support</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Footer -->
+    <footer class="section" style="padding-top: 6rem; border-top: 1px solid var(--border);">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-link-col">
+                    <a href="#" class="logo" style="margin-bottom: 2rem;">Imagerazor</a>
+                    <p style="font-size: 0.875rem; max-width: 200px;">The infrastructure behind India's next hundred million developers.</p>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Product</h4>
+                    <a href="#">Auto-WebP</a>
+                    <a href="#">Storage SDK</a>
+                    <a href="#">API Documentation</a>
+                    <a href="#">Pricing</a>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Developers</h4>
+                    <a href="#">Status</a>
+                    <a href="#">GitHub</a>
+                    <a href="#">Open Source</a>
+                    <a href="#">Changelog</a>
+                </div>
+                <div class="footer-link-col">
+                    <h4>Company</h4>
+                    <a href="#">About Explyra</a>
+                    <a href="#">Security</a>
+                    <a href="#">Careers</a>
+                    <a href="#">Privacy Policy</a>
+                </div>
+            </div>
+            <div style="padding-top: 3rem; border-top: 1px solid var(--border); text-align: center;">
+                <p style="font-size: 0.75rem; color: var(--text-muted);">© 2026 Imagerazor by Explyra. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ASK IR Assistant -->
+    <div class="ask-ir-fab" id="askBtn">
+        <i data-lucide="message-square"></i>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="width: 10px; height: 10px; background: #22c55e; border-radius: 50%;"></div>
+                <strong>Ask IR Assistant</strong>
+            </div>
+            <i data-lucide="x" style="cursor: pointer;" id="closeChat"></i>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="message bot">Hi! I'm IR Assistant. How can I help you with Imagerazor infrastructure today?</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Ask about API, pricing, or tech...">
+            <button class="btn btn-primary" id="sendBtn" style="padding: 0.5rem;"><i data-lucide="send" size="16"></i></button>
+        </div>
+    </div>
+
+    <script src="js/slider.js"></script>
+    <script type="module" src="js/ai-assistant.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="js/playground.js"></script>
+</body>
+</html>
+
