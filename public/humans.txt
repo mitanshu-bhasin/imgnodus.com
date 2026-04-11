@@ -1,0 +1,15 @@
+/* TEAM */
+    Developer: Mitanshu Bhasin
+    Site: https://imgnodus.com
+    Twitter: @imgnodus
+    Location: New Delhi, India
+
+/* THANKS */
+    Name: Google Gemini
+    Site: ai.google.dev
+
+/* SITE */
+    Last update: 2026/04/12
+    Standards: HTML5, CSS3, ES6+
+    Components: Lucide Icons, Vanilla JS
+    Software: ImgNodus AI Engine

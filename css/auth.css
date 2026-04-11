@@ -244,6 +244,22 @@
 }
 
 @media (max-width: 900px) {
-    .auth-sidebar { display: none; }
-    .auth-content { background: white; }
+    .auth-page { flex-direction: column; background: #0b1f38; }
+    .auth-sidebar { 
+        padding: 3rem 2rem;
+        flex: none;
+        min-height: auto;
+        background: radial-gradient(circle at top right, #1a3a6e, #0b1f38);
+    }
+    .auth-sidebar h2 { font-size: 1.8rem; }
+    .auth-sidebar-features { display: none; }
+    .auth-sidebar-bottom { margin-top: 1.5rem; }
+    .auth-content { 
+        padding: 3rem 1.5rem; 
+        background: #ffffff;
+        border-radius: 24px 24px 0 0;
+        margin-top: -20px;
+        position: relative;
+        z-index: 20;
+    }
 }

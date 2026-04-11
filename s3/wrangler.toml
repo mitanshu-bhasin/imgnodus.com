@@ -2,7 +2,7 @@ name = "imgnodus-s3"
 main = "index.js"
 compatibility_date = "2024-04-01"
 
+route = "s3.imgnodus.com/*"
+
 [vars]
 FIREBASE_PROJECT_ID = "explyras"
-# Note: In production, you'd add custom domain here via Wrangler or CF Dashboard
-# route = "s3.imgnodus.com/*"

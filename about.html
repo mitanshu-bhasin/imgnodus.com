@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | ImgNodus - The Future of Image Infrastructure</title>
+    <meta name="description" content="Learn about ImgNodus — our mission to empower developers with lightning-fast AI-powered image optimization and delivery infrastructure.">
+    <link rel="stylesheet" href="css/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .about-hero {
+            padding: 12rem 0 6rem;
+            text-align: center;
+            background: radial-gradient(circle at top right, rgba(77,142,255,0.05), transparent);
+        }
+        .about-hero h1 { font-size: 4rem; font-weight: 800; margin-bottom: 1.5rem; letter-spacing: -0.04em; }
+        .about-hero h1 span { color: var(--primary); }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            padding: 8rem 0;
+        }
+        .about-content h2 { font-size: 2.5rem; margin-bottom: 1.5rem; font-family: 'Space Grotesk', sans-serif; }
+        .about-content p { color: var(--on-surface-variant); font-size: 1.1rem; line-height: 1.8; margin-bottom: 1.5rem; }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .stat-item {
+            padding: 2rem;
+            background: var(--surface-alt);
+            border-radius: 20px;
+            border: 1px solid var(--outline-variant);
+        }
+        .stat-number { font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; }
+        .stat-label { font-size: 0.9rem; color: var(--on-surface-variant); font-weight: 600; }
+        
+        .mission-box {
+            background: var(--surface);
+            border-radius: 32px;
+            padding: 4rem;
+            border: 1px solid var(--outline-variant);
+            box-shadow: var(--shadow-xl);
+            margin-bottom: 8rem;
+        }
+
+        @media (max-width: 768px) {
+            .about-hero h1 { font-size: 2.5rem; }
+            .about-grid { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 0; }
+        }
+    </style>
+</head>
+<body class="bg-mesh">
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <img src="assets/logo.png" alt="ImgNodus Logo">
+                ImgNodus
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="docs.html" class="nav-item">Developers</a>
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="signup.html" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="about-hero">
+        <div class="container">
+            <div style="display:inline-flex; align-items:center; gap:0.5rem; background:rgba(77,142,255,0.1); color:var(--primary); padding:0.5rem 1rem; border-radius:999px; margin-bottom:2rem; font-weight:600; font-size:0.9rem;">
+                <i data-lucide="sparkles" size="16"></i> Our Story
+            </div>
+            <h1>Building the <span>fastest</span> image <br> infrastructure for humans.</h1>
+            <p style="color:var(--on-surface-variant); font-size:1.25rem; max-width:700px; margin:0 auto;">We founded ImgNodus with a simple goal: make image optimization so easy that developers never have to think about it again.</p>
+        </div>
+    </header>
+
+    <section class="container">
+        <div class="about-grid">
+            <div class="about-content">
+                <h2>Why we exist.</h2>
+                <p>Images account for over 60% of most websites' weight. Slow images mean low SEO rankings and frustrated users. Most CDNs are expensive and complex to set up.</p>
+                <p>ImgNodus bridges this gap by providing an end-to-end infrastructure that handles everything from secure storage to AI-powered global delivery in a single line of code.</p>
+                
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">95%</div>
+                        <div class="stat-label">Faster Image Loads</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">10M+</div>
+                        <div class="stat-label">Images Optimized</div>
+                    </div>
+                </div>
+            </div>
+            <div style="position:relative;">
+                <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=2070&auto=format&fit=crop" alt="ImgNodus Office" style="width:100%; border-radius:32px; box-shadow:var(--shadow-xl);">
+            </div>
+        </div>
+
+        <div class="mission-box">
+            <div style="text-align:center; max-width:800px; margin:0 auto;">
+                <h2 style="font-size:3rem; margin-bottom:1.5rem; font-family:'Space Grotesk',sans-serif;">Our Mission</h2>
+                <p style="font-size:1.4rem; color:var(--on-surface); line-height:1.6;">"To democratize high-performance web infrastructure, making the internet faster and more efficient for everyone, one pixel at a time."</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer" style="padding: 8rem 0 4rem; background: var(--surface);">
+        <div class="container">
+            <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:4rem; margin-bottom:4rem;">
+                <div>
+                    <a href="index.html" class="logo" style="margin-bottom:1.5rem;">ImgNodus</a>
+                    <p style="color:var(--on-surface-variant); line-height:1.6; margin-bottom:1.5rem;">The complete image infrastructure for modern applications. Secure, scalable, and ridiculously fast.</p>
+                    <div style="font-size: 0.8rem; color: var(--on-surface-variant); line-height: 1.6;">
+                        WZ-89, Shop No. 2, Mohan Nagar Pankha Road, <br>
+                        Opp D-Block, Janakpuri, near Hanuman Mandir, <br>
+                        Sagar Pur, New Delhi, Delhi 110046
+                    </div>
+                </div>
+                <div>
+                    <h4 style="margin-bottom:1.5rem;">Product</h4>
+                    <a href="playground.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Playground</a>
+                    <a href="docs.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Documentation</a>
+                </div>
+                <div>
+                    <h4 style="margin-bottom:1.5rem;">Company</h4>
+                    <a href="about.html" style="display:block; margin-bottom:0.75rem; color:var(--primary); text-decoration:none;">About</a>
+                    <a href="contact.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Contact</a>
+                </div>
+                <div>
+                    <h4 style="margin-bottom:1.5rem;">Legal</h4>
+                    <a href="privacy.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Privacy</a>
+                    <a href="terms.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Terms</a>
+                    <a href="refund.html" style="display:block; color:var(--on-surface-variant); text-decoration:none;">Refund Policy</a>
+                </div>
+            </div>
+            <div style="padding-top:2rem; border-top:1px solid var(--outline-variant); text-align:center; color:var(--on-surface-variant); font-size:0.9rem;">
+                © 2026 ImgNodus. All rights reserved. Built with ❤️ in India.
+            </div>
+        </div>
+    </footer>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

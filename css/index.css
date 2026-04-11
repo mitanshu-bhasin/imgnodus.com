@@ -287,6 +287,20 @@ h2 span, h1 span {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.footer .social-btn:hover {
+    background: rgba(77, 142, 255, 0.12);
+    border-color: rgba(77, 142, 255, 0.3);
+    color: var(--primary);
+    transform: translateY(-2px);
 }
 
 .footer .social-btn:hover {
@@ -415,36 +429,7 @@ h2 span, h1 span {
 }
 
 /* Language Selector Extension */
-.lang-selector { position: relative; display: flex; align-items: center; height: 100%; }
-.lang-menu { 
-    position: absolute; 
-    top: 60px; 
-    right: 0; 
-    background: #fff; 
-    border: 1px solid var(--outline-variant); 
-    box-shadow: var(--shadow-lg); 
-    border-radius: 12px; 
-    padding: 0.6rem; 
-    display: none; 
-    flex-direction: column; 
-    min-width: 180px; 
-    z-index: 6000;
-}
-
-.lang-selector:hover .lang-menu { display: flex; }
-.lang-menu a { 
-    padding: 0.8rem 1rem; 
-    color: var(--on-surface); 
-    text-decoration: none; 
-    font-size: 0.9rem; 
-    font-weight: 500; 
-    border-radius: 8px; 
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    transition: var(--transition); 
-}
-.lang-menu a:hover { background: var(--primary-bg); color: var(--primary); }
+/* Language Selector removed for English-only focus */
 
 /* ==================== Hero Slider ==================== */
 .hero-slider {
@@ -1419,28 +1404,7 @@ h2 span, h1 span {
 
 /* ==================== Responsive ==================== */
 @media (max-width: 768px) {
-    .lang-selector { margin-top: 1.5rem; width: 100%; }
-    .lang-menu { 
-        position: static; 
-        box-shadow: none; 
-        border: 1px solid var(--outline-variant); 
-        padding: 0.5rem; 
-        margin-top: 0.75rem; 
-        display: grid; 
-        grid-template-columns: 1fr 1fr; 
-        gap: 0.5rem; 
-        width: 100%;
-        border-radius: 8px;
-        background: #fff;
-    }
-    .lang-menu a {
-        padding: 0.6rem;
-        font-size: 0.8rem;
-        justify-content: center;
-        border-radius: 6px;
-        background: var(--surface-alt);
-    }
-
+/* Removed lang-selector responsive styles */
     .mega-menu { display: none !important; }
 
     h1 { font-size: 2.25rem; }
@@ -1751,6 +1715,14 @@ h2 span, h1 span {
         grid-template-columns: 1fr;
     }
     .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .footer-grid {
         grid-template-columns: 1fr;
+        gap: 2.5rem;
     }
 }

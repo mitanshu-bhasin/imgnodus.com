@@ -77,48 +77,49 @@
             <a href="docs/netlify.html" class="docs-nav-link">Netlify & SPAs</a>
 
             <h5>More</h5>
-            <a href="playground.html" class="docs-nav-link">🛝 API Playground</a>
-            <a href="docs/tutorial.html" class="docs-nav-link">📖 Guided Tutorial</a>
+            <a href="playground.html" class="docs-nav-link"><i data-lucide="play-circle" size="16"></i> API Playground</a>
+            <a href="docs/tutorial.html" class="docs-nav-link"><i data-lucide="book-open" size="16"></i> Guided Tutorial</a>
         </aside>
 
         <!-- Main Content -->
         <main class="docs-content">
 
-            <section id="playground" class="doc-section" style="background: var(--surface-dim); border: 1px solid var(--primary); padding: 2rem; border-radius: 12px; margin-bottom: 3rem;">
-                <h2 style="margin-top: 0; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="zap" style="color: var(--primary);"></i> Live API Playground</h2>
-                <p style="color: var(--on-surface-variant); font-size: 0.95rem; margin-bottom: 2rem;">Test endpoints directly. Upload supports strict 1-hour auto-deleting guest mode if no API key is provided! Other endpoints require a valid API Key.</p>
+            <section id="playground" class="doc-section playground-card">
+                <div class="playground-badge">New</div>
+                <h2 style="margin-top: 0; display: flex; align-items: center; gap: 0.75rem;"><i data-lucide="zap" size="28" style="color: var(--primary);"></i> Live API Playground</h2>
+                <p>Test ImgNodus endpoints directly from your browser. Uploads support a guest mode with 1-hour auto-deletion.</p>
                 
-                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-                    
-                    <div style="display: flex; gap: 1rem; align-items: center;">
-                        <div style="flex: 2;">
-                            <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 0.5rem;">Endpoint</label>
-                            <select id="pgEndpoint" class="form-input" style="width: 100%; box-sizing: border-box; padding: 0.75rem; border-radius: 8px;">
+                <div class="playground-form">
+                    <div class="form-row">
+                        <div class="form-group flex-2">
+                            <label>Endpoint</label>
+                            <select id="pgEndpoint" class="form-input">
                                 <option value="upload">POST /v1/upload (Image Upload)</option>
                                 <option value="list">GET /v1/images (List Files)</option>
                                 <option value="usage">GET /v1/usage (Check Storage)</option>
                             </select>
                         </div>
-                        <div style="flex: 3;">
-                            <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 0.5rem;">API Key (Optional for Upload)</label>
-                            <input type="text" id="pgApiKey" class="form-input" placeholder="IR_KEY_XXXXX..." style="width: 100%; box-sizing: border-box; padding: 0.75rem; border-radius: 8px;">
+                        <div class="form-group flex-3">
+                            <label>API Key <span class="label-optional">(Optional for Upload)</span></label>
+                            <input type="text" id="pgApiKey" class="form-input" placeholder="IR_KEY_XXXXX...">
                         </div>
                     </div>
 
                     <!-- Dynamic Inputs -->
-                    <div id="pgDynamicInputs" style="background: var(--surface); padding: 1.5rem; border-radius: 8px; border: 1px dashed var(--outline); min-height: 80px;">
+                    <div id="pgDynamicInputs" class="dynamic-inputs-area">
                         <!-- Injected specifically for the endpoint -->
                     </div>
 
-                    <button id="pgExecuteBtn" class="btn btn-primary" style="padding: 1rem; width: 100%; justify-content: center; font-size: 1rem;"><i data-lucide="play" size="18"></i> Execute Request</button>
+                    <button id="pgExecuteBtn" class="btn btn-primary pg-submit-btn">
+                        <i data-lucide="play" size="18"></i> Execute Request
+                    </button>
 
-                    <div>
-                        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 0.5rem;">Response Output</label>
-                        <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; position: relative;">
-                            <pre style="margin: 0; color: #e2e8f0; font-family: 'Courier New', Courier, monospace; font-size: 0.85rem; overflow-x: auto; white-space: pre-wrap; min-height: 100px;" id="pgResponse">// JSON response will appear here...</pre>
+                    <div class="response-section">
+                        <label>Response Output</label>
+                        <div class="response-container">
+                            <pre id="pgResponse">// Response will appear here...</pre>
                         </div>
                     </div>
-
                 </div>
             </section>
 

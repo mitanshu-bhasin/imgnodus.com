@@ -1,0 +1,16 @@
+node_modules
+.git
+.wrangler
+dist
+s3
+api
+imgnodus-react
+cli
+sdk
+docs
+faq
+.env
+*.exe
+*.zip
+*.rar
+workerd.exe

@@ -6,8 +6,12 @@
     "enabled": true
   },
   "assets": {
-    "directory": "."
+    "directory": "public"
   },
+  "routes": [
+    "imgnodus.com/*",
+    "www.imgnodus.com/*"
+  ],
   "compatibility_flags": [
     "nodejs_compat"
   ]

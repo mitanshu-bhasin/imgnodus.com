@@ -29,11 +29,20 @@ export default {
       const data = await response.json();
       const realUrl = data.fields.fullUrl.stringValue;
 
-      // Option 1: Redirect
-      return Response.redirect(realUrl, 302);
+      // Option 2: Proxy (better masking and allows Cloudflare caching)
+      const imageResponse = await fetch(realUrl, {
+        cf: {
+          cacheTtl: 31536000, // 1 year
+          cacheEverything: true,
+        }
+      });
 
-      // Option 2: Proxy (better masking, but more egress costs/latency)
-      // return fetch(realUrl);
+      // Clone the response to add custom caching headers
+      const proxiedResponse = new Response(imageResponse.body, imageResponse);
+      proxiedResponse.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      proxiedResponse.headers.set('X-ImgNodus-Proxy', 'True');
+      
+      return proxiedResponse;
 
     } catch (err) {
       return new Response('Internal Server Error: ' + err.message, { status: 500 });

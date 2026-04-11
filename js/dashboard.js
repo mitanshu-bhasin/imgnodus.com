@@ -40,6 +40,10 @@ function switchSection(sectionId) {
     });
     if (sectionId === 'api-keys') renderApiKeyList();
     if (sectionId === 'storage') setupBYOSListeners();
+    if (sectionId === 'settings') {
+        const upgradeInSettings = document.getElementById('upgradePlanBtnInSettings');
+        if (upgradeInSettings) upgradeInSettings.onclick = (e) => { e.preventDefault(); if (window.openUpgrade) window.openUpgrade(); };
+    }
 }
 
 // ── Auth Check ──
@@ -383,6 +387,40 @@ function updateStatsUI(data) {
         const tier = (data.tier || 'free').toUpperCase();
         tierBadge.textContent = tier + ' PLAN';
         tierBadge.style.color = tier === 'FREE' ? '#3395ff' : tier === 'PRO' ? '#7c3aed' : '#f59e0b';
+    }
+
+    // New Pro logic
+    const isPro = data.tier === 'pro';
+    const upgradeBtns = [
+        document.getElementById('upgradeBtn'),
+        document.getElementById('upgradePlanBtn'),
+        document.getElementById('upgradePlanBtnInSettings')
+    ];
+    
+    upgradeBtns.forEach(btn => {
+        if (btn) btn.style.display = isPro ? 'none' : 'flex';
+    });
+
+    const planTierBadge = document.getElementById('planTierBadge');
+    const proExpiryElement = document.getElementById('proExpiryDate');
+    const planDescription = document.getElementById('planDescription');
+
+    if (planTierBadge) {
+        planTierBadge.textContent = isPro ? 'Pro Plan Active' : 'Free Plan';
+        planTierBadge.style.background = isPro ? 'rgba(124, 58, 237, 0.1)' : 'rgba(37, 99, 235, 0.1)';
+        planTierBadge.style.color = isPro ? '#7c3aed' : '#2563eb';
+    }
+
+    if (proExpiryElement && isPro && data.proExpiry) {
+        proExpiryElement.style.display = 'inline-block';
+        const date = new Date(data.proExpiry);
+        proExpiryElement.innerHTML = `Expires on: <b>${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</b>`;
+    }
+
+    if (planDescription) {
+        planDescription.textContent = isPro 
+            ? 'You have unlimited storage and worldwide CDN delivery active.' 
+            : 'You are currently on the free trial with 500MB storage.';
     }
 }
 
@@ -787,6 +825,32 @@ document.getElementById('profileSetupForm')?.addEventListener('submit', async (e
         btn.textContent = 'Save Profile';
     }
 });
+
+// ── Payment Success Handler ──
+window.handleProUpgradeSuccess = async (paymentId) => {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    try {
+        const expiryDate = new Date();
+        expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+
+        await setDoc(doc(db, "users", user.uid), {
+            tier: 'pro',
+            proExpiry: expiryDate.toISOString(),
+            storageLimit: 1099511627776, // 1TB (Unlimited for practical purposes)
+            bandwidthLimit: 1099511627776,
+            maxUploadSize: 104857600, // 100MB per file
+            subscriptionPaymentId: paymentId,
+            subscribedAt: new Date().toISOString()
+        }, { merge: true });
+
+        window.showToast("Congratulations! Your Pro subscription is now active.", "success");
+    } catch (e) {
+        console.error("Error upgrading user:", e);
+        window.showToast("Subscription updated locally, but failed to sync: " + e.message, "error");
+    }
+};
 
 document.getElementById('settingsProfileForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
