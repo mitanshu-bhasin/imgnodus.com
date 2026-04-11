@@ -1,5 +1,5 @@
 const API_KEY = "AIzaSyCA36DOoQGv51JCrEkIbVxXtaw6WkN_4GY";
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key=${API_KEY}`;
 
 const askBtn = document.getElementById('askBtn');
 const chatWindow = document.getElementById('chatWindow');
@@ -8,27 +8,56 @@ const chatBody = document.getElementById('chatBody');
 const chatInput = document.getElementById('chatInput');
 const sendBtn = document.getElementById('sendBtn');
 
+let chatHistory = JSON.parse(localStorage.getItem('imgnodus_chat_history')) || [];
+let isFirstOpen = true;
+
+function initChat() {
+    chatBody.innerHTML = '';
+    
+    if (chatHistory.length > 0) {
+        chatHistory.forEach(msg => {
+            appendMessage(msg.text, msg.isUser, false);
+        });
+        showFaqOptions();
+    }
+}
+initChat();
+
 // Toggle Chat
-askBtn.addEventListener('click', () => {
+askBtn.addEventListener('click', async () => {
     chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
+    
+    if (chatWindow.style.display === 'flex' && chatHistory.length === 0 && isFirstOpen) {
+        isFirstOpen = false;
+        // Show greeting with typing effect
+        const greeting = "Hi, welcome to ImgNodus! I'm IR Assistant, assisting you with your image hosting journey. How can I help you today?";
+        await typeMessage(greeting, false);
+        chatHistory.push({ text: greeting, isUser: false });
+        saveHistory();
+        showFaqOptions();
+    }
 });
 
 closeChat.addEventListener('click', () => {
     chatWindow.style.display = 'none';
 });
 
+function saveHistory() {
+    localStorage.setItem('imgnodus_chat_history', JSON.stringify(chatHistory));
+}
+
 async function getGeminiResponse(userMessage) {
     const prompt = `
-    You are IR Assistant, a helpful AI expert for "Imagerazor", an image hosting and infrastructure platform for developers.
+    You are IR Assistant, a helpful AI expert for "ImgNodus", a high-performance image hosting and nodal infrastructure platform for developers.
     
-    Context:
-    - Imagerazor offers: Auto WebP conversion, Global CDN (200+ edges), Developer-first SDKs, and scalable storage.
+    Product Details:
+    - ImgNodus offers: Auto WebP conversion, Global Nodal CDN (200+ edges), Developer-first SDKs, and scalable storage.
     - Pricing: Free tier (100MB storage, 10GB bandwidth), Pro tier (₹1,999/month, 50GB storage, 1TB bandwidth).
-    - Tone: Professional, technical, concise, and futuristic.
+    - Tone: Professional, technical, concise, and friendly.
     
     User Query: ${userMessage}
     
-    Provide a helpful, short response. If technical, provide code snippets if applicable.
+    Provide a helpful, short response. DO NOT include SDK code or code snippets unless the user explicitly asks for them. Keep it conversational.
     `;
 
     try {
@@ -44,15 +73,88 @@ async function getGeminiResponse(userMessage) {
         return data.candidates[0].content.parts[0].text;
     } catch (error) {
         console.error('Gemini Error:', error);
-        return "I'm having trouble connecting to the neural link. Please try again in secondary relay.";
+        return "I'm having trouble connecting to the network. Please try again later.";
     }
 }
 
-function appendMessage(text, isUser = false) {
+function formatText(text) {
+    return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+}
+
+function appendMessage(text, isUser = false, save = true) {
     const msgDiv = document.createElement('div');
     msgDiv.className = `message ${isUser ? 'user' : 'bot'}`;
-    msgDiv.innerText = text;
+    
+    if (!isUser) {
+        const textContent = document.createElement('div');
+        textContent.innerHTML = formatText(text);
+        msgDiv.appendChild(textContent);
+    } else {
+        msgDiv.innerHTML = formatText(text);
+    }
+
     chatBody.appendChild(msgDiv);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    
+    if (save) {
+        chatHistory.push({ text, isUser });
+        saveHistory();
+    }
+}
+
+async function typeMessage(text, isUser = false) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+    
+    const textContent = document.createElement('div');
+    if (!isUser) {
+        msgDiv.appendChild(textContent);
+    } else {
+        msgDiv.innerHTML = "";
+    }
+    
+    chatBody.appendChild(msgDiv);
+    
+    let currentText = "";
+    for (let i = 0; i < text.length; i++) {
+        currentText += text[i];
+        if (!isUser) {
+            textContent.innerHTML = formatText(currentText);
+        } else {
+            msgDiv.innerHTML = formatText(currentText);
+        }
+        chatBody.scrollTop = chatBody.scrollHeight;
+        await new Promise(r => setTimeout(r, 15)); // typing speed
+    }
+}
+
+function showFaqOptions() {
+    if (document.querySelector('.faq-container:not(.disabled-faqs)')) return;
+    
+    const faqs = [
+        { icon: "cloud-upload", text: "How to Upload Images" },
+        { icon: "settings-2", text: "Configure WebP Format" },
+        { icon: "credit-card", text: "Pricing & Limits" },
+        { icon: "key", text: "Generate API Keys" },
+        { icon: "message-circle", text: "Other" }
+    ];
+    
+    const container = document.createElement('div');
+    container.className = 'faq-container';
+    
+    faqs.forEach(faq => {
+        const btn = document.createElement('button');
+        btn.className = 'faq-btn';
+        btn.innerHTML = `<i data-lucide="${faq.icon}" size="14"></i> ${faq.text}`;
+        btn.onclick = () => {
+            chatInput.value = faq.text;
+            handleSendMessage();
+        };
+        container.appendChild(btn);
+    });
+    
+    chatBody.appendChild(container);
+    if(window.lucide) lucide.createIcons();
     chatBody.scrollTop = chatBody.scrollHeight;
 }
 
@@ -63,15 +165,25 @@ async function handleSendMessage() {
     appendMessage(text, true);
     chatInput.value = '';
 
-    // Typing indicator
+    const existingFaqs = document.querySelector('.faq-container:not(.disabled-faqs)');
+    if (existingFaqs) {
+        existingFaqs.classList.add('disabled-faqs');
+    }
+
     const typingDiv = document.createElement('div');
-    typingDiv.className = 'message bot';
-    typingDiv.innerText = 'Analyzing...';
+    typingDiv.className = 'message bot typing-indicator';
+    typingDiv.innerHTML = '<div><span></span><span></span><span></span></div>';
     chatBody.appendChild(typingDiv);
+    chatBody.scrollTop = chatBody.scrollHeight;
 
     const botResponse = await getGeminiResponse(text);
     chatBody.removeChild(typingDiv);
-    appendMessage(botResponse);
+    
+    await typeMessage(botResponse, false);
+    chatHistory.push({ text: botResponse, isUser: false });
+    saveHistory();
+    
+    showFaqOptions();
 }
 
 sendBtn.addEventListener('click', handleSendMessage);

@@ -1,6 +1,6 @@
 import { db, storage, auth } from './firebase-config.js';
-import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { doc, updateDoc, increment, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+import { doc, setDoc, updateDoc, increment, collection, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 /**
  * Converts an image file to a WebP blob
@@ -17,8 +17,8 @@ async function convertToWebP(file) {
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0);
                 canvas.toBlob((blob) => {
-                    resolve(blob || file); // Fallback to original if blob creation fails
-                }, 'image/webp', 0.85); // 0.85 quality
+                    resolve(blob || file);
+                }, 'image/webp', 0.85);
             };
             img.onerror = reject;
             img.src = e.target.result;
@@ -30,25 +30,26 @@ async function convertToWebP(file) {
 
 /**
  * Uploads an image to Firebase Storage and records it in Firestore
+ * @param {File} file - The image file to upload
+ * @param {string} folder - The folder path (default: 'root')
  */
-export async function uploadImage(file, onProgress) {
+export async function uploadImage(file, folder = 'root') {
     const user = auth.currentUser;
     if (!user) throw new Error("Not authenticated");
 
-    console.log("Original file size:", (file.size / 1024).toFixed(2), "KB");
-    
     // 1. Convert to WebP
     const webpBlob = await convertToWebP(file);
-    console.log("WebP size:", (webpBlob.size / 1024).toFixed(2), "KB");
 
-    // 2. Upload to Storage
+    // 2. Build storage path with folder support
     const fileName = `${Date.now()}_${file.name.replace(/\.[^/.]+$/, "")}.webp`;
-    const storageRef = ref(storage, `users/${user.uid}/${fileName}`);
+    const folderPath = folder === 'root' ? '' : `${folder}/`;
+    const storagePath = `users/${user.uid}/${folderPath}${fileName}`;
+    const storageRef = ref(storage, storagePath);
     
     await uploadBytes(storageRef, webpBlob);
     const downloadURL = await getDownloadURL(storageRef);
 
-    // 3. Update Firestore (User stats + Image record)
+    // 3. Record in Firestore
     const userRef = doc(db, "users", user.uid);
     const imageRecordRef = collection(db, "users", user.uid, "images");
 
@@ -56,14 +57,42 @@ export async function uploadImage(file, onProgress) {
         name: fileName,
         originalName: file.name,
         url: downloadURL,
+        storagePath: storagePath,
+        folder: folder,
         size: webpBlob.size,
         type: 'image/webp',
         uploadedAt: serverTimestamp()
     });
 
-    await updateDoc(userRef, {
+    await setDoc(userRef, {
         storageUsed: increment(webpBlob.size)
-    });
+    }, { merge: true });
 
-    return { url: downloadURL, name: fileName, size: webpBlob.size };
+    return { url: downloadURL, name: fileName, size: webpBlob.size, folder };
+}
+
+/**
+ * Deletes an image from Firebase Storage and Firestore
+ */
+export async function deleteImage(imageDocId, storagePath, size) {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Not authenticated");
+
+    // 1. Delete from Storage
+    try {
+        const storageRef = ref(storage, storagePath);
+        await deleteObject(storageRef);
+    } catch (e) {
+        console.warn('Storage delete failed (may already be deleted):', e.message);
+    }
+
+    // 2. Delete Firestore Record
+    const imageDocRef = doc(db, "users", user.uid, "images", imageDocId);
+    await deleteDoc(imageDocRef);
+
+    // 3. Update User Stats
+    const userRef = doc(db, "users", user.uid);
+    await setDoc(userRef, {
+        storageUsed: increment(-(size || 0))
+    }, { merge: true });
 }

@@ -4,7 +4,10 @@ import {
     createUserWithEmailAndPassword, 
     GoogleAuthProvider, 
     signInWithPopup,
-    onAuthStateChanged
+    onAuthStateChanged,
+    RecaptchaVerifier,
+    signInWithPhoneNumber,
+    sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { 
     doc, 
@@ -12,10 +15,6 @@ import {
     getDoc 
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-const signupForm = document.getElementById('signupForm');
-const loginForm = document.getElementById('loginForm');
-const googleSignup = document.getElementById('googleSignup');
-const googleLogin = document.getElementById('googleLogin');
 const errorDiv = document.getElementById('authError');
 
 function showError(msg) {
@@ -30,11 +29,11 @@ async function initUser(user) {
     const userSnap = await getDoc(userRef);
 
     if (!userSnap.exists()) {
-        // Create new user profile
         await setDoc(userRef, {
-            email: user.email,
+            email: user.email || '',
+            phoneNumber: user.phoneNumber || '',
             uid: user.uid,
-            apiKey: 'rzp_live_' + Math.random().toString(36).substring(2, 15),
+            apiKey: 'IR_LIVE_' + Math.random().toString(36).substring(2, 15).toUpperCase(),
             storageUsed: 0,
             bandwidthUsed: 0,
             storageLimit: 104857600, // 100MB
@@ -44,57 +43,136 @@ async function initUser(user) {
     }
 }
 
-// Redirect if already logged in
+// Redirect if logged in
 onAuthStateChanged(auth, (user) => {
     if (user && (window.location.pathname.includes('login.html') || window.location.pathname.includes('signup.html'))) {
         window.location.href = 'dashboard.html';
     }
 });
 
-// Signup Flow
-if (signupForm) {
-    signupForm.addEventListener('submit', async (e) => {
+let currentIdentifier = '';
+
+// Step 1: Identifier
+const stepIdentifierForm = document.getElementById('stepIdentifierForm');
+if (stepIdentifierForm) {
+    stepIdentifierForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
-        
-        try {
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            await initUser(userCredential.user);
-            window.location.href = 'dashboard.html';
-        } catch (error) {
-            showError(error.message);
+        const val = document.getElementById('identifierInput').value.trim();
+        if (!val) return;
+
+        currentIdentifier = val;
+        errorDiv.style.display = 'none';
+
+        if (/^[\+\d\s-]+$/.test(val)) {
+            // Phone Flow
+            let phone = val.replace(/\s+/g, '');
+            if (!phone.startsWith('+')) phone = '+91' + phone; // Default IN
+
+            document.getElementById('stepIdentifierForm').style.display = 'none';
+            document.getElementById('stepOTPForm').style.display = 'block';
+            document.getElementById('displayPhone').innerText = phone;
+
+            try {
+                if (!window.recaptchaVerifier) {
+                    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+                        'size': 'normal'
+                    });
+                }
+                const confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+                window.confirmationResult = confirmationResult;
+            } catch (err) {
+                showError(err.message);
+                document.getElementById('stepOTPForm').style.display = 'none';
+                document.getElementById('stepIdentifierForm').style.display = 'block';
+            }
+        } else {
+            // Email Flow
+            document.getElementById('stepIdentifierForm').style.display = 'none';
+            document.getElementById('stepPasswordForm').style.display = 'block';
+            document.getElementById('displayEmail').innerText = val;
         }
     });
-}
 
-// Login Flow
-if (loginForm) {
-    loginForm.addEventListener('submit', async (e) => {
+    document.getElementById('editIdentifierBtn').addEventListener('click', (e) => {
         e.preventDefault();
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
-        
+        document.getElementById('stepPasswordForm').style.display = 'none';
+        document.getElementById('stepIdentifierForm').style.display = 'block';
+    });
+
+    document.getElementById('editPhoneBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('stepOTPForm').style.display = 'none';
+        document.getElementById('stepIdentifierForm').style.display = 'block';
+    });
+
+    // Step 2a: Password (Email Flow)
+    document.getElementById('stepPasswordForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pwd = document.getElementById('passwordInput').value;
+        const btn = document.getElementById('stepPasswordBtn');
+        btn.disabled = true;
+        btn.innerText = 'Please wait...';
+
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            // Attempt Sign In First
+            const cred = await signInWithEmailAndPassword(auth, currentIdentifier, pwd);
+            await initUser(cred.user);
             window.location.href = 'dashboard.html';
-        } catch (error) {
-            showError(error.message);
+        } catch (err) {
+            // If user doesn't exist, try Signup
+            if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+                try {
+                    const cred = await createUserWithEmailAndPassword(auth, currentIdentifier, pwd);
+                    await sendEmailVerification(cred.user);
+                    await initUser(cred.user);
+                    alert("A verification email has been sent. Please verify to unlock API Key generation.");
+                    window.location.href = 'dashboard.html';
+                } catch (signupErr) {
+                    showError(signupErr.message);
+                    btn.disabled = false;
+                    btn.innerText = 'Sign In / Sign Up';
+                }
+            } else {
+                showError(err.message);
+                btn.disabled = false;
+                btn.innerText = 'Sign In / Sign Up';
+            }
+        }
+    });
+
+    // Step 2b: OTP (Phone Flow)
+    document.getElementById('stepOTPForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('otpInput').value.trim();
+        if (!code) return;
+
+        const btn = document.getElementById('stepOTPBtn');
+        btn.disabled = true;
+        btn.innerText = 'Verifying...';
+
+        try {
+            const result = await window.confirmationResult.confirm(code);
+            await initUser(result.user);
+            window.location.href = 'dashboard.html';
+        } catch (err) {
+            showError("Invalid or expired OTP.");
+            btn.disabled = false;
+            btn.innerText = 'Verify Code';
         }
     });
 }
 
 // Google Auth
-const provider = new GoogleAuthProvider();
-const handleGoogle = async () => {
-    try {
-        const result = await signInWithPopup(auth, provider);
-        await initUser(result.user);
-        window.location.href = 'dashboard.html';
-    } catch (error) {
-        showError(error.message);
-    }
-};
-
-if (googleSignup) googleSignup.addEventListener('click', handleGoogle);
-if (googleLogin) googleLogin.addEventListener('click', handleGoogle);
+const googleLogin = document.getElementById('googleLogin');
+if (googleLogin) {
+    googleLogin.addEventListener('click', async () => {
+        const provider = new GoogleAuthProvider();
+        try {
+            const result = await signInWithPopup(auth, provider);
+            await initUser(result.user);
+            window.location.href = 'dashboard.html';
+        } catch (error) {
+            showError(error.message);
+        }
+    });
+}

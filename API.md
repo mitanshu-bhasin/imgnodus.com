@@ -1,10 +1,10 @@
-# Imagerazor Developer API (v1)
+# ImgNodus Developer API (v1)
 
-Welcome to the Imagerazor API. This documentation will help you integrate our high-performance image infrastructure into your own applications.
+Welcome to the ImgNodus API. This documentation will help you integrate our high-performance image infrastructure into your own applications.
 
 ## Authentication
 
-All API requests require an API key passed in the `Authorization` header as a Bearer token. You can find your API key in your [Imagerazor Dashboard](dashboard.html).
+All API requests require an API key passed in the `Authorization` header as a Bearer token. You can find your API key in your [ImgNodus Dashboard](dashboard.html).
 
 ```bash
 Authorization: Bearer YOUR_API_KEY
@@ -14,7 +14,7 @@ Authorization: Bearer YOUR_API_KEY
 
 Upload an image and receive an optimized WebP URL.
 
-**Endpoint:** `POST https://api.imagerazor.com/v1/upload`
+**Endpoint:** `POST https://api.imgnodus.com/v1/upload`
 
 ### Parameters
 
@@ -29,7 +29,7 @@ Upload an image and receive an optimized WebP URL.
 const formData = new FormData();
 formData.append('file', imageFile);
 
-const response = await fetch('https://api.imagerazor.com/v1/upload', {
+const response = await fetch('https://api.imgnodus.com/v1/upload', {
     method: 'POST',
     headers: {
         'Authorization': 'Bearer YOUR_API_KEY'

@@ -1,18 +1,12 @@
 import { auth, db } from './firebase-config.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { 
-    doc, 
-    onSnapshot, 
-    collection, 
-    query, 
-    orderBy, 
-    limit,
-    updateDoc,
-    deleteField
+    doc, onSnapshot, collection, query, orderBy, limit, where,
+    setDoc, deleteField, getDocs, addDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { uploadImage } from './uploader.js';
+import { uploadImage, deleteImage } from './uploader.js';
 
-// UI Elements
+// ── UI Elements ──
 const storageBar = document.getElementById('storageBar');
 const bandwidthBar = document.getElementById('bandwidthBar');
 const storageUsedText = document.getElementById('storageUsedText');
@@ -20,200 +14,601 @@ const bandwidthUsedText = document.getElementById('bandwidthUsedText');
 const userEmailText = document.getElementById('userEmail');
 const apiKeyPreview = document.getElementById('apiKeyPreview');
 const apiKeyListContainer = document.getElementById('apiKeyList');
-const generateKeyBtn = document.getElementById('generateKeyBtn');
 const imageList = document.getElementById('imageList');
 
 let userApiKeys = [];
-let currentUid = '';
+let currentFolder = '';
+let userFolders = [];
 
-// Navigation Logic
+// ── Navigation ──
 document.querySelectorAll('[data-section]').forEach(trigger => {
     trigger.addEventListener('click', (e) => {
         e.preventDefault();
-        const section = trigger.getAttribute('data-section');
-        switchSection(section);
+        switchSection(trigger.getAttribute('data-section'));
     });
 });
 
 function switchSection(sectionId) {
-    // Update Sidebar
     document.querySelectorAll('.nav-item').forEach(item => {
         item.classList.toggle('active', item.getAttribute('data-section') === sectionId);
     });
-
-    // Show Section
     document.querySelectorAll('.dashboard-section').forEach(section => {
         section.classList.toggle('active', section.id === `section-${sectionId}`);
     });
-
-    // Custom Logic for API Key Section
-    if (sectionId === 'api-keys') {
-        renderApiKeyList();
-    }
+    if (sectionId === 'api-keys') renderApiKeyList();
 }
 
-// Check Auth
+// ── Auth Check ──
 onAuthStateChanged(auth, (user) => {
     if (!user) {
         window.location.href = 'login.html';
     } else {
-        userEmailText.textContent = user.email;
+        if (userEmailText) userEmailText.textContent = user.email;
         setupDashboardListeners(user);
+        setupUploadListeners();
     }
 });
 
 function setupDashboardListeners(user) {
-    // 1. Listen to Real-time User Stats & Keys
+    // Listen to user document
     onSnapshot(doc(db, "users", user.uid), async (docSnap) => {
+        if (!docSnap.exists()) {
+            await setDoc(doc(db, "users", user.uid), {
+                email: user.email || '', phoneNumber: user.phoneNumber || '', uid: user.uid,
+                storageUsed: 0, bandwidthUsed: 0,
+                storageLimit: 104857600, bandwidthLimit: 10737418240,
+                apiKeys: [], folders: ['root'],
+                profileCompleted: false,
+                createdAt: new Date().toISOString()
+            });
+            return;
+        }
+        
         const data = docSnap.data();
-        if (data) {
-            updateStatsUI(data);
-            
-            // Handle API Key Migration & Storage
-            if (data.apiKey && !data.apiKeys) {
-                // Migrate old single key to new array
-                const initialKey = {
-                    key: data.apiKey,
-                    label: 'Default Key',
-                    createdAt: new Date(),
-                    status: 'active',
-                    expiresAt: null
-                };
-                await updateDoc(doc(db, "users", user.uid), {
-                    apiKeys: [initialKey],
-                    apiKey: deleteField()
-                });
+
+        // Check if Profile is Completed
+        if (!data.profileCompleted) {
+            document.getElementById('profileSetupModal').style.display = 'flex';
+        } else {
+            document.getElementById('profileSetupModal').style.display = 'none';
+        }
+
+        // Setup generic top nav elements
+        const userName = data.fullName || 'Developer';
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('topNavAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
+        document.getElementById('settingsAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
+        
+        // Settings page inputs
+        document.getElementById('settingsName').value = data.fullName || '';
+        document.getElementById('settingsDOB').value = data.dob || '';
+        document.getElementById('settingsSource').value = data.source || '';
+
+        // Email Verification Badge
+        const badge = document.getElementById('emailVerifiedBadge');
+        if (user.email) {
+            document.getElementById('userEmail').textContent = user.email;
+            if (user.emailVerified) {
+                badge.innerHTML = '<span style="color: #22c55e"><i data-lucide="check-circle" size="12"></i> Verified</span>';
+            } else {
+                badge.innerHTML = '<span style="color: #ef4444"><i data-lucide="alert-circle" size="12"></i> Unverified Email</span>';
             }
-            
-            userApiKeys = data.apiKeys || [];
-            updateApiKeyPreview();
-            if (document.getElementById('section-api-keys').classList.contains('active')) {
-                renderApiKeyList();
-            }
+        } else if (user.phoneNumber) {
+            document.getElementById('userEmail').textContent = user.phoneNumber;
+            badge.innerHTML = '<span style="color: #22c55e"><i data-lucide="smartphone" size="12"></i> Verified Phone</span>';
+        }
+        if (window.lucide) window.lucide.createIcons();
+
+        updateStatsUI(data);
+        
+        // Migrate old single apiKey format
+        if (data.apiKey && !data.apiKeys) {
+            await setDoc(doc(db, "users", user.uid), {
+                apiKeys: [{ key: data.apiKey, label: 'Default Key', createdAt: Date.now(), status: 'active', expiresAt: null }],
+                apiKey: deleteField()
+            }, { merge: true });
+            return;
+        }
+        
+        userApiKeys = data.apiKeys || [];
+        userFolders = data.folders || [];
+        updateApiKeyPreview();
+        renderFolderSelector();
+        
+        if (document.getElementById('section-api-keys')?.classList.contains('active')) {
+            renderApiKeyList();
         }
     });
 
-    // 2. Listen to Recent Images
-    const q = query(
-        collection(db, "users", user.uid, "images"), 
-        orderBy("uploadedAt", "desc"), 
-        limit(20)
-    );
-    
+    // Listen to images
+    loadImages(user.uid);
+}
+
+function loadImages(uid, folder = null) {
+    let q;
+    if (folder && folder !== 'all') {
+        q = query(
+            collection(db, "users", uid, "images"),
+            where("folder", "==", folder),
+            orderBy("uploadedAt", "desc"),
+            limit(50)
+        );
+    } else {
+        q = query(
+            collection(db, "users", uid, "images"),
+            orderBy("uploadedAt", "desc"),
+            limit(50)
+        );
+    }
     onSnapshot(q, (snapshot) => {
-        renderImages(snapshot.docs.map(doc => doc.data()));
+        renderImages(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
     });
 }
 
-function updateStatsUI(data) {
-    const storagePercent = (data.storageUsed / data.storageLimit) * 100;
-    const bandwidthPercent = (data.bandwidthUsed / data.bandwidthLimit) * 100;
+// ── Folder Management ──
+function renderFolderSelector() {
+    const folderBar = document.getElementById('folderBar');
+    if (!folderBar) return;
 
-    storageBar.style.width = `${Math.min(storagePercent, 100)}%`;
-    bandwidthBar.style.width = `${Math.min(bandwidthPercent, 100)}%`;
+    folderBar.innerHTML = `
+        <div class="folder-tabs">
+            <button class="folder-tab ${currentFolder === 'all' ? 'active' : ''}" data-folder="all">
+                <i data-lucide="layers" size="14"></i> All
+            </button>
+            <button class="folder-tab ${currentFolder === '' ? 'active' : ''}" data-folder="">
+                <i data-lucide="home" size="14"></i> General
+            </button>
+            ${userFolders.map(f => `
+                <button class="folder-tab ${currentFolder === f ? 'active' : ''}" data-folder="${f}">
+                    <i data-lucide="folder" size="14"></i> ${f}
+                </button>
+            `).join('')}
+            <button class="folder-tab new-folder-btn" id="newFolderBtn">
+                <i data-lucide="folder-plus" size="14"></i> New
+            </button>
+        </div>
+    `;
+    if (window.lucide) window.lucide.createIcons();
 
-    storageUsedText.textContent = (data.storageUsed / (1024 * 1024)).toFixed(2);
-    bandwidthUsedText.textContent = (data.bandwidthUsed / (1024 * 1024 * 1024)).toFixed(2);
-    
-    document.getElementById('storagePercent').textContent = Math.round(storagePercent);
-    document.getElementById('bandwidthPercent').textContent = Math.round(bandwidthPercent);
+    // Folder tab clicks
+    folderBar.querySelectorAll('[data-folder]').forEach(tab => {
+        tab.addEventListener('click', () => {
+            currentFolder = tab.dataset.folder;
+            renderFolderSelector();
+            loadImages(auth.currentUser.uid, currentFolder === 'all' ? null : currentFolder);
+        });
+    });
+
+    // New folder button
+    document.getElementById('newFolderBtn')?.addEventListener('click', async () => {
+        const name = prompt('Enter folder name (letters, numbers, hyphens):');
+        if (!name) return;
+        const clean = name.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+        if (!clean || userFolders.includes(clean)) {
+            alert('Invalid or duplicate folder name.');
+            return;
+        }
+        const newFolders = [...userFolders, clean];
+        await setDoc(doc(db, "users", auth.currentUser.uid), { folders: newFolders }, { merge: true });
+        currentFolder = clean;
+        renderFolderSelector();
+        loadImages(auth.currentUser.uid, currentFolder);
+    });
 }
 
+// ── Upload Logic ──
+function setupUploadListeners() {
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    if (!dropZone || !fileInput) return;
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#3395ff';
+        dropZone.style.background = '#f0f7ff';
+    });
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.borderColor = '';
+        dropZone.style.background = '';
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '';
+        dropZone.style.background = '';
+        if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleUpload(e.target.files[0]);
+        fileInput.value = '';
+    });
+}
+
+async function handleUpload(file) {
+    const dropZone = document.getElementById('dropZone');
+    if (!file.type.startsWith('image/')) { alert('Please upload an image file.'); return; }
+    if (file.size > 5 * 1024 * 1024) { alert('Max file size is 5MB.'); return; }
+
+    const origHTML = dropZone.innerHTML;
+    const uploadFolder = currentFolder === 'all' ? '' : currentFolder;
+    
+    dropZone.innerHTML = `
+        <div style="color: var(--primary); margin-bottom: 1rem;"><i data-lucide="loader" size="48" class="spin"></i></div>
+        <h3>Uploading to /${uploadFolder}...</h3>
+        <p style="font-size: 0.875rem; color: var(--text-muted);">${file.name} → WebP</p>
+    `;
+    if (window.lucide) window.lucide.createIcons();
+
+    try {
+        const result = await uploadImage(file, uploadFolder);
+        dropZone.innerHTML = `
+            <div style="color: #22c55e; margin-bottom: 1rem;"><i data-lucide="check-circle" size="48"></i></div>
+            <h3>Upload Successful!</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">/${uploadFolder} • WebP • ${(result.size / 1024).toFixed(1)} KB</p>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        setTimeout(() => { dropZone.innerHTML = origHTML; if (window.lucide) window.lucide.createIcons(); }, 4000);
+    } catch (err) {
+        console.error('Upload failed:', err);
+        dropZone.innerHTML = origHTML;
+        if (window.lucide) window.lucide.createIcons();
+        alert('Upload failed: ' + err.message);
+    }
+}
+
+// ── Stats ──
+function updateStatsUI(data) {
+    const sp = ((data.storageUsed || 0) / (data.storageLimit || 1)) * 100;
+    const bp = ((data.bandwidthUsed || 0) / (data.bandwidthLimit || 1)) * 100;
+    if (storageBar) storageBar.style.width = `${Math.min(sp, 100)}%`;
+    if (bandwidthBar) bandwidthBar.style.width = `${Math.min(bp, 100)}%`;
+    if (storageUsedText) storageUsedText.textContent = ((data.storageUsed || 0) / (1024 * 1024)).toFixed(2);
+    if (bandwidthUsedText) bandwidthUsedText.textContent = ((data.bandwidthUsed || 0) / (1024 * 1024 * 1024)).toFixed(2);
+    const spe = document.getElementById('storagePercent');
+    const bpe = document.getElementById('bandwidthPercent');
+    if (spe) spe.textContent = Math.round(sp);
+    if (bpe) bpe.textContent = Math.round(bp);
+}
+
+// ── Image List ──
 function renderImages(images) {
+    if (!imageList) return;
     if (images.length === 0) {
-        imageList.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No images uploaded yet.</p>';
+        imageList.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No images in this folder.</p>';
         return;
     }
-
     imageList.innerHTML = images.map(img => `
         <div class="file-item">
-            <img src="${img.url}" class="file-preview" alt="Preview">
+            <img src="${img.url}" class="file-preview" alt="Preview" loading="lazy">
             <div class="file-info">
-                <span class="file-name">${img.originalName}</span>
-                <span class="file-meta">WebP • ${(img.size / 1024).toFixed(1)} KB • ${img.uploadedAt ? new Date(img.uploadedAt.toDate()).toLocaleDateString() : 'Just now'}</span>
+                <span class="file-name">${img.originalName || 'image.webp'}</span>
+                <span class="file-meta">
+                    WebP • ${(img.size / 1024).toFixed(1)} KB
+                    ${img.folder && img.folder !== '' ? `• <span style="color: var(--primary);">/${img.folder}</span>` : ''}
+                </span>
             </div>
             <div class="action-group">
-                <button class="copy-btn" onclick="navigator.clipboard.writeText('${img.url}')">Link</button>
+                <button class="copy-btn" data-embed-url="${img.url}" data-embed-name="${img.originalName || 'image.webp'}" title="Embed Snippets"><i data-lucide="code"></i> Embed</button>
+                <button class="copy-btn" data-copy-url="${img.url}" title="Copy Link"><i data-lucide="link"></i></button>
+                <button class="copy-btn" data-download-url="${img.url}" data-download-name="${img.originalName || 'image.webp'}" style="background: var(--bg-light); color: var(--text-main);" title="Download"><i data-lucide="download"></i></button>
+                <button class="copy-btn" data-delete-id="${img.id}" data-delete-path="${img.storagePath || `users/${auth.currentUser?.uid}/${img.name}`}" data-delete-size="${img.size}" style="background: #fee2e2; color: #ef4444;" title="Delete"><i data-lucide="trash-2"></i></button>
             </div>
         </div>
     `).join('');
+    if (window.lucide) window.lucide.createIcons();
+    
+    // Copy link
+    imageList.querySelectorAll('[data-copy-url]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            navigator.clipboard.writeText(btn.dataset.copyUrl).then(() => {
+                const orig = btn.innerHTML;
+                btn.innerHTML = '<i data-lucide="check"></i> Copied!';
+                if (window.lucide) window.lucide.createIcons();
+                setTimeout(() => { btn.innerHTML = orig; if (window.lucide) window.lucide.createIcons(); }, 1500);
+            });
+        });
+    });
+
+    // Download — force download via blob
+    imageList.querySelectorAll('[data-download-url]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="loader" class="spin"></i>';
+            if (window.lucide) window.lucide.createIcons();
+            
+            try {
+                const response = await fetch(btn.dataset.downloadUrl);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = btn.dataset.downloadName || 'image.webp';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                btn.innerHTML = orig;
+            } catch (err) {
+                console.error(err);
+                alert('Download failed! Trying normal link...');
+                window.open(btn.dataset.downloadUrl, '_blank');
+                btn.innerHTML = orig;
+            }
+            if (window.lucide) window.lucide.createIcons();
+        });
+    });
+    
+    // Embed Snippet Modal trigger for individual images
+    imageList.querySelectorAll('[data-embed-url]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const url = btn.dataset.embedUrl;
+            const name = btn.dataset.embedName;
+            
+            const htmlSnippet = `<img src="${url}" alt="${name}" loading="lazy">`;
+            const markdownSnippet = `![${name}](${url})`;
+            const curlSnippet = `curl -O "${url}"`;
+            
+            // We'll reuse snippets modal for this temporarily by modifying DOM
+            const modal = document.getElementById('snippetsModal');
+            if (modal) {
+                const prevHtml = modal.innerHTML; // Store previous to restore
+                modal.innerHTML = `
+                <div class="modal-content" style="background: var(--surface); padding: 2.5rem; border-radius: 20px; width: 650px; box-shadow: var(--shadow-xl); border: 1px solid var(--outline-variant);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem;">Embed & Scripts</h3>
+                        <button id="closeEmbedBtn" style="background: none; border: none; cursor: pointer;"><i data-lucide="x"></i></button>
+                    </div>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <label style="font-weight: 600; font-size: 0.9rem;">HTML</label>
+                        <input type="text" class="form-input" readonly value='${htmlSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="font-weight: 600; font-size: 0.9rem;">Markdown</label>
+                        <input type="text" class="form-input" readonly value='${markdownSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
+                    </div>
+                    <div style="margin-bottom: 2rem;">
+                        <label style="font-weight: 600; font-size: 0.9rem;">cURL (Download)</label>
+                        <input type="text" class="form-input" readonly value='${curlSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
+                    </div>
+                </div>
+                `;
+                if (window.lucide) window.lucide.createIcons();
+                modal.style.display = 'flex';
+                
+                document.getElementById('closeEmbedBtn').addEventListener('click', () => {
+                    modal.style.display = 'none';
+                    setTimeout(() => modal.innerHTML = prevHtml, 300); // restore after close animation
+                });
+            }
+        });
+    });
+
+    // Delete
+    imageList.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('Permanently delete this image?')) return;
+            const origBtn = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="loader" class="spin"></i>';
+            btn.disabled = true;
+            if (window.lucide) window.lucide.createIcons();
+            try {
+                await deleteImage(btn.dataset.deleteId, btn.dataset.deletePath, Number(btn.dataset.deleteSize));
+            } catch (e) {
+                console.error('Delete error:', e);
+                alert('Delete failed: ' + e.message);
+                btn.innerHTML = origBtn;
+                btn.disabled = false;
+                if (window.lucide) window.lucide.createIcons();
+            }
+        });
+    });
 }
 
+// ── API Key Preview ──
 function updateApiKeyPreview() {
-    if (userApiKeys.length > 0) {
+    if (apiKeyPreview && userApiKeys.length > 0) {
         const activeKey = userApiKeys.find(k => k.status === 'active')?.key || '••••••••';
         apiKeyPreview.textContent = activeKey.substring(0, 8) + '••••••••';
     }
 }
 
+// ── API Key List ──
 function renderApiKeyList() {
     if (!apiKeyListContainer) return;
-
     if (userApiKeys.length === 0) {
-        apiKeyListContainer.innerHTML = '<tr><td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-muted);">No API keys found. Create one to get started.</td></tr>';
+        apiKeyListContainer.innerHTML = '<tr><td colspan="6" style="padding: 2rem; text-align: center;">No API keys found. Create one to get started.</td></tr>';
         return;
     }
-
-    apiKeyListContainer.innerHTML = userApiKeys.map((k, index) => `
+    apiKeyListContainer.innerHTML = userApiKeys.map((k, i) => `
         <tr style="border-bottom: 1px solid var(--border);">
             <td style="padding: 1rem; font-weight: 600;">${k.label}</td>
-            <td style="padding: 1rem; font-family: monospace; font-size: 0.85rem;">
-                <span class="key-mask" id="key-${index}">••••••••••••••••</span>
-                <button class="copy-btn" onclick="toggleKeyReveal('${index}', '${k.key}')" style="margin-left: 0.5rem; font-size: 0.7rem;">Reveal</button>
+            <td style="padding: 1rem; font-family: monospace;">
+                <span id="key-${i}">••••••••••••••••</span>
+                <button class="copy-btn reveal-key-btn" data-idx="${i}" data-keyval="${k.key}" style="margin-left: 0.5rem; font-size: 0.7rem; display: inline-flex;">Reveal</button>
             </td>
-            <td style="padding: 1rem;">
-                <span class="status-badge ${k.status}" style="padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: ${k.status === 'active' ? '#dcfce7' : '#fee2e2'}; color: ${k.status === 'active' ? '#166534' : '#991b1b'};">
-                    ${k.status.toUpperCase()}
-                </span>
-            </td>
-            <td style="padding: 1rem; font-size: 0.85rem; color: var(--text-muted);">${new Date(k.createdAt?.seconds * 1000 || k.createdAt).toLocaleDateString()}</td>
-            <td style="padding: 1rem; font-size: 0.85rem; color: var(--text-muted);">${k.expiresAt ? new Date(k.expiresAt).toLocaleDateString() : 'Never'}</td>
-            <td style="padding: 1rem; text-align: right;">
-                ${k.status === 'active' ? `<button onclick="window.revokeApiKey('${index}')" style="color: #ef4444; border: none; background: none; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Revoke</button>` : '<span style="color: var(--text-muted);">--</span>'}
+            <td style="padding: 1rem;"><span class="status-badge ${k.status}">${k.status.toUpperCase()}</span></td>
+            <td style="padding: 1rem;">${new Date(k.createdAt).toLocaleDateString()}</td>
+            <td style="padding: 1rem;">—</td>
+            <td style="padding: 1rem; text-align: right; display: flex; gap: 0.5rem; justify-content: flex-end;">
+                ${k.status === 'active' ? `<button class="view-snippets-btn" data-key="${k.key}" style="background: var(--surface-alt); padding: 0.25rem 0.75rem; border-radius: 4px; border: 1px solid var(--outline); cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--on-surface);">Snippets</button>` : ''}
+                ${k.status === 'active' ? `<button class="revoke-key-btn" data-idx="${i}" style="color: #ef4444; border: none; background: none; cursor: pointer; font-weight: 600;">Revoke</button>` : '<span style="color: var(--text-muted);">Revoked</span>'}
             </td>
         </tr>
     `).join('');
+
+    apiKeyListContainer.querySelectorAll('.reveal-key-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const el = document.getElementById(`key-${btn.dataset.idx}`);
+            if (el.textContent.includes('•')) { el.textContent = btn.dataset.keyval; btn.textContent = 'Hide'; }
+            else { el.textContent = '••••••••••••••••'; btn.textContent = 'Reveal'; }
+        });
+    });
+    apiKeyListContainer.querySelectorAll('.revoke-key-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('Revoke this key?')) return;
+            const updated = [...userApiKeys];
+            updated[Number(btn.dataset.idx)].status = 'revoked';
+            await setDoc(doc(db, "users", auth.currentUser.uid), { apiKeys: updated }, { merge: true });
+            renderApiKeyList();
+        });
+    });
+    
+    apiKeyListContainer.querySelectorAll('.view-snippets-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            openSnippetsModal(btn.dataset.key);
+        });
+    });
 }
 
-// Global actions for onclick
-window.toggleKeyReveal = (index, key) => {
-    const el = document.getElementById(`key-${index}`);
-    if (el.textContent.includes('•')) {
-        el.textContent = key;
-    } else {
-        el.textContent = '••••••••••••••••';
-    }
-};
-
-window.revokeApiKey = async (index) => {
-    if (!confirm('Are you sure you want to revoke this key? Current integrations using this key will stop working immediately.')) return;
+// ── Snippets Modal ──
+function openSnippetsModal(apiKey) {
+    const modal = document.getElementById('snippetsModal');
+    if (!modal) return;
     
-    const updatedKeys = [...userApiKeys];
-    updatedKeys[index].status = 'revoked';
-    
-    await updateDoc(doc(db, "users", auth.currentUser.uid), {
-        apiKeys: updatedKeys
+    // Inject API key into snippet code blocks
+    document.querySelectorAll('.snippet-code').forEach(code => {
+        let text = code.getAttribute('data-raw');
+        text = text.replace(/YOUR_API_KEY/g, apiKey);
+        code.textContent = text;
     });
-};
 
-generateKeyBtn?.addEventListener('click', async () => {
-    const label = prompt('Enter a label for this key (e.g. Production, Staging):') || 'New Key';
-    const newKey = 'IR_KEY_' + Math.random().toString(36).substr(2, 16).toUpperCase() + '_' + Math.random().toString(36).substr(2, 4).toUpperCase();
-    
-    const keyObj = {
-        key: newKey,
-        label: label,
-        createdAt: new Date(),
-        status: 'active',
-        expiresAt: null // Permanent by default as requested
-    };
+    modal.style.display = 'flex';
+}
 
-    await updateDoc(doc(db, "users", auth.currentUser.uid), {
-        apiKeys: [...userApiKeys, keyObj]
-    });
+document.getElementById('closeSnippetsBtn')?.addEventListener('click', () => {
+    document.getElementById('snippetsModal').style.display = 'none';
+});
+document.getElementById('snippetsModal')?.addEventListener('click', (e) => {
+    if (e.target === document.getElementById('snippetsModal')) e.target.style.display = 'none';
 });
 
-// Sidebar Actions: Logout
-document.getElementById('logoutBtn').addEventListener('click', () => {
+// ── Modal ──
+const keyModal = document.getElementById('keyModal');
+const keyLabelInput = document.getElementById('keyLabelInput');
+const keyExpiryInput = document.getElementById('keyExpiryInput'); // Need to exist in HTML
+const confirmKeyBtn = document.getElementById('confirmKeyBtn');
+
+document.getElementById('openModalBtn')?.addEventListener('click', () => {
+    // Check email verification restriction
+    if (auth.currentUser.email && !auth.currentUser.emailVerified) {
+        alert("Please verify your email address to generate an API key. Check your inbox.");
+        return;
+    }
+
+    keyModal.style.display = 'flex';
+    keyLabelInput.value = '';
+    if(keyExpiryInput) keyExpiryInput.value = '';
+    keyLabelInput.focus();
+});
+document.getElementById('closeModalBtn')?.addEventListener('click', () => keyModal.style.display = 'none');
+keyModal?.addEventListener('click', (e) => { if (e.target === keyModal) keyModal.style.display = 'none'; });
+
+confirmKeyBtn?.addEventListener('click', async () => {
+    const label = keyLabelInput.value.trim() || 'New Key';
+    const expiryDays = keyExpiryInput ? parseInt(keyExpiryInput.value) : 0;
+    const newKey = 'IR_KEY_' + (Math.random().toString(36).substr(2, 16) + Math.random().toString(36).substr(2, 16)).toUpperCase();
+    
+    let expiresAtTime = null;
+    if (expiryDays > 0) {
+        expiresAtTime = Date.now() + (expiryDays * 24 * 60 * 60 * 1000);
+    }
+    
+    confirmKeyBtn.disabled = true;
+    confirmKeyBtn.textContent = 'Generating...';
+    try {
+        const latestKeys = [...userApiKeys, { key: newKey, label, createdAt: Date.now(), status: 'active', expiresAt: expiresAtTime }];
+        await setDoc(doc(db, "users", auth.currentUser.uid), { apiKeys: latestKeys }, { merge: true });
+        keyModal.style.display = 'none';
+        userApiKeys = latestKeys;
+        renderApiKeyList();
+        updateApiKeyPreview();
+    } catch (e) {
+        console.error(e);
+        alert('Failed: ' + e.message);
+    } finally {
+        confirmKeyBtn.disabled = false;
+        confirmKeyBtn.textContent = 'Generate Key';
+    }
+});
+
+// ── Profile Setup & Settings ──
+document.getElementById('profileSetupForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('setupName').value.trim();
+    const dob = document.getElementById('setupDOB').value;
+    const source = document.getElementById('setupSource').value;
+
+    const btn = document.getElementById('saveProfileBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${name}`;
+
+    try {
+        await setDoc(doc(db, "users", auth.currentUser.uid), {
+            fullName: name,
+            dob: dob,
+            source: source,
+            avatarUrl: avatarUrl,
+            profileCompleted: true
+        }, { merge: true });
+        document.getElementById('profileSetupModal').style.display = 'none';
+    } catch(err) {
+        alert("Error saving profile: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Profile';
+    }
+});
+
+document.getElementById('settingsProfileForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('settingsName').value.trim();
+    const dob = document.getElementById('settingsDOB').value;
+
+    const btn = document.getElementById('updateSettingsBtn');
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Updating...';
+
+    try {
+        await setDoc(doc(db, "users", auth.currentUser.uid), {
+            fullName: name,
+            dob: dob
+        }, { merge: true });
+        setTimeout(() => {
+            btn.textContent = 'Updated!';
+            setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 2000);
+        }, 500);
+    } catch (err) {
+        alert("Error updating profile.");
+        btn.disabled = false;
+        btn.textContent = orig;
+    }
+});
+
+document.getElementById('changeAvatarBtn')?.addEventListener('click', async () => {
+    const defaultSeed = document.getElementById('settingsName').value.trim() || 'User';
+    const response = prompt("Enter a text seed for your new avatar (e.g. your nickname), or a direct image URL:", defaultSeed + Math.floor(Math.random()*100));
+    
+    if (!response) return;
+
+    let newUrl = response.trim();
+    if (!newUrl.startsWith('http')) {
+        newUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(newUrl)}`;
+    }
+
+    try {
+        await setDoc(doc(db, "users", auth.currentUser.uid), {
+            avatarUrl: newUrl
+        }, { merge: true });
+    } catch(e) {
+        alert("Failed to update avatar.");
+    }
+});
+
+// ── Logout ──
+document.getElementById('logoutBtn')?.addEventListener('click', () => {
     signOut(auth).then(() => window.location.href = 'index.html');
 });
