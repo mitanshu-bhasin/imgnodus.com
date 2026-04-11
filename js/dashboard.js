@@ -1,5 +1,5 @@
 import { auth, db } from './firebase-config.js';
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { onAuthStateChanged, signOut, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { 
     doc, onSnapshot, collection, query, orderBy, limit, where,
     setDoc, deleteField, getDocs, addDoc
@@ -91,7 +91,26 @@ function setupDashboardListeners(user) {
             if (user.emailVerified) {
                 badge.innerHTML = '<span style="color: #22c55e"><i data-lucide="check-circle" size="12"></i> Verified</span>';
             } else {
-                badge.innerHTML = '<span style="color: #ef4444"><i data-lucide="alert-circle" size="12"></i> Unverified Email</span>';
+                badge.innerHTML = '<span style="color: #ef4444; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="alert-circle" size="12"></i> Unverified Email</span> <button id="resendVerifBtn" style="margin-left: 10px; font-size: 10px; padding: 3px 8px; border-radius: 4px; border: 1px solid #ef4444; background: white; color: #ef4444; cursor: pointer; transition: 0.2s;">Resend Link</button>';
+                
+                setTimeout(() => {
+                    const rBtn = document.getElementById('resendVerifBtn');
+                    if (rBtn) {
+                        rBtn.onclick = async () => {
+                            rBtn.innerText = "Sending...";
+                            rBtn.disabled = true;
+                            try {
+                                await sendEmailVerification(auth.currentUser);
+                                window.showToast("Verification link sent! Check your inbox.", "success");
+                                rBtn.innerText = "Sent";
+                            } catch (e) {
+                                window.showToast("Error: " + e.message, "error");
+                                rBtn.innerText = "Resend Link";
+                                rBtn.disabled = false;
+                            }
+                        };
+                    }
+                }, 100);
             }
         } else if (user.phoneNumber) {
             document.getElementById('userEmail').textContent = user.phoneNumber;
@@ -185,7 +204,7 @@ function renderFolderSelector() {
         if (!name) return;
         const clean = name.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
         if (!clean || userFolders.includes(clean)) {
-            alert('Invalid or duplicate folder name.');
+            window.showToast('Invalid or duplicate folder name.');
             return;
         }
         const newFolders = [...userFolders, clean];
@@ -226,8 +245,8 @@ function setupUploadListeners() {
 
 async function handleUpload(file) {
     const dropZone = document.getElementById('dropZone');
-    if (!file.type.startsWith('image/')) { alert('Please upload an image file.'); return; }
-    if (file.size > 5 * 1024 * 1024) { alert('Max file size is 5MB.'); return; }
+    if (!file.type.startsWith('image/')) { window.showToast('Please upload an image file.'); return; }
+    if (file.size > 5 * 1024 * 1024) { window.showToast('Max file size is 5MB.'); return; }
 
     const origHTML = dropZone.innerHTML;
     const uploadFolder = currentFolder === 'all' ? '' : currentFolder;
@@ -252,7 +271,7 @@ async function handleUpload(file) {
         console.error('Upload failed:', err);
         dropZone.innerHTML = origHTML;
         if (window.lucide) window.lucide.createIcons();
-        alert('Upload failed: ' + err.message);
+        window.showToast('Upload failed: ' + err.message);
     }
 }
 
@@ -330,7 +349,7 @@ function renderImages(images) {
                 btn.innerHTML = orig;
             } catch (err) {
                 console.error(err);
-                alert('Download failed! Trying normal link...');
+                window.showToast('Download failed! Trying normal link...');
                 window.open(btn.dataset.downloadUrl, '_blank');
                 btn.innerHTML = orig;
             }
@@ -396,7 +415,7 @@ function renderImages(images) {
                 await deleteImage(btn.dataset.deleteId, btn.dataset.deletePath, Number(btn.dataset.deleteSize));
             } catch (e) {
                 console.error('Delete error:', e);
-                alert('Delete failed: ' + e.message);
+                window.showToast('Delete failed: ' + e.message);
                 btn.innerHTML = origBtn;
                 btn.disabled = false;
                 if (window.lucide) window.lucide.createIcons();
@@ -492,7 +511,7 @@ const confirmKeyBtn = document.getElementById('confirmKeyBtn');
 document.getElementById('openModalBtn')?.addEventListener('click', () => {
     // Check email verification restriction
     if (auth.currentUser.email && !auth.currentUser.emailVerified) {
-        alert("Please verify your email address to generate an API key. Check your inbox.");
+        window.showToast("Please verify your email address to generate an API key. Check your inbox.");
         return;
     }
 
@@ -525,7 +544,7 @@ confirmKeyBtn?.addEventListener('click', async () => {
         updateApiKeyPreview();
     } catch (e) {
         console.error(e);
-        alert('Failed: ' + e.message);
+        window.showToast('Failed: ' + e.message);
     } finally {
         confirmKeyBtn.disabled = false;
         confirmKeyBtn.textContent = 'Generate Key';
@@ -555,7 +574,7 @@ document.getElementById('profileSetupForm')?.addEventListener('submit', async (e
         }, { merge: true });
         document.getElementById('profileSetupModal').style.display = 'none';
     } catch(err) {
-        alert("Error saving profile: " + err.message);
+        window.showToast("Error saving profile: " + err.message);
     } finally {
         btn.disabled = false;
         btn.textContent = 'Save Profile';
@@ -582,7 +601,7 @@ document.getElementById('settingsProfileForm')?.addEventListener('submit', async
             setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 2000);
         }, 500);
     } catch (err) {
-        alert("Error updating profile.");
+        window.showToast("Error updating profile.");
         btn.disabled = false;
         btn.textContent = orig;
     }
@@ -604,7 +623,7 @@ document.getElementById('changeAvatarBtn')?.addEventListener('click', async () =
             avatarUrl: newUrl
         }, { merge: true });
     } catch(e) {
-        alert("Failed to update avatar.");
+        window.showToast("Failed to update avatar.");
     }
 });
 

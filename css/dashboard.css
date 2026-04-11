@@ -45,6 +45,7 @@
     margin-bottom: 0.5rem;
     font-weight: 600;
     font-size: 0.95rem;
+    height: auto; /* Fixes index.css inheritance bug */
     transition: all 0.2s;
 }
 

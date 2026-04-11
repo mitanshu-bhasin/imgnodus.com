@@ -11,6 +11,7 @@
         h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 1rem; }
         p, li { line-height: 1.7; color: #42526e; margin-bottom: 1rem; }
     </style>
+    <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 </head>
 <body>
     <a href="index.html" style="color: #2563eb; text-decoration: none; font-weight: 600;">&larr; Back to ImgNodus</a>
@@ -28,5 +29,15 @@
     
     <h2>4. Limitation of Liability</h2>
     <p>ImgNodus shall not be liable for any indirect, incidental, special, consequential or punitive damages resulting from your use of or inability to use the service.</p>
+
+    <script>
+        const mobBtn = document.getElementById('mobileMenuBtn');
+        const navLks = document.querySelector('.nav-links');
+        if(mobBtn && navLks) {
+            mobBtn.addEventListener('click', () => {
+                navLks.classList.toggle('active');
+            });
+        }
+    </script>
 </body>
 </html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ & AI Assistant - ImgNodus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../../css/index.css">
+    <style>
+        /* Component Specific Overrides */
+        body { 
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+
+        /* Keep Google UI structural specific CSS but remove overrides that conflict with index.css */
+
+        /* Main View - Home */
+        .home-view {
+            flex: 1; display: flex; flex-direction: column; align-items: center; padding: 60px 20px; transition: opacity 0.3s ease;
+        }
+        
+        .hero-icon {
+            margin-bottom: 24px;
+        }
+        .hero-icon svg { width: 64px; height: 64px; }
+        
+        h1 { font-size: 3.5rem; font-weight: 500; margin: 0 0 16px; color: #202124; text-align: center; }
+        .hero-subtitle { font-size: 1.25rem; color: #5f6368; margin: 0 0 32px; text-align: center; max-width: 800px; }
+        
+        .hero-buttons { display: flex; gap: 16px; margin-bottom: 48px; }
+        .hero-btn { 
+            padding: 10px 24px; border-radius: 20px; font-size: 0.95rem; font-weight: 500; text-decoration: none; border: none; cursor: pointer;
+        }
+        .hero-btn.primary { background: #1a73e8; color: #fff; }
+        .hero-btn.primary:hover { background: #1557b0; }
+        .hero-btn.secondary { background: transparent; color: #1a73e8; }
+        .hero-btn.secondary:hover { background: #f8f9fa; }
+
+        /* Search Bar Area */
+        .search-container {
+            width: 100%; max-width: 800px; position: relative; margin-bottom: 24px;
+        }
+        .search-input-wrapper {
+            display: flex; align-items: center; background: #fff; border: 1px solid #dfe1e5; border-radius: 16px; padding: 8px 16px 8px 24px;
+            box-shadow: 0 1px 6px rgba(32,33,36,0.1); height: 160px; position: relative;
+        }
+        .search-input-wrapper.small {
+            height: 60px; border-radius: 30px; padding: 8px 16px 8px 24px; margin-top: auto; box-shadow: 0 1px 6px rgba(32,33,36,0.1); margin-bottom: 0;
+        }
+        .search-input {
+            border: none; outline: none; font-size: 1.25rem; color: #202124; width: 100%; height: 100%; background: transparent;
+            align-self: flex-start;
+        }
+        .search-input.small { font-size: 1rem; align-self: center; }
+        .search-input::placeholder { color: #80868b; }
+        .mic-icon { position: absolute; right: 24px; bottom: 24px; color: #4285f4; cursor: pointer; }
+        .mic-icon.small { bottom: auto; right: 16px; }
+        
+        .built-with { position: absolute; bottom: 16px; left: 24px; font-size: 0.75rem; color: #80868b; }
+        
+        /* Suggestions */
+        .suggestions {
+            display: flex; gap: 16px; max-width: 800px; width: 100%; justify-content: center; flex-wrap: wrap;
+        }
+        .suggestion-card {
+            background: #f8f9fa; border: 1px solid #f1f3f4; border-radius: 12px; padding: 16px; font-size: 0.95rem; color: #3c4043;
+            flex: 1; min-width: 150px; cursor: pointer; transition: background 0.2s;
+        }
+        .suggestion-card:hover { background: #f1f3f4; }
+        
+        /* Result View */
+        .result-view {
+            display: none; width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 24px; align-items: flex-start; gap: 40px;
+            flex: 1;
+        }
+        .result-left {
+            flex: 2; display: flex; flex-direction: column; height: calc(100vh - 120px); position: relative;
+        }
+        .result-right {
+            flex: 1; background: #f8f9fa; padding: 24px; border-radius: 16px; max-height: calc(100vh - 120px); overflow-y: auto;
+            border: 1px solid #f1f3f4; box-shadow: 0 1px 2px rgba(60,64,67,0.1);
+        }
+
+        /* Result Content */
+        .user-query-display { font-size: 1.5rem; font-weight: 500; margin-bottom: 24px; color: #202124; }
+        .ai-response { font-size: 1rem; line-height: 1.6; color: #3c4043; margin-bottom: 24px; flex: 1; overflow-y: auto; padding-right: 10px; }
+        .ai-response h3 { font-size: 1.1rem; color: #202124; margin-top: 20px; }
+        .ai-response p { margin-bottom: 12px; }
+        .ai-response ul { margin-left: 20px; margin-bottom: 16px; }
+        .ai-response li { margin-bottom: 8px; }
+        
+        .feedback { display: flex; align-items: center; gap: 12px; color: #80868b; font-size: 0.8rem; margin-bottom: 24px; }
+        .feedback-icons { display: flex; gap: 8px; }
+        .feedback-icons i { cursor: pointer; }
+        .feedback-icons i:hover { color: #3c4043; }
+
+        .follow-up { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+        .follow-up-btn { border: 1px solid #dadce0; border-radius: 16px; background: #fff; padding: 8px 16px; font-size: 0.9rem; color: #1a73e8; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .follow-up-btn:hover { background: #f8f9fa; }
+
+        /* Related Ressourcen (Right Side) */
+        .related-title { font-size: 0.9rem; color: #5f6368; font-weight: 500; margin-bottom: 16px; }
+        .resource-card { background: #fff; border: 1px solid #dfe1e5; border-radius: 8px; padding: 16px; margin-bottom: 12px; cursor: pointer; transition: box-shadow 0.2s; text-decoration: none; display: block; }
+        .resource-card:hover { box-shadow: 0 1px 4px rgba(32,33,36,0.1); }
+        .resource-card h4 { margin: 0 0 8px; font-size: 1rem; color: #1a73e8; font-weight: 400; line-height: 1.4; }
+        .resource-card p { margin: 0 0 12px; font-size: 0.85rem; color: #5f6368; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .resource-source { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: #80868b; }
+        .resource-source img { width: 14px; height: 14px; }
+
+        /* Loader */
+        .loader-container { display: none; margin-top: 40px; text-align: center; width: 100%; flex: 1; }
+        .spinner { border: 4px solid rgba(0, 0, 0, 0.1); width: 40px; height: 40px; border-radius: 50%; border-left-color: #1a73e8; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Bottom Search container */
+        .bottom-search { padding-top: 16px; border-top: 1px solid #f1f3f4; }
+    </style>
+</head>
+<body class="bg-mesh" style="padding-top: 64px;">
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="../index.html" class="logo">
+                <img src="../../assets/logo.png" alt="Explyra Logo">
+                Explyra
+            </a>
+            <div class="nav-links">
+                <div class="nav-dropdown has-mega-menu">
+                    <a href="#" class="nav-item">Produkt <i data-lucide="chevron-down" size="14"></i></a>
+                    <div class="mega-menu">
+                        <div class="container mega-grid">
+                            <div class="mega-column">
+                                <h4>Core Infrastructure</h4>
+                                <a href="../index.html#playground" class="mega-item">
+                                    <i data-lucide="play-circle"></i>
+                                    <div class="mega-item-text">
+                                        <span>API Playground</span>
+                                        <p>Test our optimization engine live in seconds.</p>
+                                    </div>
+                                </a>
+                                <a href="../index.html#pricing" class="mega-item">
+                                    <i data-lucide="zap"></i>
+                                    <div class="mega-item-text">
+                                        <span>ImgNodus Pro</span>
+                                        <p>AI-driven image compression & optimization.</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="mega-column">
+                                <h4>Developer Tools</h4>
+                                <a href="../docs.html" class="mega-item">
+                                    <i data-lucide="code"></i>
+                                    <div class="mega-item-text">
+                                        <span>SDKs & APIs</span>
+                                        <p>Powerful libraries for React, Node, and Python.</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="mega-column">
+                                <h4>Unternehmen</h4>
+                                <a href="../founders.html" class="mega-item">
+                                    <i data-lucide="users"></i>
+                                    <div class="mega-item-text">
+                                        <span>Founders</span>
+                                        <p>Meet the minds building the future.</p>
+                                    </div>
+                                </a>
+                                <a href="../contact.html" class="mega-item">
+                                    <i data-lucide="mail"></i>
+                                    <div class="mega-item-text">
+                                        <span>Contact</span>
+                                        <p>Get in touch with our team.</p>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="../docs.html" class="nav-item">Developers</a>
+                <a href="../index.html#pricing" class="nav-item">Pricing</a>
+                <div style="display: flex; gap: 12px; align-items: center; margin-left: 1rem; padding-left: 1rem; border-left: 1px solid var(--outline);">
+                    <a href="#" onclick="document.getElementById('mainSearchInput').focus(); return false;" class="nav-item" style="padding: 0.5rem;"><i data-lucide="search" size="18"></i></a>
+                    <a href="../docs.html" class="nav-item">Docs</a>
+                    <a href="../contact.html" class="nav-item">Support</a>
+                    <a href="../dashboard.html" class="nav-item" style="color: var(--primary);">Console</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Home View -->
+    <div class="home-view" id="homeView">
+        <div class="hero-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.5 3.5V11M22.5 37V44.5M3.5 22.5H11M37 22.5H44.5M9.07107 9.07107L14.3744 14.3744M30.6256 30.6256L35.9289 35.9289M9.07107 35.9289L14.3744 30.6256M30.6256 14.3744L35.9289 9.07107" stroke="#4285F4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M22.5 29C26.0899 29 29 26.0899 29 22.5C29 18.9101 26.0899 16 22.5 16C18.9101 16 16 18.9101 16 22.5C16 26.0899 18.9101 29 22.5 29Z" fill="#EA4335"/>
+                <path d="M30 6L33 13L40 16L33 19L30 26L27 19L20 16L27 13L30 6Z" fill="#F9BC05"/>
+                <path d="M11 29L12.5 32.5L16 34L12.5 35.5L11 39L9.5 35.5L6 34L9.5 32.5L11 29Z" fill="#34A853"/>
+            </svg>
+        </div>
+        <h1>Find Answers Faster</h1>
+        <p class="hero-subtitle">Explore ImgNodus Infrastructure documentation instantly with ImgNodus AI.</p>
+        
+        <div class="hero-buttons">
+            <a href="../docs.html" class="btn btn-primary">Dokumentation lesen</a>
+            <a href="../contact.html" class="btn btn-secondary">Contact Sales</a>
+        </div>
+
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <textarea id="mainSearchInput" class="search-input" placeholder="Ask anything about ImgNodus" style="resize: none;"></textarea>
+                <div class="built-with">Built with ImgNodus AI</div>
+                <i data-lucide="mic" class="mic-icon" id="mainSearchBtn"></i>
+            </div>
+        </div>
+
+        <div class="suggestions">
+            <div class="suggestion-card" onclick="document.getElementById('mainSearchInput').value = this.innerText; document.getElementById('mainSearchBtn').click();">
+                How can I try ImgNodus products for free?
+            </div>
+            <div class="suggestion-card" onclick="document.getElementById('mainSearchInput').value = this.innerText; document.getElementById('mainSearchBtn').click();">
+                How do I generate an API key?
+            </div>
+            <div class="suggestion-card" onclick="document.getElementById('mainSearchInput').value = this.innerText; document.getElementById('mainSearchBtn').click();">
+                Does ImgNodus support WebP format?
+            </div>
+            <div class="suggestion-card" onclick="document.getElementById('mainSearchInput').value = this.innerText; document.getElementById('mainSearchBtn').click();">
+                Summarize what's new with ImgNodus
+            </div>
+        </div>
+    </div>
+
+    <!-- Result View -->
+    <div class="result-view" id="resultView">
+        <div class="result-left">
+            <div id="queryDisplay" class="user-query-display">hi</div>
+            
+            <div class="loader-container" id="loader">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="ai-response" id="responseBox">
+                <!-- Response goes here -->
+            </div>
+            
+            <div>
+                <div class="feedback" id="feedbackArea" style="display: none;">
+                    AI responses may include mistakes
+                    <div class="feedback-icons">
+                        <i data-lucide="thumbs-up" size="18"></i>
+                        <i data-lucide="thumbs-down" size="18"></i>
+                        <i data-lucide="rotate-cw" size="18"></i>
+                        <i data-lucide="copy" size="18"></i>
+                    </div>
+                </div>
+                
+                <div class="follow-up" id="followUpParams" style="display: none;">
+                    <div class="follow-up-btn" onclick="submitQuery('What is ImgNodus?');"><i data-lucide="corner-down-right" size="16"></i> What is ImgNodus?</div>
+                    <div class="follow-up-btn" onclick="submitQuery('Why choose ImgNodus?');"><i data-lucide="corner-down-right" size="16"></i> Why choose ImgNodus?</div>
+                    <div class="follow-up-btn" onclick="submitQuery('What are the main services?');"><i data-lucide="corner-down-right" size="16"></i> What are the main services?</div>
+                </div>
+
+                <div class="bottom-search">
+                    <div class="search-input-wrapper small">
+                        <input type="text" id="bottomSearchInput" class="search-input small" placeholder="Ask anything about ImgNodus">
+                        <div class="built-with" style="bottom: auto; top: -20px; left: 0;">Built with ImgNodus AI</div>
+                        <i data-lucide="mic" class="mic-icon small" id="bottomSearchBtn"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-right">
+            <div class="related-title">Related resources</div>
+            <div id="relatedRessourcenBox">
+                <!-- FAQ Links go here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="faq-chat.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

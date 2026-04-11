@@ -125,7 +125,7 @@ if (stepIdentifierForm) {
                     const cred = await createUserWithEmailAndPassword(auth, currentIdentifier, pwd);
                     await sendEmailVerification(cred.user);
                     await initUser(cred.user);
-                    alert("A verification email has been sent. Please verify to unlock API Key generation.");
+                    window.showToast("A verification email has been sent. Please verify to unlock API Key generation.");
                     window.location.href = 'dashboard.html';
                 } catch (signupErr) {
                     showError(signupErr.message);

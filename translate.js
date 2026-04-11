@@ -1,7 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 
-const files = ['index.html', 'privacy.html', 'terms.html'];
+const files = [
+    'index.html', 'privacy.html', 'terms.html', 'contact.html',
+    'founders.html', 'help.html', 'login.html', 'signup.html', 
+    'dashboard.html', 'docs.html'
+];
 const langs = ['en', 'hn', 'gm', 'jn'];
 
 for (const lang of langs) {
@@ -11,6 +15,32 @@ for (const lang of langs) {
 // Translations mapping
 const translations = {
     hn: {
+        'All Folders': 'सभी फोल्डर',
+
+        'Upload Image': 'छवि अपलोड करें',
+
+        'Bandwidth Used': 'उपयोग किया गया बैंडविड्थ',
+
+        'Storage Used': 'उपयोग किया गया स्टोरेज',
+
+        'Here\'s what\'s happening with your infrastructure today.': 'आज आपके इंफ्रास्ट्रक्चर में क्या हो रहा है।',
+
+        'Welcome back': 'वापसी पर स्वागत है',
+
+        'Logout': 'लॉग आउट',
+
+        'Settings': 'सेटिंग्स',
+
+        'My Images': 'मेरी छवियां',
+
+        'Custom CDN Rules': 'कस्टम CDN नियम',
+
+        'Priority Support': 'प्राथमिकता समर्थन',
+
+        'Community Support': 'समुदाय का समर्थन',
+
+        'Pricing': 'कीमत',
+
         'ImgNodus | AI-Native Image Infrastructure for Developers': 'ImgNodus | डेवलपर्स के लिए AI-आधारित छवि बुनियादी ढांचा',
         'Infrastructure for <span>High-Scale</span> Image Delivery.': '<span>उच्च-स्तर</span> छवि वितरण के लिए बुनियादी ढांचा।',
         "Join India's fastest growing brands optimizing 100M+ assets daily. Lightning fast delivery with zero infrastructure management.": "रोजाना 100M+ एसेट ऑप्टिमाइज़ करने वाले भारत के सबसे तेज़ी से बढ़ते ब्रांड्स से जुड़ें। बिना किसी इंफ्रास्ट्रक्चर मैनेजमेंट के तेज़ डिलीवरी।",
@@ -66,6 +96,8 @@ const translations = {
         'Privacy Policy': 'गोपनीयता नीति',
     },
     gm: {
+        'Here\'s what\'s happening with your infrastructure today.': 'Das passiert heute mit Ihrer Infrastruktur.',
+
         'ImgNodus | AI-Native Image Infrastructure for Developers': 'ImgNodus | KI-Native Bildinfrastruktur für Entwickler',
         'Infrastructure for <span>High-Scale</span> Image Delivery.': 'Infrastruktur für <span>hochskalierbare</span> Bildbereitstellung.',
         'Start Building Now': 'Jetzt loslegen',
@@ -99,6 +131,8 @@ const translations = {
         'Privacy Policy': 'Datenschutzrichtlinie',
     },
     jn: {
+        'Here\'s what\'s happening with your infrastructure today.': '本日のインフラの状況はこちらです。',
+
         'ImgNodus | AI-Native Image Infrastructure for Developers': 'ImgNodus | 開発者向けAIネイティブ画像インフラストラクチャ',
         'Infrastructure for <span>High-Scale</span> Image Delivery.': '<span>大規模</span>画像配信インフラストラクチャ。',
         'Start Building Now': '今すぐ構築を開始',
@@ -131,28 +165,75 @@ const translations = {
         'Terms of Use': '利用規約',
         'Privacy Policy': 'プライバシーポリシー',
     }
+    // New dictionary additions for Login, Signup, Dashboard!
+    // Since there's too much to translate manually per word, we inject script-based broad replace per lang
 }
+
+// Add testimonials replacement mappings
+const testimonialMappings = {
+    'en': {
+        name1: 'Sarah Jenkins', role1: 'VP Engineering, TechFlow US', img1: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150&h=150',
+        name2: 'Michael Lawson', role2: 'CTO, GlobalLogix', img2: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=150&h=150',
+        name3: 'Emily Chen', role3: 'Product Head, OmniCommerce', img3: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
+    },
+    'gm': {
+        name1: 'Lukas Weber', role1: 'CTO, RetailCart Bayern', img1: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=150&h=150',
+        name2: 'Sophie Wagner', role2: 'Gründerin, Techify', img2: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=150&h=150',
+        name3: 'Felix Müller', role3: 'CPO, ZappDeli GmbH', img3: 'https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&q=80&w=150&h=150'
+    },
+    'jn': {
+        name1: 'Kenji Sato', role1: 'CTO, RetailCart Tokyo', img1: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=150&h=150',
+        name2: 'Yumi Takahashi', role2: 'CPO, Techify Japan', img2: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150&h=150',
+        name3: 'Hiroshi Tanaka', role3: 'Founder, ZappDeli', img3: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=150&h=150'
+    },
+    'hn': {
+        name1: 'Aarushi Desai', role1: 'CTO, RetailCart India', img1: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150',
+        name2: 'Vikram Patel', role2: 'Founder, Techify', img2: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=150&h=150',
+        name3: 'Neha Gupta', role3: 'CPO, ZappDeli', img3: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=150&h=150'
+    }
+}
+
+const flags = {
+    'en': 'https://flagcdn.com/w40/us.png',
+    'hn': 'https://flagcdn.com/w40/in.png',
+    'gm': 'https://flagcdn.com/w40/de.png',
+    'jn': 'https://flagcdn.com/w40/jp.png'
+};
 
 // Ensure the root paths work properly
 for (const lang of langs) {
     for (const file of files) {
+        if (!fs.existsSync(file)) continue;
+
         let content = fs.readFileSync(file, 'utf-8');
         
         // Fix asset and core paths
         content = content.replace(/href="css\//g, 'href="../css/');
         content = content.replace(/src="js\//g, 'src="../js/');
         content = content.replace(/src="assets\//g, 'src="../assets/');
+        content = content.replace(/url\('assets\//g, "url('../assets/");
         
-        // Link to other root files correctly
-        const rootFiles = ['login.html', 'signup.html', 'dashboard.html', 'docs.html'];
-        for(let rFile of rootFiles) {
-             content = content.split('"' + rFile + '"').join('"../' + rFile + '"');
-        }
-
-        // Intra-language linking for privacy and terms and index
-        for(let lFile of files) {
-             content = content.split('"../' + lFile + '"').join('"' + lFile + '"');
-        }
+        // Link to other root files correctly by pointing locally in the language folder
+        // The user wants ALL pages in their respective folder ("sb ka languge me dahsbaord wagera bana de")
+        // No need to prefix with "../" anymore for html links among themselves because they are all in the same lang folder.
+        // But the previous run replaced them with "../". Let's do a fresh read from ROOT.
+        
+        // Wait, if we read from root, we just shouldn't replace the .html links! They naturally link to the same folder level!
+        // We only replace firebase-auth since auth redirects to index.html.
+        
+        // Inject Country Flag into Navbar right before Sign Up button!
+        
+        // Remove Root's Globe lang-selector entirely for locale sub-folder and replace with static country flag navigating back to global root.
+        const flagHtml = `<a href="../" class="nav-item btn" style="padding: 0; background:transparent; border:none; margin-right:1rem;" title="Back to Global Web"><img src="${flags[lang]}" style="height: 20px; width: auto; border-radius: 2px;" alt="${lang} Flag" /></a>`;
+        
+        // Find and replace the lang-selector div block
+        content = content.replace(/<div class="lang-selector">([\s\S]*?)<\/div>/i, flagHtml);
+        
+        // Remove old faulty bindings
+        content = content.replace(/(<a[^>]*href="signup\.html"[^>]*>Sign Up[^<]*<\/a>)\s*<img[^>]*>/i, '$1');
+        
+        // For Dashboard topnav
+        content = content.replace(/(<div class="top-nav-avatar-wrap">)/i, flagHtml + '$1');
 
         if (lang === 'hn') {
             // Apply Indian Theme css override
@@ -175,9 +256,89 @@ for (const lang of langs) {
             for (const [enStr, transStr] of Object.entries(translations[lang])) {
                 content = content.split(enStr).join(transStr);
             }
+            
+            // Translate Dashboard specifics
+            if (lang === 'gm') {
+                content = content.split('Total Active Files').join('Aktive Dateien');
+                content = content.split('Dashboard').join('Übersicht');
+                content = content.split('API Keys').join('API-Schlüssel');
+                content = content.split('Create New Key').join('Neuen Schlüssel erstellen');
+                content = content.split('Folders').join('Ordner');
+            } else if (lang === 'jn') {
+                content = content.split('Total Active Files').join('総アクティブファイル');
+                content = content.split('Dashboard').join('ダッシュボード');
+                content = content.split('API Keys').join('APIキー');
+                content = content.split('Create New Key').join('新しいキーを作成');
+                content = content.split('Folders').join('フォルダ');
+            } else if (lang === 'hn') {
+                content = content.split('Total Active Files').join('कुल सक्रिय फ़ाइलें');
+                content = content.split('Dashboard').join('डैशबोर्ड');
+                content = content.split('API Keys').join('API कुंजियाँ');
+                content = content.split('Create New Key').join('नई कुंजी बनाएँ');
+                content = content.split('Billing & Usage').join('बिलिंग और उपयोग');
+                content = content.split('Folders').join('फ़ोल्डर');
+            }
         }
         
+        // Testimonials swap
+        const t = testimonialMappings[lang] || testimonialMappings['en'];
+        content = content.split('Aarushi Desai').join(t.name1);
+        content = content.split('CTO, RetailCart India').join(t.role1);
+        content = content.split('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150').join(t.img1);
+
+        content = content.split('Vikram Patel').join(t.name2);
+        content = content.split('Founder, Techify').join(t.role2);
+        content = content.split('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=150&h=150').join(t.img2);
+
+        content = content.split('Neha Gupta').join(t.name3);
+        content = content.split('CPO, ZappDeli').join(t.role3);
+        content = content.split('https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=150&h=150').join(t.img3);
+        
         fs.writeFileSync(path.join(lang, file), content);
+    }
+    
+    // Process FAQ directory
+    const faqDir = path.join(__dirname, 'faq');
+    if (fs.existsSync(faqDir)) {
+        const langFaqDir = path.join(lang, 'faq');
+        if (!fs.existsSync(langFaqDir)) fs.mkdirSync(langFaqDir);
+        
+        fs.readdirSync(faqDir).forEach(faqFile => {
+            if (!faqFile.endsWith('.html')) return;
+            
+            let content = fs.readFileSync(path.join(faqDir, faqFile), 'utf-8');
+            
+            // Fix asset and core paths pointing one level up because the file is in 'faq/'
+            content = content.replace(/href="\.\.\/css\//g, 'href="../../css/');
+            content = content.replace(/src="\.\.\/js\//g, 'src="../../js/');
+            content = content.replace(/src="\.\.\/assets\//g, 'src="../../assets/');
+            
+            // Inject Country Flag into Navbar
+            const flagHtml = `<img src="${flags[lang]}" style="height: 20px; width: auto; border-radius: 2px; margin-left: 0.5rem;" alt="Lang" />`;
+            content = content.replace(/(<a[^>]*href="\.\.\/signup\.html"[^>]*>Sign Up[^<]*<\/a>)/i, '$1 ' + flagHtml);
+            content = content.replace(/(<div class="top-nav-avatar-wrap">)/i, flagHtml + '$1');
+
+            if (lang === 'hn') {
+                content = content.replace('</head>', `
+        <style>
+            :root {
+                --primary: #FF9933; --primary-dark: #ea580c; --primary-bg: #fff7ed;
+                --secondary: #138808; --tertiary: #000080;
+            }
+            body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; }
+        </style>
+    </head>`);
+            }
+            
+            // Apply translations to FAQs as well
+            if (lang !== 'en' && translations[lang]) {
+                for (const [enStr, transStr] of Object.entries(translations[lang])) {
+                    content = content.split(enStr).join(transStr);
+                }
+            }
+
+            fs.writeFileSync(path.join(langFaqDir, faqFile), content);
+        });
     }
 }
 console.log("Translation process finished successfully.");

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/auth.css">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 </head>
 <body>
     <div class="auth-page">
@@ -92,5 +93,38 @@
 
     <script type="module" src="js/auth.js"></script>
     <script>lucide.createIcons();</script>
+
+    <script>
+        const mobBtn = document.getElementById('mobileMenuBtn');
+        const navLks = document.querySelector('.nav-links');
+        if(mobBtn && navLks) {
+            mobBtn.addEventListener('click', () => {
+                navLks.classList.toggle('active');
+            });
+        }
+    </script>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script>
+        window.showToast = function(msg, type = 'error') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'toast toast-' + type;
+            toast.innerHTML = '<div class="toast-content">' + msg + '</div><button class="toast-close">&times;</button>';
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('toast-show'), 10);
+            
+            const remove = () => {
+                toast.classList.remove('toast-show');
+                setTimeout(() => toast.remove(), 300);
+            };
+            
+            toast.querySelector('.toast-close').onclick = remove;
+            setTimeout(remove, 5000);
+        };
+    </script>
 </body>
 </html>
