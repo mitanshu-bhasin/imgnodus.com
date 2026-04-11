@@ -1,4 +1,4 @@
-const API_KEY = "AIzaSyCA36DOoQGv51JCrEkIbVxXtaw6WkN_4GY";
+const API_KEY = (window.env && window.env.GEMINI_API_KEY) || "AIzaSyCA36DOoQGv51JCrEkIbVxXtaw6WkN_4GY";
 // Use the standard API endpoint
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key=${API_KEY}`;
 

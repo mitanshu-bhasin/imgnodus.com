@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://imgnodus.com/sitemap.xml
+Sitemap: https://imgnodus.com/image.xml

@@ -1,4 +1,4 @@
-const API_KEY = "AIzaSyCA36DOoQGv51JCrEkIbVxXtaw6WkN_4GY";
+const API_KEY = (window.env && window.env.GEMINI_API_KEY) || "AIzaSyCA36DOoQGv51JCrEkIbVxXtaw6WkN_4GY";
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key=${API_KEY}`;
 
 const askBtn = document.getElementById('askBtn');
@@ -23,23 +23,29 @@ function initChat() {
 }
 initChat();
 
-// Toggle Chat
-askBtn.addEventListener('click', async () => {
-    chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
-    
-    if (chatWindow.style.display === 'flex' && chatHistory.length === 0 && isFirstOpen) {
-        isFirstOpen = false;
-        // Show greeting with typing effect
-        const greeting = "Hi, welcome to ImgNodus! I'm IR Assistant, assisting you with your image hosting journey. How can I help you today?";
-        await typeMessage(greeting, false);
-        chatHistory.push({ text: greeting, isUser: false });
-        saveHistory();
-        showFaqOptions();
+// Event Delegation for both opening and closing to handle potential Lucide element replacement
+document.addEventListener('click', (e) => {
+    // Open/Toggle
+    if (e.target.closest('#askBtn')) {
+        const isOpen = chatWindow.style.display === 'flex';
+        chatWindow.style.display = isOpen ? 'none' : 'flex';
+        
+        if (!isOpen && chatHistory.length === 0 && isFirstOpen) {
+            isFirstOpen = false;
+            (async () => {
+                const greeting = "Hi, welcome to ImgNodus! I'm IR Assistant, assisting you with your image hosting journey. How can I help you today?";
+                await typeMessage(greeting, false);
+                chatHistory.push({ text: greeting, isUser: false });
+                saveHistory();
+                showFaqOptions();
+            })();
+        }
     }
-});
-
-closeChat.addEventListener('click', () => {
-    chatWindow.style.display = 'none';
+    
+    // Close
+    if (e.target.closest('#closeChat')) {
+        chatWindow.style.display = 'none';
+    }
 });
 
 function saveHistory() {

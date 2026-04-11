@@ -3,6 +3,7 @@ import {
     signInWithEmailAndPassword, 
     createUserWithEmailAndPassword, 
     GoogleAuthProvider, 
+    GithubAuthProvider,
     signInWithPopup,
     onAuthStateChanged,
     RecaptchaVerifier,
@@ -110,6 +111,8 @@ if (stepIdentifierForm) {
         e.preventDefault();
         const pwd = document.getElementById('passwordInput').value;
         const btn = document.getElementById('stepPasswordBtn');
+        const isSignupPage = window.location.pathname.includes('signup.html');
+        
         btn.disabled = true;
         btn.innerText = 'Please wait...';
 
@@ -119,23 +122,23 @@ if (stepIdentifierForm) {
             await initUser(cred.user);
             window.location.href = 'dashboard.html';
         } catch (err) {
-            // If user doesn't exist, try Signup
+            // If user doesn't exist AND we are on signup page, block it
             if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-                try {
-                    const cred = await createUserWithEmailAndPassword(auth, currentIdentifier, pwd);
-                    await sendEmailVerification(cred.user);
-                    await initUser(cred.user);
-                    window.showToast("A verification email has been sent. Please verify to unlock API Key generation.");
-                    window.location.href = 'dashboard.html';
-                } catch (signupErr) {
-                    showError(signupErr.message);
+                if (isSignupPage) {
+                    showError("Email/Password registration is disabled. Please use Google or GitHub to create an account.");
                     btn.disabled = false;
-                    btn.innerText = 'Sign In / Sign Up';
+                    btn.innerText = 'Sign Up';
+                } else {
+                    // This is login page, but user found or invalid cred. 
+                    // We don't want to auto-signup here anymore if the user said "sign up hata de"
+                    showError("Account not found or invalid credentials. If you are new, please sign up using Google or GitHub.");
+                    btn.disabled = false;
+                    btn.innerText = 'Sign In';
                 }
             } else {
                 showError(err.message);
                 btn.disabled = false;
-                btn.innerText = 'Sign In / Sign Up';
+                btn.innerText = 'Continue';
             }
         }
     });
@@ -173,6 +176,25 @@ if (googleLogin) {
             window.location.href = 'dashboard.html';
         } catch (error) {
             showError(error.message);
+        }
+    });
+}
+
+// GitHub Auth
+const githubLogin = document.getElementById('githubLogin');
+if (githubLogin) {
+    githubLogin.addEventListener('click', async () => {
+        const provider = new GithubAuthProvider();
+        try {
+            const result = await signInWithPopup(auth, provider);
+            await initUser(result.user);
+            window.location.href = 'dashboard.html';
+        } catch (error) {
+            if (error.code === 'auth/account-exists-with-different-credential') {
+                showError("An account already exists with the same email address but different sign-in credentials. Please use Google to login.");
+            } else {
+                showError(error.message);
+            }
         }
     });
 }

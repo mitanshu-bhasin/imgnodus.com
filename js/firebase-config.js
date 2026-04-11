@@ -4,15 +4,15 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase
 import { getStorage } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
 
+const env = window.env || {};
+
 const firebaseConfig = {
-  apiKey: "AIzaSyDadazHFf525KrsOoQWUP5yJ7q7uxyf3lw",
-  authDomain: "explyras.firebaseapp.com",
-  databaseURL: "https://explyras-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "explyras",
-  storageBucket: "explyras.firebasestorage.app",
-  messagingSenderId: "411853553644",
-  appId: "1:411853553644:web:eca79eab846b6a5149cac9",
-  measurementId: "G-TFBZ5GZ22C"
+  apiKey: env.FIREBASE_API_KEY || "AIzaSyDadazHFf525KrsOoQWUP5yJ7q7uxyf3lw",
+  authDomain: env.FIREBASE_AUTH_DOMAIN || "explyras.firebaseapp.com",
+  projectId: env.FIREBASE_PROJECT_ID || "explyras",
+  storageBucket: env.FIREBASE_STORAGE_BUCKET || "explyras.firebasestorage.app",
+  messagingSenderId: env.FIREBASE_MESSAGING_SENDER_ID || "411853553644",
+  appId: env.FIREBASE_APP_ID || "1:411853553644:web:eca79eab846b6a5149cac9"
 };
 
 // Initialize Firebase

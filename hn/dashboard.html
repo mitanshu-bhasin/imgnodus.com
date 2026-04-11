@@ -6,6 +6,7 @@
     <title>डैशबोर्ड | ImgNodus</title>
     <link rel="stylesheet" href="../css/index.css">
     <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="/js/env-config.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 
@@ -51,6 +52,7 @@
                     <p>Here's what's happening with your images today.</p>
                 </div>
                 <div class="user-profile" style="display: flex; align-items: center; gap: 1rem;">
+                    <a href="#" id="upgradeBtn" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">प्रो में अपग्रेड करें</a>
                     <div style="text-align: right;">
                         <div id="userEmail" style="font-weight: 600; font-size: 0.875rem;">loading...</div>
                         <div style="font-size: 0.75rem; color: #3395ff;" id="emailVerifiedBadge">Free Plan</div>
@@ -58,7 +60,6 @@
                     <img id="topNavAvatar" src="https://api.dicebear.com/7.x/initials/svg?seed=User" alt="Profile" width="40" height="40" style="border-radius: 50%; border: 2px solid white; box-shadow: var(--shadow-sm);">
                 </div>
             </div>
-
             <!-- Home Section -->
             <section id="section-home" class="dashboard-section active">
                 <div class="stats-grid">

@@ -4,7 +4,7 @@ const path = require('path');
 const files = [
     'index.html', 'privacy.html', 'terms.html', 'contact.html',
     'founders.html', 'help.html', 'login.html', 'signup.html', 
-    'dashboard.html', 'docs.html'
+    'dashboard.html', 'docs.html', 'reset.html'
 ];
 const langs = ['en', 'hn', 'gm', 'jn'];
 
@@ -15,6 +15,8 @@ for (const lang of langs) {
 // Translations mapping
 const translations = {
     hn: {
+        'Here\'s what\'s happening with your infrastructure today.': 'आज आपके इंफ्रास्ट्रक्चर में क्या हो रहा है।',
+
         'All Folders': 'सभी फोल्डर',
 
         'Upload Image': 'छवि अपलोड करें',
@@ -92,10 +94,24 @@ const translations = {
         'Product': 'उत्पाद',
         'Company': 'कंपनी',
         'Resources': 'संसाधन',
+        'Developers': 'डेवलपर्स',
         'Terms of Use': 'उपयोग की शर्तें',
         'Privacy Policy': 'गोपनीयता नीति',
+        'Core Platform': 'मुख्य प्लेटफॉर्म',
+        'Nodal Processing': 'नोडल प्रोसेसिंग',
+        'Chain image operations effortlessly.': 'छवि संचालन को सहजता से लिंक करें।',
+        'Real-time Optimization': 'रियल-टाइम ऑप्टिमाइज़ेशन',
+        'Auto-WebP, compression & more.': 'ऑटो-WebP, कम्प्रेशन और बहुत कुछ।',
+        'API Reference': 'API संदर्भ',
+        'Robust APIs for every language.': 'हर भाषा के लिए मजबूत API।',
+        'Support': 'सपोर्ट',
+        'Get in touch with our team.': 'हमारी टीम से संपर्क करें।',
+        'Login': 'लॉगिन',
+        'Sign Up': 'साइन अप',
     },
     gm: {
+        'Here\'s what\'s happening with your infrastructure today.': 'Das passiert heute mit Ihrer Infrastruktur.',
+
         'Here\'s what\'s happening with your infrastructure today.': 'Das passiert heute mit Ihrer Infrastruktur.',
 
         'ImgNodus | AI-Native Image Infrastructure for Developers': 'ImgNodus | KI-Native Bildinfrastruktur für Entwickler',
@@ -131,6 +147,8 @@ const translations = {
         'Privacy Policy': 'Datenschutzrichtlinie',
     },
     jn: {
+        'Here\'s what\'s happening with your infrastructure today.': '本日のインフラの状況はこちらです。',
+
         'Here\'s what\'s happening with your infrastructure today.': '本日のインフラの状況はこちらです。',
 
         'ImgNodus | AI-Native Image Infrastructure for Developers': 'ImgNodus | 開発者向けAIネイティブ画像インフラストラクチャ',
@@ -222,6 +240,8 @@ for (const lang of langs) {
         // We only replace firebase-auth since auth redirects to index.html.
         
         // Inject Country Flag into Navbar right before Sign Up button!
+        
+        // Remove Root's Globe lang-selector entirely for locale sub-folder and replace with static country flag navigating back to global root.
         
         // Remove Root's Globe lang-selector entirely for locale sub-folder and replace with static country flag navigating back to global root.
         const flagHtml = `<a href="../" class="nav-item btn" style="padding: 0; background:transparent; border:none; margin-right:1rem;" title="Back to Global Web"><img src="${flags[lang]}" style="height: 20px; width: auto; border-radius: 2px;" alt="${lang} Flag" /></a>`;

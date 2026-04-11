@@ -35,24 +35,41 @@
                 <div style="margin-bottom: 2rem;">
                     <img src="assets/logo.png" alt="ImgNodus" width="40" style="margin-bottom: 1rem; border-radius: 8px;">
                     <h3>Welcome to ImgNodus</h3>
-                    <p class="subtitle" id="authSubtitle">Get started with your email or phone number</p>
+                    <p class="subtitle" id="authSubtitle">Join using one of our authorized providers</p>
+                </div>
+
+                <!-- Legal Safety Warning -->
+                <div class="policy-box" style="background: #fffafa; border: 1px solid var(--error); padding: 1rem; border-radius: 12px; margin-bottom: 2rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i data-lucide="shield-alert" style="color: var(--error); flex-shrink: 0; margin-top: 2px;" size="18"></i>
+                    <p style="font-size: 0.85rem; color: var(--on-surface); margin: 0; line-height: 1.4;">
+                        <strong>Strict Safety Policy:</strong> Uploading illegal content or CSAM will lead to <u>immediate police reporting</u> and IP logging. We cooperate fully with law enforcement.
+                    </p>
                 </div>
 
                 <div id="authError" class="auth-error"></div>
 
                 <!-- Universal Identifier Step -->
                 <form id="stepIdentifierForm">
-                    <div class="form-group">
-                        <input type="text" id="identifierInput" placeholder="Enter your email or phone number" required autocomplete="username">
+                    <div class="form-group" style="opacity: 0.6; pointer-events: none;">
+                        <label style="font-size: 0.75rem; font-weight: 600; margin-bottom: 0.5rem; display: block;">Email/Phone (Disabled for New Signups)</label>
+                        <input type="text" id="identifierInput" placeholder="Use Social Login below" disabled>
                     </div>
-                    <button type="submit" class="btn-continue" id="step1Btn">Continue</button>
+                    <button type="submit" class="btn-continue" id="step1Btn" style="display: none;">Continue</button>
                     
                     <div class="divider">or</div>
 
                     <button type="button" class="social-btn" id="googleLogin">
                         <span style="display: flex; align-items: center; gap: 0.75rem;">
                             <img src="https://img.icons8.com/color/48/google-logo.png" width="24" alt="Google">
-                            Continue with Google
+                            Sign up with Google
+                        </span>
+                        <i data-lucide="chevron-right" size="18" style="color: #aeb9cc;"></i>
+                    </button>
+
+                    <button type="button" class="social-btn" id="githubLogin" style="margin-top: 0.75rem;">
+                        <span style="display: flex; align-items: center; gap: 0.75rem;">
+                            <img src="https://img.icons8.com/ios-filled/50/000000/github.png" width="24" alt="GitHub">
+                            Sign up with GitHub
                         </span>
                         <i data-lucide="chevron-right" size="18" style="color: #aeb9cc;"></i>
                     </button>

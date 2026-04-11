@@ -459,3 +459,80 @@ td {
     border-color: #3395ff;
     background: rgba(51, 149, 255, 0.05);
 }
+
+/* Mobile Responsiveness */
+.mobile-only-btn {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-only-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: fixed;
+        left: -100%;
+        top: 0;
+        bottom: 0;
+        z-index: 10000;
+        width: 100%; /* Full screen overlay */
+        max-width: 320px;
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        background: rgba(15, 23, 42, 0.98);
+        backdrop-filter: blur(10px);
+    }
+
+    .sidebar.mobile-active {
+        left: 0;
+        box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    }
+
+    .main-content {
+        padding: 1.5rem;
+    }
+
+    .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .top-bar h2 {
+        font-size: 1.5rem;
+    }
+
+    .user-profile {
+        width: 100%;
+        justify-content: space-between;
+        padding: 0.5rem 1rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .stat-card {
+        padding: 1.5rem;
+    }
+
+    .usage-text {
+        font-size: 1.75rem;
+    }
+
+    .upload-section {
+        padding: 2.5rem 1.5rem;
+    }
+
+    .upload-section h3 {
+        font-size: 1.25rem;
+    }
+}

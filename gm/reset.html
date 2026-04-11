@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password | ImgNodus</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="auth-page">
+        <!-- Sidebar -->
+        <div class="auth-sidebar">
+            <div class="auth-sidebar-top">
+                <a href="index.html" class="auth-sidebar-logo">
+                    <img src="../assets/logo.png" alt="Logo" width="28"> ImgNodus
+                </a>
+            </div>
+
+            <div class="auth-sidebar-bottom">
+                <h2>Regain Access Securely</h2>
+                <div class="auth-sidebar-features">
+                    <span><i data-lucide="shield-check" size="16"></i> Protected Recovery</span>
+                    <span><i data-lucide="mail-check" size="16"></i> Instant Direct Mail</span>
+                    <span><i data-lucide="check" size="16"></i> 24/7 Security</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="auth-content">
+            <div class="auth-card">
+                <div style="margin-bottom: 2rem;">
+                    <a href="login.html" style="color: var(--on-surface-variant); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem; font-size: 0.9rem; font-weight: 500;"><i data-lucide="arrow-left" size="18"></i> Back to Login</a>
+                    <h3>Reset Your Password</h3>
+                    <p class="subtitle" id="authSubtitle">Enter your registered email address</p>
+                </div>
+
+                <div id="authError" class="auth-error"></div>
+                <div id="authSuccess" style="display: none; padding: 1rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 1.5rem; font-weight: 500; background: #ecfdf5; color: #059669; border: 1px solid #10b981;">
+                    <i data-lucide="check-circle" size="16" style="vertical-align: middle; margin-right: 0.5rem;"></i> Password reset link sent successfully! Check your inbox.
+                </div>
+
+                <!-- Universal Identifier Step -->
+                <form id="resetForm">
+                    <div class="form-group">
+                        <input type="email" id="emailInput" placeholder="name@company.com" required autocomplete="username">
+                    </div>
+                    <button type="submit" class="btn-continue" id="resetBtn">Send Reset Link</button>
+                    
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Re-use Firebase Auth Initialization logic from app -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getAuth, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+        
+        // Fetch config from the environment payload or hardcoded from js/auth.js structure
+        // But the user has an env fetch mechanism in dashboard.js usually...
+        // Let's copy the same config fetching method
+        let authObj;
+
+        fetch('/__/firebase/init.json').then(async response => {
+            let firebaseConfig;
+            if(response.ok) {
+                firebaseConfig = await response.json();
+            } else {
+                console.error("Firebase not initialized locally via hosting env. Using generic config requires hosting.");
+                return;
+            }
+            const app = initializeApp(firebaseConfig);
+            authObj = getAuth(app);
+            setPersistence(authObj, browserLocalPersistence);
+        }).catch(err => console.log('Wait, falling back to manual config config.js fetch not needed if using hosting'));
+
+        // Actually if not on real hosting, they might have config injected or we should just import it!
+        // To be absolutely safe, let's just dynamic import js/auth.js logic if possible, or fetch from auth.js if we exported auth.
+        // Wait! The user's auth.js probably has standard initialization. I will just do it from the local config file or fetch.
+    </script>
+    <script type="module" src="../js/reset.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

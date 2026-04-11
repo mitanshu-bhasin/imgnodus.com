@@ -1,6 +1,18 @@
 import { db, storage, auth } from './firebase-config.js';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { doc, setDoc, updateDoc, increment, collection, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { doc, setDoc, updateDoc, increment, collection, addDoc, deleteDoc, serverTimestamp, getDocs, query, where, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+/**
+ * Generates a random 7-character alphanumeric ID
+ */
+function generateShortId() {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < 7; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}
 
 /**
  * Converts an image file to a WebP blob
@@ -49,7 +61,15 @@ export async function uploadImage(file, folder = 'root') {
     await uploadBytes(storageRef, webpBlob);
     const downloadURL = await getDownloadURL(storageRef);
 
-    // 3. Record in Firestore
+    // 3. Generate Short ID and record in Index
+    const shortId = generateShortId();
+    await setDoc(doc(db, "short_urls", shortId), {
+        fullUrl: downloadURL,
+        uid: user.uid,
+        uploadedAt: serverTimestamp()
+    });
+
+    // 4. Record in User's images
     const userRef = doc(db, "users", user.uid);
     const imageRecordRef = collection(db, "users", user.uid, "images");
 
@@ -57,6 +77,7 @@ export async function uploadImage(file, folder = 'root') {
         name: fileName,
         originalName: file.name,
         url: downloadURL,
+        shortId: shortId,
         storagePath: storagePath,
         folder: folder,
         size: webpBlob.size,
@@ -68,7 +89,7 @@ export async function uploadImage(file, folder = 'root') {
         storageUsed: increment(webpBlob.size)
     }, { merge: true });
 
-    return { url: downloadURL, name: fileName, size: webpBlob.size, folder };
+    return { url: downloadURL, shortId, name: fileName, size: webpBlob.size, folder };
 }
 
 /**

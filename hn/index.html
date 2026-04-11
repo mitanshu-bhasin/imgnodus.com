@@ -6,6 +6,7 @@
     <title>ImgNodus | डेवलपर्स के लिए AI-आधारित छवि बुनियादी ढांचा</title>
     <meta name="description" content="ImgNodus is a high-performance image hosting platform for developers. Upload, convert to WebP, and deliver images with ease.">
     <link rel="stylesheet" href="../css/index.css">
+    <script src="/js/env-config.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 
@@ -28,67 +29,103 @@
                 <img src="../assets/logo.png" alt="ImgNodus Logo">
                 ImgNodus
             </a>
-            <div class="nav-links">
-                <div class="nav-dropdown has-mega-menu">
+            <div class="nav-links" id="navLinks">
+                <!-- Mobile Structure (only visible on mobile via CSS) -->
+                <div class="mobile-nav-top">
+                    <a href="index.html" class="logo">
+                        <img src="../assets/logo.png" alt="ImgNodus">
+                        ImNodus
+                    </a>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <a href="login.html" style="text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem;">लॉगिन</a>
+                        <button class="btn" id="closeMenuBtn" style="padding: 0; background: transparent; border: none; color: var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button>
+                    </div>
+                </div>
+
+                <div class="mobile-nav-body">
+                    <a href="#playground" class="mobile-nav-item">
+                        <i data-lucide="layers" size="20"></i> API Playground
+                    </a>
+                    <a href="docs.html" class="mobile-nav-item">
+                        <i data-lucide="book-open" size="20"></i> Documentation
+                    </a>
+                    <a href="#pricing" class="mobile-nav-item">
+                        <i data-lucide="credit-card" size="20"></i> कीमत
+                    </a>
+                    <a href="founders.html" class="mobile-nav-item">
+                        <i data-lucide="users" size="20"></i> About Us
+                    </a>
+                    
+                    <a href="../" class="nav-item btn" style="padding: 0; background:transparent; border:none; margin-right:1rem;" title="Back to Global Web"><img src="https://flagcdn.com/w40/in.png" style="height: 20px; width: auto; border-radius: 2px;" alt="hn Flag" /></a>
+                    </div>
+                </div>
+
+                <div class="mobile-nav-footer">
+                    <a href="signup.html" class="btn btn-primary" style="width: 100%; justify-content: center;">अभी बनाना शुरू करें <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
+
+                <!-- Desktop Structure -->
+                <div class="nav-dropdown has-mega-menu desktop-only">
                     <a href="#" class="nav-item">उत्पाद <i data-lucide="chevron-down" size="14"></i></a>
                     <div class="mega-menu">
-                        <div class="container mega-grid">
-                            <div class="mega-column">
-                                <h4>Core Infrastructure</h4>
-                                <a href="#playground" class="mega-item">
-                                    <i data-lucide="play-circle"></i>
+                        <div class="mega-grid">
+                            <div class="mega-col">
+                                <h4>मुख्य प्लेटफॉर्म</h4>
+                                <a href="index.html#playground" class="mega-item">
+                                    <i data-lucide="layers"></i>
                                     <div class="mega-item-text">
-                                        <span>API Playground</span>
-                                        <p>Test our optimization engine live in seconds.</p>
+                                        <span>नोडल प्रोसेसिंग</span>
+                                        <p>छवि संचालन को सहजता से लिंक करें।</p>
                                     </div>
                                 </a>
-                                <a href="#" class="mega-item">
+                                <a href="docs.html" class="mega-item">
                                     <i data-lucide="zap"></i>
                                     <div class="mega-item-text">
-                                        <span>ImgNodus Pro</span>
-                                        <p>AI-driven image compression & optimization.</p>
+                                        <span>रियल-टाइम ऑप्टिमाइज़ेशन</span>
+                                        <p>ऑटो-WebP, कम्प्रेशन और बहुत कुछ।</p>
                                     </div>
                                 </a>
                             </div>
-                            <div class="mega-column">
-                                <h4>Developer Tools</h4>
+                            <div class="mega-col">
+                                <h4>डेवलपर्स</h4>
                                 <a href="docs.html" class="mega-item">
-                                    <i data-lucide="code"></i>
+                                    <i data-lucide="code-2"></i>
                                     <div class="mega-item-text">
-                                        <span>SDKs & APIs</span>
-                                        <p>Powerful libraries for React, Node, and Python.</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="mega-column">
-                                <h4>कंपनी</h4>
-                                <a href="founders.html" class="mega-item">
-                                    <i data-lucide="users"></i>
-                                    <div class="mega-item-text">
-                                        <span>Founders</span>
-                                        <p>Meet the minds building the future.</p>
+                                        <span>API संदर्भ</span>
+                                        <p>हर भाषा के लिए मजबूत API।</p>
                                     </div>
                                 </a>
                                 <a href="contact.html" class="mega-item">
                                     <i data-lucide="mail"></i>
                                     <div class="mega-item-text">
-                                        <span>Contact</span>
-                                        <p>Get in touch with our team.</p>
+                                        <span>सपोर्ट</span>
+                                        <p>हमारी टीम से संपर्क करें।</p>
                                     </div>
                                 </a>
                             </div>
                         </div>
                     </div>
                 </div>
-                <a href="../" class="nav-item btn" style="padding: 0; background:transparent; border:none; margin-right:1rem;" title="Back to Global Web"><img src="https://flagcdn.com/w40/in.png" style="height: 20px; width: auto; border-radius: 2px;" alt="hn Flag" /></a>
+
+                <a href="docs.html" class="nav-item desktop-only">डेवलपर्स</a>
+                <a href="index.html#pricing" class="nav-item desktop-only">कीमत</a>
+                
+                <div class="lang-selector desktop-only">
+                    <a href="#" class="nav-item"><i data-lucide="globe" size="18"></i></a>
+                    <div class="lang-menu">
+                        <a href="/en/index.html">🇺🇸 English</a>
+                        <a href="/hn/index.html">🇮🇳 हिंदी (Hindi)</a>
+                        <a href="/gm/index.html">🇩🇪 Deutsch</a>
+                        <a href="/jn/index.html">🇯🇵 日本語 (Japanese)</a>
+                    </div>
                 </div>
-                <a href="docs.html" class="nav-item">Developers</a>
-                <a href="#pricing" class="nav-item">कीमत</a>
-                <a href="login.html" class="btn btn-secondary">Login</a>
-                <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a>
+
+                <div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;">
+                    <a href="login.html" class="btn btn-secondary">लॉगिन</a>
+                    <a href="signup.html" class="btn btn-primary">साइन अप <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
             </div>
-        </div>
-    <button class="mobile-menu-btn" id="mobileMenuBtn" style="position:absolute; right: 2rem; top: 1.5rem;"><i data-lucide="menu" size="24"></i></button>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
         </div>
     </nav>
 
@@ -264,6 +301,34 @@
         </div>
     </section>
 
+    <!-- How It Works -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
+                <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em;">Integration</span>
+                <h2 style="margin-top: 0.5rem;">How <span>ImgNodus</span> Works</h2>
+                <p>Deploy enterprise-grade image optimization in three simple steps.</p>
+            </div>
+            <div class="how-it-works">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Connect Source</h4>
+                    <p>Integrate your S3, GCS, or Azure Blob storage with our edge proxy in seconds.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Define Presets</h4>
+                    <p>Use our real-time API to transform images on-the-fly with simple query parameters.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Deliver Worldwide</h4>
+                    <p>Images are cached and distributed via our multi-CDN network to 250+ locations globally.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- API Playground Section -->
     <section class="section" id="playground">
         <div class="container">
@@ -427,7 +492,7 @@
                 <div class="footer-link-col">
                     <h4>संसाधन</h4>
                     <a href="faq/index.html">Help Center / FAQs</a>
-                    <a href="docs.html">API Reference</a>
+                    <a href="docs.html">API संदर्भ</a>
                     <a href="#">GitHub</a>
                     <a href="#">System Status</a>
                     <a href="#">Security</a>
@@ -445,9 +510,9 @@
     </div>
 
     <div class="chat-window" id="chatWindow">
-        <div class="chat-header">
+        <div class="chat-header" style="display: flex; justify-content: space-between; align-items: center;">
             <strong>Ask IR Assistant</strong>
-            <i data-lucide="x" style="cursor: pointer;" id="closeChat"></i>
+            <div id="closeChat" style="cursor: pointer; padding: 4px; display: flex; align-items: center;"><i data-lucide="x" size="20"></i></div>
         </div>
         <div class="chat-body" id="chatBody"></div>
         <div class="chat-input">
@@ -456,8 +521,10 @@
         </div>
     </div>
 
+    <script src="/js/env-config.js"></script>
     <script src="../js/slider.js"></script>
     <script type="module" src="../js/ai-assistant.js"></script>
+    <script src="../js/main.js"></script>
     <script>lucide.createIcons();</script>
     <script src="../js/playground.js"></script>
 

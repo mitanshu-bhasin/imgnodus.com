@@ -1,5 +1,5 @@
 import { auth, db } from './firebase-config.js';
-import { onAuthStateChanged, signOut, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { onAuthStateChanged, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { 
     doc, onSnapshot, collection, query, orderBy, limit, where,
     setDoc, deleteField, getDocs, addDoc
@@ -15,10 +15,13 @@ const userEmailText = document.getElementById('userEmail');
 const apiKeyPreview = document.getElementById('apiKeyPreview');
 const apiKeyListContainer = document.getElementById('apiKeyList');
 const imageList = document.getElementById('imageList');
+const SHORT_DOMAIN = 's3.imgnodus.com';
+let currentPlatform = localStorage.getItem('imgnodus_platform') || 'linux';
 
 let userApiKeys = [];
 let currentFolder = '';
 let userFolders = [];
+let currentUserData = null;
 
 // ── Navigation ──
 document.querySelectorAll('[data-section]').forEach(trigger => {
@@ -49,6 +52,25 @@ onAuthStateChanged(auth, (user) => {
     }
 });
 
+// ── Upgrade to Pro / WhatsApp ──
+const upgradeBtn = document.getElementById('upgradeBtn');
+if (upgradeBtn) {
+    upgradeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const user = auth.currentUser;
+        if (!user) return;
+        
+        // Get user details for the message
+        const userName = document.getElementById('userName').textContent;
+        const userEmail = user.email;
+        const userUID = user.uid;
+        
+        const message = `Hello ImgNodus Support, I want to upgrade to the PRO plan.\n\nDetails:\n- Name: ${userName}\n- Email: ${userEmail}\n- UID: ${userUID}`;
+        const whatsappUrl = `https://wa.me/918076108584?text=${encodeURIComponent(message)}`;
+        window.open(whatsappUrl, '_blank');
+    });
+}
+
 function setupDashboardListeners(user) {
     // Listen to user document
     onSnapshot(doc(db, "users", user.uid), async (docSnap) => {
@@ -56,7 +78,10 @@ function setupDashboardListeners(user) {
             await setDoc(doc(db, "users", user.uid), {
                 email: user.email || '', phoneNumber: user.phoneNumber || '', uid: user.uid,
                 storageUsed: 0, bandwidthUsed: 0,
-                storageLimit: 104857600, bandwidthLimit: 10737418240,
+                tier: 'free',
+                maxUploadSize: 31457280, // 30MB
+                storageLimit: 524288000, // 500MB
+                bandwidthLimit: 10737418240, // 10GB
                 apiKeys: [], folders: ['root'],
                 profileCompleted: false,
                 createdAt: new Date().toISOString()
@@ -64,19 +89,22 @@ function setupDashboardListeners(user) {
             return;
         }
         
-        const data = docSnap.data();
+        currentUserData = docSnap.data();
+        const data = currentUserData;
+        const profileSetupModal = document.getElementById('profileSetupModal');
+        const welcomeModal = document.getElementById('welcomeModal');
 
         // Check if Profile is Completed
         if (!data.profileCompleted) {
-            document.getElementById('profileSetupModal').style.display = 'flex';
+            if (profileSetupModal) profileSetupModal.style.display = 'flex';
         } else {
-            document.getElementById('profileSetupModal').style.display = 'none';
+            if (profileSetupModal) profileSetupModal.style.display = 'none';
         }
 
         // Setup generic top nav elements
         const userName = data.fullName || 'Developer';
-        document.getElementById('userName').textContent = userName;
-        document.getElementById('topNavAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
+        if (document.getElementById('userName')) document.getElementById('userName').textContent = userName;
+        if (document.getElementById('topNavAvatar')) document.getElementById('topNavAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
         document.getElementById('settingsAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
         
         // Settings page inputs
@@ -160,7 +188,40 @@ function loadImages(uid, folder = null) {
         );
     }
     onSnapshot(q, (snapshot) => {
-        renderImages(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
+        const images = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        
+        // Background Migration: Generate shortIds for images that don't have them
+        images.forEach(async (img) => {
+            if (!img.shortId) {
+                console.log(`Migrating image ${img.id} to shortId...`);
+                try {
+                    // We need a unique 7-char ID. Simple random for now.
+                    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+                    let sid = '';
+                    for (let i = 0; i < 7; i++) sid += chars.charAt(Math.floor(Math.random() * chars.length));
+                    
+                    const user = auth.currentUser;
+                    if (!user) return;
+
+                    // 1. Create global mapping
+                    await setDoc(doc(db, "short_urls", sid), {
+                        fullUrl: img.url,
+                        uid: user.uid,
+                        migrated: true,
+                        uploadedAt: img.uploadedAt || new Date().toISOString()
+                    });
+
+                    // 2. Update image record
+                    await setDoc(doc(db, "users", user.uid, "images", img.id), {
+                        shortId: sid
+                    }, { merge: true });
+                } catch (e) {
+                    console.error('Migration failed for image:', img.id, e);
+                }
+            }
+        });
+
+        renderImages(images);
     });
 }
 
@@ -245,8 +306,16 @@ function setupUploadListeners() {
 
 async function handleUpload(file) {
     const dropZone = document.getElementById('dropZone');
+    
+    // Tier-based size check
+    const maxFileSize = currentUserData?.maxUploadSize || (5 * 1024 * 1024); // Default to 5MB if not set
+    const tierName = currentUserData?.tier || 'free';
+
     if (!file.type.startsWith('image/')) { window.showToast('Please upload an image file.'); return; }
-    if (file.size > 5 * 1024 * 1024) { window.showToast('Max file size is 5MB.'); return; }
+    if (file.size > maxFileSize) { 
+        window.showToast(`Max file size for ${tierName.toUpperCase()} accounts is ${(maxFileSize / (1024 * 1024)).toFixed(0)}MB.`, 'error'); 
+        return; 
+    }
 
     const origHTML = dropZone.innerHTML;
     const uploadFolder = currentFolder === 'all' ? '' : currentFolder;
@@ -277,16 +346,36 @@ async function handleUpload(file) {
 
 // ── Stats ──
 function updateStatsUI(data) {
-    const sp = ((data.storageUsed || 0) / (data.storageLimit || 1)) * 100;
-    const bp = ((data.bandwidthUsed || 0) / (data.bandwidthLimit || 1)) * 100;
+    const sLimit = data.storageLimit || 524288000;
+    const bLimit = data.bandwidthLimit || 10737418240;
+    
+    const sp = ((data.storageUsed || 0) / sLimit) * 100;
+    const bp = ((data.bandwidthUsed || 0) / bLimit) * 100;
+    
     if (storageBar) storageBar.style.width = `${Math.min(sp, 100)}%`;
     if (bandwidthBar) bandwidthBar.style.width = `${Math.min(bp, 100)}%`;
+    
     if (storageUsedText) storageUsedText.textContent = ((data.storageUsed || 0) / (1024 * 1024)).toFixed(2);
     if (bandwidthUsedText) bandwidthUsedText.textContent = ((data.bandwidthUsed || 0) / (1024 * 1024 * 1024)).toFixed(2);
+    
+    // Limits
+    const slt = document.getElementById('storageLimitText');
+    const blt = document.getElementById('bandwidthLimitText');
+    if (slt) slt.textContent = (sLimit / (1024 * 1024)).toFixed(0);
+    if (blt) blt.textContent = (bLimit / (1024 * 1024 * 1024)).toFixed(0);
+
     const spe = document.getElementById('storagePercent');
     const bpe = document.getElementById('bandwidthPercent');
     if (spe) spe.textContent = Math.round(sp);
     if (bpe) bpe.textContent = Math.round(bp);
+
+    // Tier Display
+    const tierBadge = document.getElementById('emailVerifiedBadge');
+    if (tierBadge) {
+        const tier = (data.tier || 'free').toUpperCase();
+        tierBadge.textContent = tier + ' PLAN';
+        tierBadge.style.color = tier === 'FREE' ? '#3395ff' : tier === 'PRO' ? '#7c3aed' : '#f59e0b';
+    }
 }
 
 // ── Image List ──
@@ -296,7 +385,10 @@ function renderImages(images) {
         imageList.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No images in this folder.</p>';
         return;
     }
-    imageList.innerHTML = images.map(img => `
+    imageList.innerHTML = images.map(img => {
+        const displayUrl = img.shortId ? `https://${SHORT_DOMAIN}/${img.shortId}` : img.url;
+        
+        return `
         <div class="file-item">
             <img src="${img.url}" class="file-preview" alt="Preview" loading="lazy">
             <div class="file-info">
@@ -304,16 +396,17 @@ function renderImages(images) {
                 <span class="file-meta">
                     WebP • ${(img.size / 1024).toFixed(1)} KB
                     ${img.folder && img.folder !== '' ? `• <span style="color: var(--primary);">/${img.folder}</span>` : ''}
+                    ${img.shortId ? `• <span style="color: #22c55e;">Masked Active</span>` : ''}
                 </span>
             </div>
             <div class="action-group">
-                <button class="copy-btn" data-embed-url="${img.url}" data-embed-name="${img.originalName || 'image.webp'}" title="Embed Snippets"><i data-lucide="code"></i> Embed</button>
-                <button class="copy-btn" data-copy-url="${img.url}" title="Copy Link"><i data-lucide="link"></i></button>
+                <button class="copy-btn" data-embed-url="${displayUrl}" data-embed-name="${img.originalName || 'image.webp'}" title="Embed Snippets"><i data-lucide="code"></i> Embed</button>
+                <button class="copy-btn" data-copy-url="${displayUrl}" title="Copy Link"><i data-lucide="link"></i></button>
                 <button class="copy-btn" data-download-url="${img.url}" data-download-name="${img.originalName || 'image.webp'}" style="background: var(--bg-light); color: var(--text-main);" title="Download"><i data-lucide="download"></i></button>
                 <button class="copy-btn" data-delete-id="${img.id}" data-delete-path="${img.storagePath || `users/${auth.currentUser?.uid}/${img.name}`}" data-delete-size="${img.size}" style="background: #fee2e2; color: #ef4444;" title="Delete"><i data-lucide="trash-2"></i></button>
             </div>
         </div>
-    `).join('');
+    `}).join('');
     if (window.lucide) window.lucide.createIcons();
     
     // Copy link
@@ -363,45 +456,85 @@ function renderImages(images) {
             const url = btn.dataset.embedUrl;
             const name = btn.dataset.embedName;
             
-            const htmlSnippet = `<img src="${url}" alt="${name}" loading="lazy">`;
-            const markdownSnippet = `![${name}](${url})`;
-            const curlSnippet = `curl -O "${url}"`;
-            
-            // We'll reuse snippets modal for this temporarily by modifying DOM
             const modal = document.getElementById('snippetsModal');
             if (modal) {
-                const prevHtml = modal.innerHTML; // Store previous to restore
-                modal.innerHTML = `
-                <div class="modal-content" style="background: var(--surface); padding: 2.5rem; border-radius: 20px; width: 650px; box-shadow: var(--shadow-xl); border: 1px solid var(--outline-variant);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                        <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem;">Embed & Scripts</h3>
-                        <button id="closeEmbedBtn" style="background: none; border: none; cursor: pointer;"><i data-lucide="x"></i></button>
-                    </div>
-                    
-                    <div style="margin-bottom: 1rem;">
-                        <label style="font-weight: 600; font-size: 0.9rem;">HTML</label>
-                        <input type="text" class="form-input" readonly value='${htmlSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
-                    </div>
-                    <div style="margin-bottom: 1rem;">
-                        <label style="font-weight: 600; font-size: 0.9rem;">Markdown</label>
-                        <input type="text" class="form-input" readonly value='${markdownSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
-                    </div>
-                    <div style="margin-bottom: 2rem;">
-                        <label style="font-weight: 600; font-size: 0.9rem;">cURL (Download)</label>
-                        <input type="text" class="form-input" readonly value='${curlSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
-                    </div>
-                </div>
-                `;
-                if (window.lucide) window.lucide.createIcons();
+                modal.dataset.currentType = 'individual';
+                modal.dataset.currentUrl = url;
+                modal.dataset.currentName = name;
+                
+                // We'll reuse the OS selection UI but change the content
+                const originalModalHTML = modal.innerHTML;
+                modal.dataset.originalHTML = originalModalHTML;
+                
+                renderIndividualEmbedContent(modal, url, name);
                 modal.style.display = 'flex';
                 
-                document.getElementById('closeEmbedBtn').addEventListener('click', () => {
-                    modal.style.display = 'none';
-                    setTimeout(() => modal.innerHTML = prevHtml, 300); // restore after close animation
-                });
+                // Re-attach close listener since we replaced HTML
+                const closeBtn = document.getElementById('closeEmbedBtn');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', () => {
+                        modal.style.display = 'none';
+                        modal.innerHTML = originalModalHTML;
+                        modal.dataset.currentType = '';
+                        if (window.lucide) window.lucide.createIcons();
+                    });
+                }
             }
         });
     });
+
+    function renderIndividualEmbedContent(modal, url, name) {
+        const continuation = currentPlatform === 'windows' ? '`' : '\\';
+        
+        const htmlSnippet = `<img src="${url}" alt="${name}" loading="lazy">`;
+        const markdownSnippet = `![${name}](${url})`;
+        const curlSnippet = `curl -O "${url}"`;
+        
+        modal.innerHTML = `
+        <div class="modal-content" style="background: var(--surface); padding: 2.5rem; border-radius: 20px; width: 650px; box-shadow: var(--shadow-xl); border: 1px solid var(--outline-variant);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem;">Embed & Scripts</h3>
+                <button id="closeEmbedBtn" style="background: none; border: none; cursor: pointer;"><i data-lucide="x"></i></button>
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 2rem; background: var(--surface-alt); padding: 0.4rem; border-radius: 10px;">
+                <button class="os-tab-mini ${currentPlatform === 'linux' ? 'active' : ''}" data-os="linux" style="flex: 1; padding: 0.4rem; border-radius: 6px; border: none; background: ${currentPlatform === 'linux' ? 'var(--primary)' : 'transparent'}; color: ${currentPlatform === 'linux' ? 'white' : 'var(--text-muted)'}; cursor: pointer; font-size: 0.75rem; font-weight: 600;">Bash</button>
+                <button class="os-tab-mini ${currentPlatform === 'windows' ? 'active' : ''}" data-os="windows" style="flex: 1; padding: 0.4rem; border-radius: 6px; border: none; background: ${currentPlatform === 'windows' ? 'var(--primary)' : 'transparent'}; color: ${currentPlatform === 'windows' ? 'white' : 'var(--text-muted)'}; cursor: pointer; font-size: 0.75rem; font-weight: 600;">PowerShell</button>
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="font-weight: 600; font-size: 0.9rem;">HTML</label>
+                <input type="text" class="form-input" readonly value='${htmlSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Markdown</label>
+                <input type="text" class="form-input" readonly value='${markdownSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
+            </div>
+            <div style="margin-bottom: 2rem;">
+                <label style="font-weight: 600; font-size: 0.9rem;">cURL (Download)</label>
+                <input type="text" class="form-input" readonly value='${curlSnippet}' style="width: 100%; margin-top: 0.5rem;" onclick="this.select();">
+            </div>
+        </div>
+        `;
+        
+        if (window.lucide) window.lucide.createIcons();
+        
+        // Attach mini-tab listeners
+        modal.querySelectorAll('.os-tab-mini').forEach(tab => {
+            tab.addEventListener('click', () => {
+                currentPlatform = tab.dataset.os;
+                localStorage.setItem('imgnodus_platform', currentPlatform);
+                renderIndividualEmbedContent(modal, url, name);
+                
+                // Re-bind close button
+                document.getElementById('closeEmbedBtn').addEventListener('click', () => {
+                    modal.style.display = 'none';
+                    modal.innerHTML = modal.dataset.originalHTML;
+                    modal.dataset.currentType = '';
+                });
+            });
+        });
+    }
 
     // Delete
     imageList.querySelectorAll('[data-delete-id]').forEach(btn => {
@@ -485,15 +618,58 @@ function openSnippetsModal(apiKey) {
     const modal = document.getElementById('snippetsModal');
     if (!modal) return;
     
-    // Inject API key into snippet code blocks
+    // Store key globally for tab switching
+    modal.dataset.activeKey = apiKey;
+    
+    updateSnippetsUI();
+    modal.style.display = 'flex';
+}
+
+function updateSnippetsUI() {
+    const modal = document.getElementById('snippetsModal');
+    const apiKey = modal.dataset.activeKey;
+    if (!apiKey) return;
+
+    // Update Tabs UI
+    modal.querySelectorAll('.os-tab').forEach(tab => {
+        const isActive = tab.dataset.os === currentPlatform;
+        tab.classList.toggle('active', isActive);
+        tab.style.background = isActive ? 'var(--primary)' : 'transparent';
+        tab.style.color = isActive ? 'white' : 'var(--on-surface-variant)';
+    });
+
+    // Update Snippets
     document.querySelectorAll('.snippet-code').forEach(code => {
         let text = code.getAttribute('data-raw');
         text = text.replace(/YOUR_API_KEY/g, apiKey);
+        
+        // Handle Line Continuations
+        if (currentPlatform === 'windows') {
+            text = text.replace(/ \\\n/g, ' `\n');
+        } else {
+            text = text.replace(/ `\n/g, ' \\\n');
+        }
+        
         code.textContent = text;
     });
-
-    modal.style.display = 'flex';
 }
+
+// OS Tab Listeners
+document.querySelectorAll('.os-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentPlatform = btn.dataset.os;
+        localStorage.setItem('imgnodus_platform', currentPlatform);
+        updateSnippetsUI();
+        
+        // Also update individual image snippets if modal is open
+        const individualModal = document.getElementById('snippetsModal');
+        if (individualModal.dataset.currentType === 'individual') {
+            const url = individualModal.dataset.currentUrl;
+            const name = individualModal.dataset.currentName;
+            renderIndividualEmbedContent(individualModal, url, name);
+        }
+    });
+});
 
 document.getElementById('closeSnippetsBtn')?.addEventListener('click', () => {
     document.getElementById('snippetsModal').style.display = 'none';
@@ -564,6 +740,29 @@ document.getElementById('profileSetupForm')?.addEventListener('submit', async (e
 
     const avatarUrl = `https://api.dicebear.com/7.x/initials/svg?seed=${name}`;
 
+    if (dob) {
+        const birthDate = new Date(dob);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+
+        if (age > 100) {
+            window.showToast("Please enter correct DOB", "error");
+            btn.disabled = false;
+            btn.textContent = 'Save Profile';
+            return;
+        }
+        if (age < 13) {
+            window.showToast("Not allowed: Must be at least 13 years old.", "error");
+            btn.disabled = false;
+            btn.textContent = 'Save Profile';
+            return;
+        }
+    }
+
     try {
         await setDoc(doc(db, "users", auth.currentUser.uid), {
             fullName: name,
@@ -591,6 +790,29 @@ document.getElementById('settingsProfileForm')?.addEventListener('submit', async
     btn.disabled = true;
     btn.textContent = 'Updating...';
 
+    if (dob) {
+        const birthDate = new Date(dob);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+
+        if (age > 100) {
+            window.showToast("Please enter correct DOB", "error");
+            btn.disabled = false;
+            btn.textContent = orig;
+            return;
+        }
+        if (age < 13) {
+            window.showToast("Not allowed: Must be at least 13 years old.", "error");
+            btn.disabled = false;
+            btn.textContent = orig;
+            return;
+        }
+    }
+
     try {
         await setDoc(doc(db, "users", auth.currentUser.uid), {
             fullName: name,
@@ -602,6 +824,32 @@ document.getElementById('settingsProfileForm')?.addEventListener('submit', async
         }, 500);
     } catch (err) {
         window.showToast("Error updating profile.");
+        btn.disabled = false;
+        btn.textContent = orig;
+    }
+});
+
+document.getElementById('resetPasswordBtn')?.addEventListener('click', async () => {
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+        window.showToast("No email associated with this account.", "error");
+        return;
+    }
+
+    const btn = document.getElementById('resetPasswordBtn');
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    try {
+        await sendPasswordResetEmail(auth, user.email);
+        window.showToast("Password reset email sent to " + user.email, "success");
+        setTimeout(() => {
+            btn.textContent = 'Email Sent!';
+            setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 3000);
+        }, 500);
+    } catch (err) {
+        window.showToast("Error sending reset email: " + err.message, "error");
         btn.disabled = false;
         btn.textContent = orig;
     }
@@ -629,5 +877,7 @@ document.getElementById('changeAvatarBtn')?.addEventListener('click', async () =
 
 // ── Logout ──
 document.getElementById('logoutBtn')?.addEventListener('click', () => {
-    signOut(auth).then(() => window.location.href = 'index.html');
+    if (confirm("Are you sure you want to log out?")) {
+        signOut(auth).then(() => window.location.href = 'index.html');
+    }
 });

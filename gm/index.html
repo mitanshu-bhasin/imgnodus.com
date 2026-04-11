@@ -6,6 +6,7 @@
     <title>ImgNodus | KI-Native Bildinfrastruktur für Entwickler</title>
     <meta name="description" content="ImgNodus is a high-performance image hosting platform for developers. Upload, convert to WebP, and deliver images with ease.">
     <link rel="stylesheet" href="../css/index.css">
+    <script src="/js/env-config.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 </head>
@@ -17,51 +18,76 @@
                 <img src="../assets/logo.png" alt="ImgNodus Logo">
                 ImgNodus
             </a>
-            <div class="nav-links">
-                <div class="nav-dropdown has-mega-menu">
+            <div class="nav-links" id="navLinks">
+                <!-- Mobile Structure (only visible on mobile via CSS) -->
+                <div class="mobile-nav-top">
+                    <a href="index.html" class="logo">
+                        <img src="../assets/logo.png" alt="ImgNodus">
+                        ImNodus
+                    </a>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <a href="login.html" style="text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem;">Login</a>
+                        <button class="btn" id="closeMenuBtn" style="padding: 0; background: transparent; border: none; color: var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button>
+                    </div>
+                </div>
+
+                <div class="mobile-nav-body">
+                    <a href="#playground" class="mobile-nav-item">
+                        <i data-lucide="layers" size="20"></i> API Playground
+                    </a>
+                    <a href="docs.html" class="mobile-nav-item">
+                        <i data-lucide="book-open" size="20"></i> Documentation
+                    </a>
+                    <a href="#pricing" class="mobile-nav-item">
+                        <i data-lucide="credit-card" size="20"></i> Pricing
+                    </a>
+                    <a href="founders.html" class="mobile-nav-item">
+                        <i data-lucide="users" size="20"></i> About Us
+                    </a>
+                    
+                    <a href="../" class="nav-item btn" style="padding: 0; background:transparent; border:none; margin-right:1rem;" title="Back to Global Web"><img src="https://flagcdn.com/w40/de.png" style="height: 20px; width: auto; border-radius: 2px;" alt="gm Flag" /></a>
+                    </div>
+                </div>
+
+                <div class="mobile-nav-footer">
+                    <a href="signup.html" class="btn btn-primary" style="width: 100%; justify-content: center;">Jetzt loslegen <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
+
+                <!-- Desktop Structure -->
+                <div class="nav-dropdown has-mega-menu desktop-only">
                     <a href="#" class="nav-item">Produkt <i data-lucide="chevron-down" size="14"></i></a>
                     <div class="mega-menu">
-                        <div class="container mega-grid">
-                            <div class="mega-column">
-                                <h4>Core Infrastructure</h4>
-                                <a href="#playground" class="mega-item">
-                                    <i data-lucide="play-circle"></i>
+                        <div class="mega-grid">
+                            <div class="mega-col">
+                                <h4>Core Platform</h4>
+                                <a href="index.html#playground" class="mega-item">
+                                    <i data-lucide="layers"></i>
                                     <div class="mega-item-text">
-                                        <span>API Playground</span>
-                                        <p>Test our optimization engine live in seconds.</p>
+                                        <span>Nodal Processing</span>
+                                        <p>Chain image operations effortlessly.</p>
                                     </div>
                                 </a>
-                                <a href="#" class="mega-item">
+                                <a href="docs.html" class="mega-item">
                                     <i data-lucide="zap"></i>
                                     <div class="mega-item-text">
-                                        <span>ImgNodus Pro</span>
-                                        <p>AI-driven image compression & optimization.</p>
+                                        <span>Real-time Optimization</span>
+                                        <p>Auto-WebP, compression & more.</p>
                                     </div>
                                 </a>
                             </div>
-                            <div class="mega-column">
-                                <h4>Developer Tools</h4>
+                            <div class="mega-col">
+                                <h4>Developers</h4>
                                 <a href="docs.html" class="mega-item">
-                                    <i data-lucide="code"></i>
+                                    <i data-lucide="code-2"></i>
                                     <div class="mega-item-text">
-                                        <span>SDKs & APIs</span>
-                                        <p>Powerful libraries for React, Node, and Python.</p>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="mega-column">
-                                <h4>Unternehmen</h4>
-                                <a href="founders.html" class="mega-item">
-                                    <i data-lucide="users"></i>
-                                    <div class="mega-item-text">
-                                        <span>Founders</span>
-                                        <p>Meet the minds building the future.</p>
+                                        <span>API Reference</span>
+                                        <p>Robust APIs for every language.</p>
                                     </div>
                                 </a>
                                 <a href="contact.html" class="mega-item">
                                     <i data-lucide="mail"></i>
                                     <div class="mega-item-text">
-                                        <span>Contact</span>
+                                        <span>Support</span>
                                         <p>Get in touch with our team.</p>
                                     </div>
                                 </a>
@@ -69,15 +95,26 @@
                         </div>
                     </div>
                 </div>
-                <a href="../" class="nav-item btn" style="padding: 0; background:transparent; border:none; margin-right:1rem;" title="Back to Global Web"><img src="https://flagcdn.com/w40/de.png" style="height: 20px; width: auto; border-radius: 2px;" alt="gm Flag" /></a>
+
+                <a href="docs.html" class="nav-item desktop-only">Developers</a>
+                <a href="index.html#pricing" class="nav-item desktop-only">Pricing</a>
+                
+                <div class="lang-selector desktop-only">
+                    <a href="#" class="nav-item"><i data-lucide="globe" size="18"></i></a>
+                    <div class="lang-menu">
+                        <a href="/en/index.html">🇺🇸 English</a>
+                        <a href="/hn/index.html">🇮🇳 हिंदी (Hindi)</a>
+                        <a href="/gm/index.html">🇩🇪 Deutsch</a>
+                        <a href="/jn/index.html">🇯🇵 日本語 (Japanese)</a>
+                    </div>
                 </div>
-                <a href="docs.html" class="nav-item">Developers</a>
-                <a href="#pricing" class="nav-item">Pricing</a>
-                <a href="login.html" class="btn btn-secondary">Login</a>
-                <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a>
+
+                <div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;">
+                    <a href="login.html" class="btn btn-secondary">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
             </div>
-        </div>
-    <button class="mobile-menu-btn" id="mobileMenuBtn" style="position:absolute; right: 2rem; top: 1.5rem;"><i data-lucide="menu" size="24"></i></button>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
         </div>
     </nav>
 
@@ -248,6 +285,34 @@
                     <div class="feature-icon" style="background: rgba(208, 188, 255, 0.1); color: var(--tertiary);"><i data-lucide="terminal"></i></div>
                     <h3>CLI & SDK First</h3>
                     <p>Full-featured CLI tool with npm, pip, and go packages. Integrate image optimization into your CI/CD pipeline.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
+                <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em;">Integration</span>
+                <h2 style="margin-top: 0.5rem;">How <span>ImgNodus</span> Works</h2>
+                <p>Deploy enterprise-grade image optimization in three simple steps.</p>
+            </div>
+            <div class="how-it-works">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Connect Source</h4>
+                    <p>Integrate your S3, GCS, or Azure Blob storage with our edge proxy in seconds.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Define Presets</h4>
+                    <p>Use our real-time API to transform images on-the-fly with simple query parameters.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Deliver Worldwide</h4>
+                    <p>Images are cached and distributed via our multi-CDN network to 250+ locations globally.</p>
                 </div>
             </div>
         </div>
@@ -434,9 +499,9 @@
     </div>
 
     <div class="chat-window" id="chatWindow">
-        <div class="chat-header">
+        <div class="chat-header" style="display: flex; justify-content: space-between; align-items: center;">
             <strong>Ask IR Assistant</strong>
-            <i data-lucide="x" style="cursor: pointer;" id="closeChat"></i>
+            <div id="closeChat" style="cursor: pointer; padding: 4px; display: flex; align-items: center;"><i data-lucide="x" size="20"></i></div>
         </div>
         <div class="chat-body" id="chatBody"></div>
         <div class="chat-input">
@@ -445,8 +510,10 @@
         </div>
     </div>
 
+    <script src="/js/env-config.js"></script>
     <script src="../js/slider.js"></script>
     <script type="module" src="../js/ai-assistant.js"></script>
+    <script src="../js/main.js"></script>
     <script>lucide.createIcons();</script>
     <script src="../js/playground.js"></script>
 

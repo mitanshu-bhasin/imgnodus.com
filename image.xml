@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/image.xsl"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://imgnodus.com/</loc>
+    <image:image>
+      <image:loc>https://imgnodus.com/assets/logo.png</image:loc>
+      <image:title>ImgNodus Logo</image:title>
+      <image:caption>AI-Native Image Infrastructure for Developers</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://imgnodus.com/assets/hero1.png</image:loc>
+      <image:title>Infrastructure for High-Scale Image Delivery</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://imgnodus.com/founders.html</loc>
+    <image:image>
+      <image:loc>https://imgnodus.com/assets/team.png</image:loc>
+      <image:title>ImgNodus Team</image:title>
+    </image:image>
+  </url>
+</urlset>

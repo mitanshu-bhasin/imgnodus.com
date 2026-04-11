@@ -1,14 +1,15 @@
+require('dotenv').config();
 const express = require('express');
 const multer = require('multer');
 const cors = require('cors');
 const admin = require('firebase-admin');
 const path = require('path');
 
-// Initialize Firebase Admin with ADC
+// Initialize Firebase Admin with credentials from env
 try {
     admin.initializeApp({
-        projectId: 'explyras',
-        storageBucket: 'explyras.firebasestorage.app'
+        projectId: process.env.FIREBASE_PROJECT_ID || 'explyras',
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'explyras.firebasestorage.app'
     });
     console.log('Firebase Admin initialized');
 } catch (err) {
