@@ -1,79 +1,108 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Meet the Founders | ImgNodus</title><link rel="stylesheet" href="css/index.css"> <script src="https://unpkg.com/lucide@latest"></script> <style>
+        .founders-page {
+            padding-top: 100px;
+        }
         .founder-hero {
-            padding: 10rem 0 6rem;
-            background: radial-gradient(circle at top right, #f8fafc, #ffffff);
+            padding: 120px 0 60px;
+            background: linear-gradient(to bottom, var(--primary-bg), var(--surface));
             text-align: center;
         }
         .founder-card {
-            background: white;
-            border: 1px solid rgba(0, 0, 0, 0.05);
+            background: var(--surface-card);
+            border: 1px solid var(--outline-variant);
             border-radius: 32px;
             padding: 4rem;
-            max-width: 1000px;
-            margin: -4rem auto 4rem;
+            max-width: 1100px;
+            margin: -4rem auto 6rem;
             display: grid;
-            grid-template-columns: 350px 1fr;
+            grid-template-columns: 380px 1fr;
             gap: 4rem;
             align-items: center;
-            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.05);
+            box-shadow: var(--shadow-2xl);
+            position: relative;
+            z-index: 10;
+        }
+        .founder-image-wrapper {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--outline-variant);
         }
         .founder-image {
             width: 100%;
-            height: 450px;
-            border-radius: 24px;
+            height: 480px;
             object-fit: cover;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transition: transform 0.5s ease;
+        }
+        .founder-card:hover .founder-image {
+            transform: scale(1.05);
         }
         .founder-info h2 {
-            font-size: 3rem;
+            font-size: 3.5rem;
             margin-bottom: 0.5rem;
-            color: #0f172a;
+            color: var(--on-surface);
             letter-spacing: -0.02em;
         }
         .founder-info .title {
             color: var(--primary);
-            font-weight: 700;
-            letter-spacing: 1px;
+            font-weight: 800;
+            letter-spacing: 2px;
             text-transform: uppercase;
             margin-bottom: 1.5rem;
             display: block;
-            font-size: 0.875rem;
+            font-size: 0.9rem;
         }
         .founder-info p {
-            color: #64748b;
+            color: var(--on-surface-variant);
             line-height: 1.8;
-            font-size: 1.125rem;
-            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
         }
         .social-row {
             display: flex;
-            gap: 1.5rem;
+            gap: 1.25rem;
         }
         .social-link {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: #f1f5f9;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: var(--surface-dim);
+            border: 1px solid var(--outline-variant);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #475569;
+            color: var(--on-surface-variant);
             transition: all 0.3s ease;
         }
         .social-link:hover {
             background: var(--primary);
             color: white;
             transform: translateY(-5px);
+            border-color: var(--primary);
         }
-        @media (max-width: 868px) {
+        @media (max-width: 992px) {
             .founder-card {
                 grid-template-columns: 1fr;
-                padding: 2rem;
-                margin: -2rem 1rem 4rem;
+                padding: 2.5rem;
+                margin: -2rem 1.5rem 4rem;
+                gap: 2.5rem;
             }
             .founder-image {
-                height: 350px;
+                height: 380px;
             }
+            .founder-info h2 { font-size: 2.5rem; }
         }
-    </style> <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus"></head><body class="bg-mesh"><div class="mobile-overlay" id="mobileOverlay"></div><nav class="navbar"><div class="container nav-container"><a href="index.html" class="logo"><img src="assets/logo.png" alt="ImgNodus Logo"> ImgNodus </a><div class="nav-links" id="navLinks"><div class="mobile-nav-top"><a href="index.html" class="logo"><img src="assets/logo.png" alt="ImgNodus"> ImgNodus </a><button class="btn" id="closeMenuBtn" style="padding: 0; background: transparent; border: none; color: var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button></div><div class="mobile-nav-body"><a href="index.html" class="mobile-nav-item"><i data-lucide="home" size="20"></i> Home</a><a href="docs.html" class="mobile-nav-item"><i data-lucide="book-open" size="20"></i> Developers</a><a href="index.html#pricing" class="mobile-nav-item"><i data-lucide="credit-card" size="20"></i> Pricing</a><a href="founders.html" class="mobile-nav-item active"><i data-lucide="users" size="20"></i> About Us</a></div><div class="mobile-nav-footer"><a href="signup.html" class="btn btn-primary" style="width: 100%; justify-content: center;">Get Started Free</a></div><a href="index.html" class="nav-item desktop-only">Home</a><a href="docs.html" class="nav-item desktop-only">Developers</a><a href="login.html" class="btn btn-secondary desktop-only">Login</a><a href="signup.html" class="btn btn-primary desktop-only">Sign Up</a></div><button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button></div></nav><header class="founder-hero"><div class="container"><h1>The Minds Behind <span>ImgNodus</span></h1><p style="color: #64748b; max-width: 600px; margin: 0 auto; font-size: 1.25rem;">Building the infrastructure for the next billion visual stories.</p></div></header><main class="container"><div class="founder-card"><img src="https://i.postimg.cc/Pf9dQZ5M/1772289593451.png" alt="Mitanshu Bhasin" class="founder-image"><div class="founder-info"><span class="title">Founder & CEO</span><h2>Mitanshu Bhasin</h2><p> Mitanshu is a visionary technologist dedicated to democratizing high-performance image infrastructure. With a deep background in distributed systems and AI-native architecture, he founded ImgNodus to solve the complex challenges of visual delivery at global scale. </p><div class="social-row"><a href="#" class="social-link"><i data-lucide="twitter"></i></a><a href="#" class="social-link"><i data-lucide="linkedin"></i></a><a href="#" class="social-link"><i data-lucide="github"></i></a></div></div></div></main><footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brands-col"><a href="index.html" class="logo" style="margin-bottom: 1.5rem;"><img src="assets/logo.png" alt="ImgNodus Logo"> ImgNodus </a><p>The nodal architecture behind India's next hundred million developers. Built for speed, scaled for global demand.</p><div class="footer-partners" style="margin-top: 2rem;"><span style="display: block; font-size: 0.75rem; color: var(--on-surface-muted); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">Infrastructure Powered By</span><div style="display: flex; gap: 1.5rem; filter: grayscale(1) opacity(0.6);"><img src="https://upload.wikimedia.org/wikipedia/commons/9/94/Cloudflare_Logo.png" alt="Cloudflare" style="height: 20px;"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg" alt="Google Cloud" style="height: 20px;"></div></div></div><div class="footer-link-col"><h4>Product</h4><a href="index.html#playground">API Playground</a><a href="docs.html">Documentation</a><a href="index.html#pricing">Pricing</a><a href="#">Network Status</a><a href="contact.html">Support</a></div><div class="footer-link-col"><h4>Connect</h4><a href="tel:+918076108584" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--primary);"><i data-lucide="phone" size="16"></i> +91 8076108584 </a><a href="mailto:support@imgnodus.com">support@imgnodus.com</a><div style="display: flex; gap: 1rem; margin-top: 2rem;"><a href="https://github.com/imgnodus" class="social-btn" title="GitHub"><i data-lucide="github" size="20"></i></a><a href="https://twitter.com/imgnodus" class="social-btn" title="X (Twitter)"><i data-lucide="twitter" size="20"></i></a><a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn"><i data-lucide="linkedin" size="20"></i></a><a href="https://instagram.com/imgnodus" class="social-btn" title="Instagram"><i data-lucide="instagram" size="20"></i></a><a href="https://facebook.com/imgnodus" class="social-btn" title="Facebook"><i data-lucide="facebook" size="20"></i></a><a href="https://youtube.com/@imgnodus" class="social-btn" title="YouTube"><i data-lucide="youtube" size="20"></i></a></div></div><div class="footer-link-col"><h4>Ecosystem</h4><ul class="footer-links" style="list-style: none; padding: 0;"><li><a href="sdk/react.html">React Component</a></li><li><a href="sdk/nextjs.html">Next.js SDK</a></li><li><a href="sdk/vite.html">Vite Plugin</a></li><li><a href="sdk/svelte.html">Svelte Bridge</a></li><li><a href="sdk/astro.html">Astro Loader</a></li></ul></div></div><div style="padding-top: 2.5rem; border-top: 1px solid rgba(173, 198, 255, 0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;"><p style="font-size: 0.75rem; color: var(--outline);">© 2026 ImgNodus by Explyra. All rights reserved.</p><div style="display: flex; gap: 1.5rem;"><a href="reports.html" style="font-size: 0.75rem; color: var(--error); text-decoration: none; display: flex; align-items: center; gap: 4px;"><i data-lucide="shield-alert" size="12"></i> Report Abuse</a><a href="#" style="font-size: 0.75rem; color: var(--outline); text-decoration: none;">Privacy Policy</a><a href="#" style="font-size: 0.75rem; color: var(--outline); text-decoration: none;">Terms of Service</a></div></div></div></footer> <script src="js/main.js"></script> <script>lucide.createIcons();</script>
+    </style>
+</head><body><div class="lp-mobile-overlay" id="mobileOverlay"></div><nav class="lp-navbar"><div class="lp-nav-container"><div style="display: flex; align-items: center; gap: 0.75rem;"><a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;"><img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;"><span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span></a></div><div class="lp-nav-links" id="navLinks"><a href="index.html" class="lp-nav-item desktop-only">Home</a><a href="docs.html" class="lp-nav-item desktop-only">Developers</a><a href="index.html#pricing" class="lp-nav-item desktop-only">Pricing</a><a href="founders.html" class="lp-nav-item active desktop-only" style="color: var(--primary);">Founders</a><div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;"><a href="login.html" class="btn btn-secondary">Login</a><a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="18"></i></a></div></div><button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button></div></nav><div class="founders-page"><section class="founder-hero"><div class="lp-container"><div style="display:inline-flex; align-items:center; gap:0.5rem; background:var(--primary-bg); color:var(--primary); padding:0.6rem 1.2rem; border-radius:999px; margin-bottom:2rem; font-weight:700; font-size:0.9rem;"><i data-lucide="users" size="16"></i> Leadership </div><h1 style="font-size: 3.5rem; font-weight: 800;">The Minds Behind <span>ImgNodus</span></h1><p style="color: var(--on-surface-variant); max-width: 650px; margin: 0 auto; font-size: 1.3rem;">Building the infrastructure for the next billion visual stories.</p></div></section><main class="lp-container"><div class="founder-card"><div class="founder-image-wrapper"><img src="https://i.postimg.cc/Pf9dQZ5M/1772289593451.png" alt="Mitanshu Bhasin" class="founder-image"></div><div class="founder-info"><span class="title">Founder & CEO</span><h2>Mitanshu Bhasin</h2><p> Mitanshu is a visionary technologist dedicated to democratizing high-performance image infrastructure. With a deep background in distributed systems and AI-native architecture, he founded ImgNodus to solve the complex challenges of visual delivery at a global scale. </p><div class="social-row"><a href="#" class="social-link" title="LinkedIn"><i data-lucide="linkedin"></i></a><a href="#" class="social-link" title="Twitter"><i data-lucide="twitter"></i></a><a href="#" class="social-link" title="GitHub"><i data-lucide="github"></i></a><a href="mailto:mitanshu@imgnodus.com" class="social-link" title="Email"><i data-lucide="mail"></i></a></div></div></div></main></div><footer class="lp-footer"><div class="lp-container"><div class="lp-footer-grid"><div class="lp-footer-brands-col"><a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; margin-bottom: 1.5rem;"><img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;"><span style="font-weight: 800; font-size: 1.5rem; color: #fff;">ImgNodus</span></a><p>The nodal architecture behind India's next hundred million developers. Built for speed, scaled for global demand.</p></div><div class="lp-footer-link-col"><h4>Product</h4><ul class="lp-footer-links"><li><a href="index.html#playground">API Playground</a></li><li><a href="docs.html">Documentation</a></li><li><a href="index.html#pricing">Pricing</a></li></ul></div><div class="lp-footer-link-col"><h4>Support</h4><ul class="lp-footer-links"><li><a href="contact.html">Contact Us</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul></div><div class="lp-footer-link-col"><h4>Developers</h4><ul class="lp-footer-links"><li><a href="https://github.com/imgnodus">GitHub</a></li><li><a href="docs.html">API Reference</a></li><li><a href="reports.html">Report Abuse</a></li></ul></div></div><div class="lp-footer-bottom"><p>&copy; 2026 ImgNodus by Explyra. All rights reserved.</p><div class="lp-footer-bottom-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Cookie Policy</a></div></div></div></footer> <script>
+        lucide.createIcons();
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.lp-navbar');
+            if (window.scrollY > 20) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
 </body></html>

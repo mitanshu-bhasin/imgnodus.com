@@ -1,43 +1,50 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Report Abuse | ImgNodus Content Safety</title><meta name="description" content="Report prohibited content, scams, or copyright violations on ImgNodus. We take content safety seriously."><link rel="stylesheet" href="css/index.css"> <script src="https://unpkg.com/lucide@latest"></script> <style>
-        .report-section {
-            padding: 8rem 0 6rem;
+        .report-page {
+            padding-top: 100px;
             min-height: 100vh;
+            background: linear-gradient(135deg, var(--surface) 0%, var(--primary-bg) 100%);
+        }
+        .report-section {
+            padding: 80px 0;
             display: flex;
             align-items: center;
-            background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.05), transparent),
-                        radial-gradient(circle at bottom left, rgba(124, 58, 237, 0.05), transparent);
+            justify-content: center;
         }
 
         .report-card {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(20px) saturate(180%);
+            background: var(--surface-card);
             border: 1px solid var(--outline-variant);
-            border-radius: 24px;
-            padding: 3rem;
-            box-shadow: var(--shadow-xl);
-            max-width: 700px;
-            margin: 0 auto;
+            border-radius: 32px;
+            padding: 4rem;
+            box-shadow: var(--shadow-2xl);
+            max-width: 800px;
+            width: 100%;
         }
 
         .report-header {
             text-align: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 3rem;
         }
 
         .report-header h1 {
-            font-size: 2.25rem;
+            font-size: 2.8rem;
             margin-bottom: 1rem;
+            font-weight: 800;
         }
+        .report-header h1 span { color: var(--error); }
 
         .policy-box {
-            background: #fffafa;
+            background: rgba(239, 68, 68, 0.05);
             border-left: 4px solid var(--error);
-            padding: 1.25rem;
-            border-radius: 0 12px 12px 0;
-            margin-bottom: 2rem;
-            font-size: 0.95rem;
-            color: var(--on-surface-variant);
+            padding: 1.5rem;
+            border-radius: 0 16px 16px 0;
+            margin-bottom: 3rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
         }
+        .policy-box i { color: var(--error); flex-shrink: 0; margin-top: 0.2rem; }
+        .policy-box p { font-size: 0.95rem; color: var(--on-surface-variant); line-height: 1.6; margin: 0; }
 
         .form-grid {
             display: grid;
@@ -55,92 +62,88 @@
 
         label {
             display: block;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 0.9rem;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.6rem;
             color: var(--on-surface);
         }
 
         .form-input {
             width: 100%;
-            padding: 0.75rem 1rem;
+            padding: 0.85rem 1.25rem;
             border-radius: 12px;
-            border: 1px solid var(--outline);
+            border: 1px solid var(--outline-variant);
             background: var(--surface);
             font-family: inherit;
+            color: var(--on-surface);
             transition: var(--transition);
         }
 
         .form-input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            box-shadow: 0 0 0 4px var(--primary-bg);
         }
 
         textarea.form-input {
-            height: 120px;
+            height: 140px;
             resize: vertical;
         }
 
         .anonymous-toggle {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
-            padding: 1rem;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.25rem;
             background: var(--surface-dim);
-            border-radius: 12px;
+            border-radius: 16px;
             cursor: pointer;
+            border: 1px solid var(--outline-variant);
+            transition: var(--transition);
+        }
+        .anonymous-toggle:hover {
+            border-color: var(--primary);
         }
 
         .anonymous-toggle input {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
         }
 
         .btn-submit {
             width: 100%;
-            padding: 1rem;
+            padding: 1.1rem;
             background: var(--primary);
             color: white;
             border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 700;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 800;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 0.75rem;
             transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
         }
 
         .btn-submit:hover {
             background: var(--primary-dark);
             transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
         }
 
-        .btn-submit:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        @media (max-width: 640px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-            .form-group.full-width {
-                grid-column: span 1;
-            }
-            .report-card {
-                padding: 1.5rem;
-            }
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: span 1; }
+            .report-card { padding: 2rem; border-radius: 24px; }
+            .report-header h1 { font-size: 2.2rem; }
         }
     </style>
-</head><body class="bg-mesh"><nav class="navbar" style="padding: 1rem 0;"><div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;"><a href="index.html" class="logo" style="text-decoration: none; color: var(--on-surface); display: flex; align-items: center; gap: 0.5rem; font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 1.5rem;"><img src="assets/logo.png" alt="ImgNodus" style="height: 32px; border-radius: 8px;"> ImgNodus </a><a href="index.html" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.5rem 1rem;"><i data-lucide="arrow-left" size="16"></i> Back to Home </a></div></nav><div class="report-section"><div class="container"><div class="report-card"><div class="report-header"><h1>Report <span>Abuse</span></h1><p>Help us keep ImgNodus safe. Use this form to report any content that violates our terms of service.</p></div><div class="policy-box"><i data-lucide="shield-alert" style="color: var(--error); margin-bottom: 0.5rem;"></i><p style="font-size: 0.9rem; margin: 0;"><strong>Safety Warning:</strong> ImgNodus strictly prohibits scam content, illegal images, or any form of harmful material. Content found in violation will be removed immediately, and offending accounts will be terminated.</p></div><form id="abuseForm"><div class="form-grid"><div class="form-group full-width"><label for="reportedLink">Reported Link (Image URL)</label><input type="url" id="reportedLink" class="form-input" placeholder="https://s3.imgnodus.com/..." required></div><div class="form-group"><label for="reportSubject">Subject</label><select id="reportSubject" class="form-input" required><option value="">Select a subject</option><option value="scam">Scam / Fraud</option><option value="copyright">Copyright Violation</option><option value="illegal">Illegal Content</option><option value="harmful">Harmful / Abuse</option><option value="other">Other</option></select></div><div class="form-group"><label for="reportCategory">Category</label><input type="text" id="reportCategory" class="form-input" placeholder="e.g. Identity Theft, Spam" required></div><div class="form-group full-width"><label for="message">Detailed Message</label><textarea id="message" class="form-input" placeholder="Please provide as much detail as possible about why you are reporting this content..." required></textarea></div></div><label class="anonymous-toggle"><input type="checkbox" id="anonymousChoice"><span>Report Anonymously</span></label><div id="contactFields"><div class="form-group"><label for="contactEmail">Your Contact Email (Optional)</label><input type="email" id="contactEmail" class="form-input" placeholder="your@email.com"></div></div><button type="submit" class="btn-submit" id="submitBtn"><i data-lucide="send" size="18"></i> Submit Report </button></form></div></div></div><div class="toast-container" id="toastContainer" style="position: fixed; top: 1rem; right: 1rem; z-index: 9999;"></div> <script src="js/firebase-config.js" type="module"></script> <script src="js/reports.js" type="module"></script> <script>
+</head><body><div class="lp-mobile-overlay" id="mobileOverlay"></div><nav class="lp-navbar"><div class="lp-nav-container"><div style="display: flex; align-items: center; gap: 0.75rem;"><a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;"><img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;"><span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span></a></div><div class="lp-nav-links" id="navLinks"><a href="index.html" class="lp-nav-item desktop-only">Home</a><a href="docs.html" class="lp-nav-item desktop-only">Developers</a><a href="index.html#pricing" class="lp-nav-item desktop-only">Pricing</a><a href="reports.html" class="lp-nav-item active desktop-only">Safety</a><div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;"><a href="login.html" class="btn btn-secondary">Login</a><a href="signup.html" class="btn btn-primary">Sign Up</a></div></div><button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button></div></nav><div class="report-page"><section class="lp-container report-section"><div class="report-card"><div class="report-header"><h1>Report <span>Abuse</span></h1><p style="color: var(--on-surface-variant); font-size: 1.1rem;">Help us keep ImgNodus safe. Use this form to report any content that violates our policies.</p></div><div class="policy-box"><i data-lucide="shield-alert" size="24"></i><p><strong>Safety Warning:</strong> ImgNodus strictly prohibits scam content, illegal images, or any form of harmful material. Content found in violation will be removed immediately, and offending accounts will be terminated permanently.</p></div><form id="abuseForm"><div class="form-grid"><div class="form-group full-width"><label for="reportedLink">Reported Link (Image URL)</label><input type="url" id="reportedLink" class="form-input" placeholder="https://s3.imgnodus.com/..." required></div><div class="form-group"><label for="reportSubject">Subject</label><select id="reportSubject" class="form-input" required><option value="">Select a subject</option><option value="scam">Scam / Fraud</option><option value="copyright">Copyright Violation</option><option value="illegal">Illegal Content</option><option value="harmful">Harmful / Abuse</option><option value="other">Other</option></select></div><div class="form-group"><label for="reportCategory">Category</label><input type="text" id="reportCategory" class="form-input" placeholder="e.g. Identity Theft, Spam" required></div><div class="form-group full-width"><label for="message">Detailed Message</label><textarea id="message" class="form-input" placeholder="Please provide as much detail as possible about why you are reporting this content..." required></textarea></div></div><label class="anonymous-toggle"><input type="checkbox" id="anonymousChoice"><div><span style="display: block; font-weight: 700;">Report Anonymously</span><span style="font-size: 0.8rem; color: var(--on-surface-variant);">Your identity will not be shared with the uploader.</span></div></label><div id="contactFields"><div class="form-group"><label for="contactEmail">Your Contact Email (Optional)</label><input type="email" id="contactEmail" class="form-input" placeholder="your@email.com"></div></div><button type="submit" class="btn-submit" id="submitBtn"><i data-lucide="send" size="20"></i> Submit Report </button></form></div></section></div><div class="toast-container" id="toastContainer" style="position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999;"></div><footer class="lp-footer"><div class="lp-container"><div class="lp-footer-grid"><div class="lp-footer-brands-col"><a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; margin-bottom: 1.5rem;"><img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;"><span style="font-weight: 800; font-size: 1.5rem; color: #fff;">ImgNodus</span></a><p>The nodal architecture behind India's next hundred million developers. Built for speed, scaled for global demand.</p></div><div class="lp-footer-link-col"><h4>Product</h4><ul class="lp-footer-links"><li><a href="index.html#playground">API Playground</a></li><li><a href="docs.html">Documentation</a></li><li><a href="index.html#pricing">Pricing</a></li></ul></div><div class="lp-footer-link-col"><h4>Support</h4><ul class="lp-footer-links"><li><a href="contact.html">Contact Us</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul></div><div class="lp-footer-link-col"><h4>Developers</h4><ul class="lp-footer-links"><li><a href="https://github.com/imgnodus">GitHub</a></li><li><a href="docs.html">API Reference</a></li><li><a href="reports.html">Report Abuse</a></li></ul></div></div><div class="lp-footer-bottom"><p>&copy; 2026 ImgNodus by Explyra. All rights reserved.</p><div class="lp-footer-bottom-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Cookie Policy</a></div></div></div></footer> <script src="js/firebase-config.js" type="module"></script> <script src="js/reports.js" type="module"></script> <script>
         lucide.createIcons();
         
         // Handle Anonymous UI
@@ -154,32 +157,34 @@
             if (anonCheckbox.checked) emailInput.value = '';
         });
 
-        // Simple Toast implementation
+        // Simple Premium Toast
         window.showToast = function(msg, type = 'error') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
             const toast = document.createElement('div');
             toast.style.cssText = `
-                background: white;
+                background: var(--surface-card);
                 color: var(--on-surface);
-                padding: 1rem 1.5rem;
-                border-radius: 12px;
-                box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-                margin-bottom: 0.75rem;
+                padding: 1.25rem 2rem;
+                border-radius: 16px;
+                box-shadow: var(--shadow-2xl);
+                margin-bottom: 1rem;
                 display: flex;
                 align-items: center;
-                gap: 1rem;
-                border-left: 4px solid ${type === 'success' ? '#22c55e' : '#ef4444'};
-                transform: translateX(120%);
-                transition: transform 0.3s ease;
+                gap: 1.25rem;
+                border: 1px solid var(--outline-variant);
+                border-left: 6px solid ${type === 'success' ? '#10b981' : '#ef4444'};
+                transform: translateX(140%);
+                transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+                font-weight: 600;
             `;
             toast.innerHTML = `<span>${msg}</span>`;
             container.appendChild(toast);
             setTimeout(() => toast.style.transform = 'translateX(0)', 10);
             setTimeout(() => {
-                toast.style.transform = 'translateX(120%)';
-                setTimeout(() => toast.remove(), 300);
-            }, 5000);
+                toast.style.transform = 'translateX(140%)';
+                setTimeout(() => toast.remove(), 500);
+            }, 6000);
         };
     </script>
 </body></html>

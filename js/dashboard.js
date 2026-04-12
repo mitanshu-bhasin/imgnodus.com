@@ -1157,3 +1157,102 @@ function setupBYOSListeners() {
     };
 }
 
+
+// ── Crypto Payments (NOWPayments) ──
+const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+    ? 'http://localhost:5000' 
+    : 'https://imgnodus-api-411853553644.us-central1.run.app';
+
+async function startCryptoPayment() {
+    const buyCryptoBtn = document.getElementById('buyCryptoBtn');
+    const cryptoPaymentUI = document.getElementById('cryptoPaymentUI');
+    const cryptoInvoiceLink = document.getElementById('cryptoInvoiceLink');
+    const cryptoStatusText = document.getElementById('cryptoStatusText');
+
+    if (!auth.currentUser) return;
+
+    buyCryptoBtn.disabled = true;
+    buyCryptoBtn.innerHTML = '<i class="payment-spinner"></i> Initializing Secure Gateway...';
+    
+    try {
+        const response = await fetch(`${API_BASE_URL}/v1/payment/create-crypto-invoice`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                uid: auth.currentUser.uid,
+                email: auth.currentUser.email,
+                amount: 999
+            })
+        });
+
+        const data = await response.json();
+        if (data.invoice_url) {
+            cryptoInvoiceLink.href = data.invoice_url;
+            cryptoPaymentUI.style.display = 'block';
+            buyCryptoBtn.style.display = 'none';
+            
+            // Open in new tab
+            window.open(data.invoice_url, '_blank');
+            
+            // Start polling
+            pollCryptoStatus(data.id || data.invoice_id);
+            window.showToast("Invoice created! Follow the link to pay.", "success");
+        } else {
+            throw new Error(data.error || 'Failed to create invoice');
+        }
+    } catch (err) {
+        console.error('Crypto error:', err);
+        window.showToast('Crypto payment failed: ' + err.message);
+        buyCryptoBtn.disabled = false;
+        buyCryptoBtn.innerHTML = '<i data-lucide="bitcoin"></i> Pay with Crypto (BTC, ETH, USDT)';
+        if (window.lucide) window.lucide.createIcons();
+    }
+}
+
+let cryptoPollInterval = null;
+async function pollCryptoStatus(invoiceId) {
+    if (cryptoPollInterval) clearInterval(cryptoPollInterval);
+    
+    const statusText = document.getElementById('cryptoStatusText');
+    
+    cryptoPollInterval = setInterval(async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/v1/payment/check-crypto-status/${invoiceId}?uid=${auth.currentUser.uid}`);
+            const data = await response.json();
+            
+            if (data.status === 'finished') {
+                clearInterval(cryptoPollInterval);
+                statusText.textContent = 'Payment Success! Upgrading...';
+                statusText.parentElement.style.borderColor = '#22c55e';
+                statusText.style.color = '#22c55e';
+                
+                window.showToast("Payment Confirmed! Your account is being upgraded.", "success");
+                
+                // Refresh dashboard after a short delay
+                setTimeout(() => {
+                    window.location.reload();
+                }, 3000);
+            } else if (data.status === 'failed' || data.status === 'expired') {
+                clearInterval(cryptoPollInterval);
+                statusText.textContent = 'Payment ' + data.status.toUpperCase();
+                statusText.parentElement.style.borderColor = '#ef4444';
+                statusText.style.color = '#ef4444';
+                window.showToast("Payment " + data.status, "error");
+            } else if (data.status === 'partially_paid') {
+                statusText.textContent = 'Partially Paid. Waiting for balance...';
+            }
+        } catch (err) {
+            console.error('Polling error:', err);
+        }
+    }, 10000); // Poll every 10 seconds
+}
+
+// Initial Listener Attachment
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('buyCryptoBtn')?.addEventListener('click', startCryptoPayment);
+});
+
+// Since dashboard.js is an ES module, we should also manually attach it if DOM was ready
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    document.getElementById('buyCryptoBtn')?.addEventListener('click', startCryptoPayment);
+}

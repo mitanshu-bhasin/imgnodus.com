@@ -738,3 +738,62 @@ td {
 #infraCompression {
     accent-color: var(--primary);
 }
+
+/* Crypto Payment Button */
+.btn-crypto {
+    background: linear-gradient(135deg, #f7931a, #ffab40);
+    color: white !important;
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(247, 147, 26, 0.2);
+    width: 100%;
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+.btn-crypto:hover {
+    background: linear-gradient(135deg, #e88a18, #f5a030);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(247, 147, 26, 0.3);
+}
+
+.payment-spinner {
+    width: 18px;
+    height: 18px;
+    border: 3px solid rgba(37, 99, 235, 0.1);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+#cryptoPaymentUI {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] #cryptoPaymentUI {
+    background: rgba(15, 23, 42, 0.6);
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+.crypto-status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.3s ease;
+}

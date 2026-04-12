@@ -4,6 +4,11 @@ const multer = require('multer');
 const cors = require('cors');
 const admin = require('firebase-admin');
 const path = require('path');
+const axios = require('axios');
+
+// NOWPayments Configuration
+const NOWPAYMENTS_API_KEY = '86K0VTM-V8WMY1Y-GYW0ZRG-B9QY47C';
+const NOWPAYMENTS_API_URL = 'https://api.nowpayments.io/v1';
 
 // Initialize Firebase Admin with credentials from env
 try {
@@ -30,6 +35,106 @@ const upload = multer({
     fileFilter: (req, file, cb) => {
         if (file.mimetype.startsWith('image/')) cb(null, true);
         else cb(new Error('Only image files are allowed'), false);
+    }
+});
+
+/**
+ * ── CRYPTO PAYMENTS (NOWPAYMENTS) ──
+ */
+
+// Create Invoice
+app.post('/v1/payment/create-crypto-invoice', async (req, res) => {
+    try {
+        const { uid, email, amount, currency = 'inr' } = req.body;
+
+        if (!uid || !email) {
+            return res.status(400).json({ error: 'Missing uid or email' });
+        }
+
+        const response = await axios.post(`${NOWPAYMENTS_API_URL}/invoice`, {
+            price_amount: amount || 999.0,
+            price_currency: currency,
+            order_id: `PRO_${uid}_${Date.now()}`,
+            order_description: 'ImgNodus Pro Plan Subscription (1 Year)',
+            success_url: 'https://imgnodus.com/dashboard.html?payment=success',
+            cancel_url: 'https://imgnodus.com/dashboard.html?payment=cancel'
+        }, {
+            headers: {
+                'x-api-key': NOWPAYMENTS_API_KEY,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        res.json(response.data);
+    } catch (error) {
+        console.error('NOWPayments Create Invoice Error:', error.response?.data || error.message);
+        res.status(500).json({ error: 'Failed to create crypto invoice', details: error.response?.data || error.message });
+    }
+});
+
+// Check Status and Upgrade User
+app.get('/v1/payment/check-crypto-status/:invoiceId', async (req, res) => {
+    try {
+        const { invoiceId } = req.params;
+        const { uid } = req.query; // Pass UID to update the user if finished
+
+        const response = await axios.get(`${NOWPAYMENTS_API_URL}/payment/?invoice_id=${invoiceId}`, {
+            headers: {
+                'x-api-key': NOWPAYMENTS_API_KEY
+            }
+        });
+
+        const payments = response.data.data;
+        if (!payments || payments.length === 0) {
+            return res.json({ status: 'waiting', message: 'No payment detected yet.' });
+        }
+
+        // Find the most relevant payment
+        const latestPayment = payments[0];
+        const status = latestPayment.payment_status;
+
+        // If payment is finished, upgrade user in Firebase
+        if (status === 'finished' && uid) {
+            const userRef = db.collection('users').doc(uid);
+            const userDoc = await userRef.get();
+
+            if (userDoc.exists && userDoc.data().tier !== 'pro') {
+                const now = new Date();
+                const expiryDate = new Date();
+                expiryDate.setFullYear(now.getFullYear() + 1);
+
+                await userRef.update({
+                    tier: 'pro',
+                    maxUploadSize: 104857600, // 100MB
+                    storageLimit: 536870912000, // 500GB (or unlimited logic)
+                    bandwidthLimit: 1099511627776, // 1TB
+                    proExpiry: expiryDate.toISOString(),
+                    updatedAt: now.toISOString()
+                });
+
+                // Log the transaction
+                await userRef.collection('transactions').add({
+                    amount: latestPayment.price_amount,
+                    currency: latestPayment.price_currency,
+                    paymentId: latestPayment.payment_id,
+                    invoiceId: invoiceId,
+                    method: 'crypto',
+                    status: 'completed',
+                    createdAt: now.toISOString()
+                });
+            }
+        }
+
+        res.json({ 
+            status: status, 
+            payment_id: latestPayment.payment_id,
+            pay_address: latestPayment.pay_address,
+            pay_amount: latestPayment.pay_amount,
+            pay_currency: latestPayment.pay_currency
+        });
+    } catch (error) {
+        console.error('NOWPayments Status Check Error:', error.response?.data || error.message);
+        res.status(500).json({ error: 'Failed to check payment status' });
     }
 });
 

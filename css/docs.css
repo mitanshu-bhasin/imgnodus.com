@@ -10,8 +10,8 @@
 .docs-layout {
     display: flex;
     max-width: 1400px;
-    margin: 0 auto;
-    min-height: calc(100vh - 80px); /* Adjust for navbar height */
+    margin: 64px auto 0; /* Clear fixed navbar */
+    min-height: calc(100vh - 64px);
     position: relative;
 }
 
@@ -21,7 +21,7 @@
     padding: 2.5rem 1.5rem;
     background: var(--surface);
     border-right: 1px solid var(--outline-variant);
-    height: calc(100vh - 64px); /* Sticky height offset for navbar */
+    height: calc(100vh - 64px);
     position: sticky;
     top: 64px;
     overflow-y: auto;
@@ -79,34 +79,73 @@
     scroll-margin-top: 100px; /* Offset for scroll targeting */
 }
 
-.doc-section h1 {
-    font-size: 2.75rem;
-    font-weight: 800;
-    margin-bottom: 1.5rem;
-    letter-spacing: -0.02em;
+.docs-hero-header {
+    margin-bottom: 4rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--outline-variant);
+    position: relative;
+    overflow: hidden;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
-.doc-section h2 {
-    font-size: 1.85rem;
+.docs-hero-logo-bg {
+    position: absolute;
+    right: -5%;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 120%;
+    opacity: 0.05;
+    pointer-events: none;
+    filter: blur(2px);
+    animation: float-logo 10s ease-in-out infinite;
+}
+
+@keyframes float-logo {
+    0%, 100% { transform: translateY(-50%) translateX(0) rotate(0deg); }
+    50% { transform: translateY(-55%) translateX(-20px) rotate(5deg); }
+}
+
+.hero-chip {
+    display: inline-flex;
+    align-items: center;
+    background: var(--primary-bg);
+    color: var(--primary);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
     font-weight: 700;
-    margin-top: 3rem;
-    margin-bottom: 1.25rem;
-    color: var(--on-surface);
-}
-
-.doc-section h3 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-}
-
-.doc-section p {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: var(--on-surface-variant);
     margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    width: fit-content;
 }
+
+.docs-hero-header h1 {
+    font-size: 4rem;
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    margin-bottom: 1rem;
+    line-height: 1.1;
+}
+
+.docs-hero-header h1 span {
+    color: var(--primary);
+}
+
+.docs-hero-header p {
+    font-size: 1.25rem;
+    color: var(--on-surface-variant);
+    max-width: 600px;
+    line-height: 1.6;
+}
+
+.doc-section h1 { font-size: 2.75rem; font-weight: 800; margin-bottom: 1.5rem; }
+.doc-section h2 { font-size: 1.85rem; font-weight: 700; margin-top: 4rem; margin-bottom: 1.5rem; color: var(--on-surface); }
+.doc-section h3 { font-size: 1.25rem; font-weight: 600; margin-top: 2rem; margin-bottom: 1rem; }
+.doc-section p { font-size: 1.05rem; line-height: 1.7; color: var(--on-surface-variant); margin-bottom: 1.5rem; }
 
 /* Endpoint Tags */
 .endpoint-tag {
@@ -118,16 +157,15 @@
     text-transform: uppercase;
     margin-right: 0.5rem;
 }
+.method-post { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.method-get { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+.method-delete { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
 
-.method-post { background: #ecfdf5; color: #059669; }
-.method-get { background: #eff6ff; color: #2563eb; }
-.method-delete { background: #fef2f2; color: #dc2626; }
-
-/* Table styling in docs */
+/* Table styling */
 .doc-section table {
     width: 100%;
     border-collapse: collapse;
-    margin: 2rem 0;
+    margin: 2.5rem 0;
     font-size: 0.95rem;
     border: 1px solid var(--outline-variant);
     border-radius: 12px;
@@ -136,24 +174,23 @@
 
 .doc-section th {
     background: var(--surface-alt);
-    padding: 1rem;
+    padding: 1.25rem;
     text-align: left;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--on-surface);
     border-bottom: 1px solid var(--outline-variant);
 }
 
 .doc-section td {
-    padding: 1rem;
+    padding: 1.25rem;
     border-bottom: 1px solid var(--outline-variant);
     color: var(--on-surface-variant);
 }
 
-/* Code block adjustments */
 .doc-section pre {
     background: #0f172a;
-    border-radius: 12px;
-    margin: 1.5rem 0;
+    border-radius: 0 0 12px 12px;
+    margin: 0 0 1.5rem 0;
     position: relative;
     box-shadow: 0 4px 20px rgba(0,0,0,0.15);
 }

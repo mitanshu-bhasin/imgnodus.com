@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ImgNodus | AI-Native Image Infrastructure for Developers</title>
-    <meta name="description" content="ImgNodus is a high-performance image hosting platform for developers. Upload, convert to WebP, and deliver images with ease.">
+    <meta name="description"
+        content="ImgNodus is a high-performance image hosting platform for developers. Upload, convert to WebP, and deliver images with ease.">
     <script>
-        (function() {
+        (function () {
             // Default to 'light' (Razorpay style) for new visitors
             const t = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', t);
@@ -15,8 +17,10 @@
     <link rel="stylesheet" href="css/index.css">
     <script src="/js/env-config.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
+    <meta name="keywords"
+        content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 </head>
+
 <body class="bg-mesh">
     <div class="lp-mobile-overlay" id="mobileOverlay"></div>
     <!-- Navigation -->
@@ -28,7 +32,8 @@
                     <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
                 </a>
                 <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
-                <a href="https://explyra.me" target="_blank" style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                <a href="https://explyra.me" target="_blank"
+                    style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
                     <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
                     <span>EXPLYRA</span>
                 </a>
@@ -37,19 +42,25 @@
                 <!-- Mobile Structure (only visible on mobile via CSS) -->
                 <div class="lp-mobile-nav-top">
                     <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                        <a href="index.html"
+                            style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
                             <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 32px;">
                             <span style="font-weight: 800; font-size: 1.1rem; color: var(--on-surface);">ImgNodus</span>
                         </a>
-                        <div style="height: 16px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
-                        <a href="https://explyra.me" target="_blank" style="font-size: 0.6rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                        <div style="height: 16px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;">
+                        </div>
+                        <a href="https://explyra.me" target="_blank"
+                            style="font-size: 0.6rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
                             <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
                             <span>EXPLYRA</span>
                         </a>
                     </div>
                     <div style="display: flex; gap: 1rem; align-items: center;">
-                        <a href="login.html" style="text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem;">Login</a>
-                        <button class="btn" id="closeMenuBtn" style="padding: 0; background: transparent; border: none; color: var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button>
+                        <a href="login.html"
+                            style="text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem;">Login</a>
+                        <button class="btn" id="closeMenuBtn"
+                            style="padding: 0; background: transparent; border: none; color: var(--on-surface-variant);"><i
+                                data-lucide="x" size="24"></i></button>
                     </div>
                 </div>
 
@@ -66,24 +77,33 @@
                     <a href="about.html" class="lp-mobile-nav-item">
                         <i data-lucide="info" size="20"></i> About Us
                     </a>
-                    
-                    <div style="margin-top: 2rem; padding: 1.5rem; background: var(--surface-dim); border-radius: 12px;">
-                        <span style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--on-surface-muted); text-transform: uppercase; margin-bottom: 1rem;">Direct Contact</span>
-                        <a href="tel:+918076108584" style="display: flex; align-items: center; gap: 0.75rem; color: var(--primary); font-weight: 700; text-decoration: none; margin-bottom: 0.5rem;">
+
+                    <div
+                        style="margin-top: 2rem; padding: 1.5rem; background: var(--surface-dim); border-radius: 12px;">
+                        <span
+                            style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--on-surface-muted); text-transform: uppercase; margin-bottom: 1rem;">Direct
+                            Contact</span>
+                        <a href="tel:+918076108584"
+                            style="display: flex; align-items: center; gap: 0.75rem; color: var(--primary); font-weight: 700; text-decoration: none; margin-bottom: 0.5rem;">
                             <i data-lucide="phone" size="18"></i> +91 8076108584
                         </a>
-                        <p style="font-size: 0.8rem; color: var(--on-surface-variant);">Available 24/7 for Enterprise Support</p>
+                        <p style="font-size: 0.8rem; color: var(--on-surface-variant);">Available 24/7 for Enterprise
+                            Support</p>
                     </div>
 
                     <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center;">
-                        <a href="https://github.com/imgnodus" class="social-btn" style="width: 36px; height: 36px;"><i data-lucide="github" size="18"></i></a>
-                        <a href="https://twitter.com/imgnodus" class="social-btn" style="width: 36px; height: 36px;"><i data-lucide="twitter" size="18"></i></a>
-                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" style="width: 36px; height: 36px;"><i data-lucide="linkedin" size="18"></i></a>
+                        <a href="https://github.com/imgnodus" class="social-btn" style="width: 36px; height: 36px;"><i
+                                data-lucide="github" size="18"></i></a>
+                        <a href="https://twitter.com/imgnodus" class="social-btn" style="width: 36px; height: 36px;"><i
+                                data-lucide="twitter" size="18"></i></a>
+                        <a href="https://linkedin.com/company/imgnodus" class="social-btn"
+                            style="width: 36px; height: 36px;"><i data-lucide="linkedin" size="18"></i></a>
                     </div>
                 </div>
 
                 <div class="lp-mobile-nav-footer">
-                    <a href="signup.html" class="btn btn-primary" style="width: 100%; justify-content: center;">Get Started Free <i data-lucide="arrow-right" size="16"></i></a>
+                    <a href="signup.html" class="btn btn-primary" style="width: 100%; justify-content: center;">Get
+                        Started Free <i data-lucide="arrow-right" size="16"></i></a>
                 </div>
 
                 <div class="nav-dropdown has-mega-menu desktop-only">
@@ -128,15 +148,20 @@
                     </div>
                 </div>
 
+                <a href="index.html" class="lp-nav-item active desktop-only">Home</a>
                 <a href="docs.html" class="lp-nav-item desktop-only">Developers</a>
                 <a href="index.html#pricing" class="lp-nav-item desktop-only">Pricing</a>
+                <a href="founders.html" class="lp-nav-item desktop-only">Founders</a>
 
                 <div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;">
-                    <button onclick="toggleTheme()" class="lp-nav-item" style="border: none; background: transparent; cursor: pointer; padding: 0.5rem;" title="Toggle Theme">
+                    <button onclick="toggleTheme()" class="lp-nav-item"
+                        style="border: none; background: transparent; cursor: pointer; padding: 0.5rem;"
+                        title="Toggle Theme">
                         <i data-lucide="moon" class="theme-toggle-icon" size="20"></i>
                     </button>
                     <a href="login.html" class="btn btn-secondary">Login</a>
-                    <a href="signup.html" class="btn btn-primary" style="padding-right: 1.1rem;">Sign Up <i data-lucide="arrow-right" size="18"></i></a>
+                    <a href="signup.html" class="btn btn-primary" style="padding-right: 1.1rem;">Sign Up <i
+                            data-lucide="arrow-right" size="18"></i></a>
                 </div>
             </div>
             <button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
@@ -157,16 +182,21 @@
                         <div class="slide-content">
                             <div class="badge" style="background: rgba(77, 142, 255, 0.12); color: var(--primary);">
                                 <span style="position: relative; display: inline-flex; width: 8px; height: 8px;">
-                                    <span style="position: absolute; inset: 0; border-radius: 50%; background: var(--primary); opacity: 0.6; animation: pulse-glow 2s infinite;"></span>
-                                    <span style="position: relative; display: inline-flex; width: 8px; height: 8px; border-radius: 50%; background: var(--primary);"></span>
+                                    <span
+                                        style="position: absolute; inset: 0; border-radius: 50%; background: var(--primary); opacity: 0.6; animation: pulse-glow 2s infinite;"></span>
+                                    <span
+                                        style="position: relative; display: inline-flex; width: 8px; height: 8px; border-radius: 50%; background: var(--primary);"></span>
                                 </span>
                                 NEW ENGINE v4.0 LIVE
                             </div>
                             <h1>Infrastructure for <span>High-Scale</span> Image Delivery.</h1>
-                            <p>Join India's fastest growing brands optimizing 100M+ assets daily. Lightning fast delivery with zero infrastructure management.</p>
+                            <p>Join India's fastest growing brands optimizing 100M+ assets daily. Lightning fast
+                                delivery with zero infrastructure management.</p>
                             <div class="hero-buttons">
-                                <a href="signup.html" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">Start Building Now</a>
-                                <a href="#playground" class="btn btn-secondary" style="padding: 1rem 2rem; font-size: 1rem;">Try Playground</a>
+                                <a href="signup.html" class="btn btn-primary"
+                                    style="padding: 1rem 2rem; font-size: 1rem;">Start Building Now</a>
+                                <a href="#playground" class="btn btn-secondary"
+                                    style="padding: 1rem 2rem; font-size: 1rem;">Try Playground</a>
                             </div>
                         </div>
                         <div style="position: relative;" class="animate-float">
@@ -191,15 +221,18 @@
                                 </div>
                             </div>
                             <!-- Floating Metric Badges -->
-                            <div class="metric-badge" style="top: -1.5rem; right: -1rem; animation: float 5s ease-in-out infinite;">
+                            <div class="metric-badge"
+                                style="top: -1.5rem; right: -1rem; animation: float 5s ease-in-out infinite;">
                                 <i data-lucide="zap" size="18" class="badge-icon"></i>
                                 <div>
                                     <span class="badge-label">Avg Latency</span>
                                     <span class="badge-value">200ms Delivery</span>
                                 </div>
                             </div>
-                            <div class="metric-badge" style="bottom: -1rem; left: -1rem; animation: float 7s ease-in-out infinite;">
-                                <i data-lucide="shield-check" size="18" class="badge-icon" style="color: var(--secondary);"></i>
+                            <div class="metric-badge"
+                                style="bottom: -1rem; left: -1rem; animation: float 7s ease-in-out infinite;">
+                                <i data-lucide="shield-check" size="18" class="badge-icon"
+                                    style="color: var(--secondary);"></i>
                                 <div>
                                     <span class="badge-label">Global SLA</span>
                                     <span class="badge-value" style="color: var(--secondary);">99.9% Uptime</span>
@@ -215,11 +248,14 @@
                 <div class="slide-bg" style="background-image: url('assets/hero2.png');"></div>
                 <div class="lp-container">
                     <div class="slide-content">
-                        <div class="badge" style="background: rgba(76, 215, 246, 0.12); color: var(--secondary);">GLOBAL EDGE NETWORK</div>
+                        <div class="badge" style="background: rgba(76, 215, 246, 0.12); color: var(--secondary);">GLOBAL
+                            EDGE NETWORK</div>
                         <h1>Secure the <span>Future</span> of Global Scale.</h1>
-                        <p>Scaling image delivery from zero to billions. Enterprise-grade security for India's most ambitious startups.</p>
+                        <p>Scaling image delivery from zero to billions. Enterprise-grade security for India's most
+                            ambitious startups.</p>
                         <div class="hero-buttons">
-                            <a href="#pricing" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">View Enterprise Plans</a>
+                            <a href="#pricing" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">View
+                                Enterprise Plans</a>
                         </div>
                     </div>
                 </div>
@@ -227,14 +263,19 @@
 
             <!-- Slide 3 -->
             <div class="slide">
-                <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80');"></div>
+                <div class="slide-bg"
+                    style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80');">
+                </div>
                 <div class="lp-container">
                     <div class="slide-content">
-                        <div class="badge" style="background: rgba(208, 188, 255, 0.12); color: var(--tertiary);">DEVELOPER FIRST</div>
+                        <div class="badge" style="background: rgba(208, 188, 255, 0.12); color: var(--tertiary);">
+                            DEVELOPER FIRST</div>
                         <h1>APIs that <span>Developers</span> Actually Love.</h1>
-                        <p>Built-in SDKs for Next.js, Flutter, and Python. Deploy image optimization in 3 lines of code.</p>
+                        <p>Built-in SDKs for Next.js, Flutter, and Python. Deploy image optimization in 3 lines of code.
+                        </p>
                         <div class="hero-buttons">
-                            <a href="docs.html" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">Read Documentation</a>
+                            <a href="docs.html" class="btn btn-primary"
+                                style="padding: 1rem 2rem; font-size: 1rem;">Read Documentation</a>
                         </div>
                     </div>
                 </div>
@@ -278,38 +319,49 @@
         <div class="lp-container">
             <div class="section-header">
                 <h2>Deliver like a <span>Global Giant</span></h2>
-                <p>Enterprise-grade primitives for every stage of your asset pipeline. No cold starts, no performance overhead.</p>
+                <p>Enterprise-grade primitives for every stage of your asset pipeline. No cold starts, no performance
+                    overhead.</p>
             </div>
             <div class="features-grid">
                 <div class="feature-card">
                     <div class="feature-icon"><i data-lucide="zap"></i></div>
                     <h3>Smart WebP & AVIF</h3>
-                    <p>Automatically serve the most efficient format based on device capability. Save up to 80% bandwidth without visual loss.</p>
+                    <p>Automatically serve the most efficient format based on device capability. Save up to 80%
+                        bandwidth without visual loss.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background: rgba(76, 215, 246, 0.1); color: var(--secondary);"><i data-lucide="database"></i></div>
+                    <div class="feature-icon" style="background: rgba(76, 215, 246, 0.1); color: var(--secondary);"><i
+                            data-lucide="database"></i></div>
                     <h3>Dev-Native Storage</h3>
-                    <p>S3-compatible bucket infrastructure directly integrated with our CDN. Zero-latency origin fetch for every developer.</p>
+                    <p>S3-compatible bucket infrastructure directly integrated with our CDN. Zero-latency origin fetch
+                        for every developer.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background: rgba(208, 188, 255, 0.1); color: var(--tertiary);"><i data-lucide="shield-check"></i></div>
+                    <div class="feature-icon" style="background: rgba(208, 188, 255, 0.1); color: var(--tertiary);"><i
+                            data-lucide="shield-check"></i></div>
                     <h3>Enterprise Security</h3>
-                    <p>Signed URLs, IP-whitelisting, and origin protection out of the box. SOC2 Type II compliant infrastructure.</p>
+                    <p>Signed URLs, IP-whitelisting, and origin protection out of the box. SOC2 Type II compliant
+                        infrastructure.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background: rgba(76, 215, 246, 0.1); color: var(--secondary);"><i data-lucide="globe"></i></div>
+                    <div class="feature-icon" style="background: rgba(76, 215, 246, 0.1); color: var(--secondary);"><i
+                            data-lucide="globe"></i></div>
                     <h3>Global Edge Network</h3>
-                    <p>Over 250 edge locations globally. Your images are cached inches away from your users, wherever they are.</p>
+                    <p>Over 250 edge locations globally. Your images are cached inches away from your users, wherever
+                        they are.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><i data-lucide="cpu"></i></div>
                     <h3>AI-Powered Optimization</h3>
-                    <p>Neural compression algorithms that learn your content patterns. Smart cropping, face detection, and auto-enhancement.</p>
+                    <p>Neural compression algorithms that learn your content patterns. Smart cropping, face detection,
+                        and auto-enhancement.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background: rgba(208, 188, 255, 0.1); color: var(--tertiary);"><i data-lucide="terminal"></i></div>
+                    <div class="feature-icon" style="background: rgba(208, 188, 255, 0.1); color: var(--tertiary);"><i
+                            data-lucide="terminal"></i></div>
                     <h3>CLI & SDK First</h3>
-                    <p>Full-featured CLI tool with npm, pip, and go packages. Integrate image optimization into your CI/CD pipeline.</p>
+                    <p>Full-featured CLI tool with npm, pip, and go packages. Integrate image optimization into your
+                        CI/CD pipeline.</p>
                 </div>
             </div>
         </div>
@@ -319,7 +371,8 @@
     <section class="lp-section">
         <div class="lp-container">
             <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
-                <span style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em;">Integration</span>
+                <span
+                    style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em;">Integration</span>
                 <h2 style="margin-top: 0.5rem;">How <span>ImgNodus</span> Works</h2>
                 <p>Deploy enterprise-grade image optimization in three simple steps.</p>
             </div>
@@ -361,13 +414,17 @@
             </div>
             <div class="lp-playground-grid">
                 <div class="upload-box" id="dropZone">
-                    <div style="color: var(--primary-container); margin-bottom: 1.5rem;"><i data-lucide="image" size="48"></i></div>
+                    <div style="color: var(--primary-container); margin-bottom: 1.5rem;"><i data-lucide="image"
+                            size="48"></i></div>
                     <h3>Drop an image here</h3>
-                    <p style="font-size: 0.875rem; color: var(--outline); margin-top: 0.5rem;">or click to browse files</p>
+                    <p style="font-size: 0.875rem; color: var(--outline); margin-top: 0.5rem;">or click to browse files
+                    </p>
                     <input type="file" id="fileInput" hidden accept="image/*">
                     <div style="margin-top: 2rem; display: flex; gap: 1rem; align-items: center;">
-                        <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">Upload File</button>
-                        <a href="docs.html" class="btn btn-primary">Get Demo <i data-lucide="external-link" size="14"></i></a>
+                        <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">Upload
+                            File</button>
+                        <a href="docs.html" class="btn btn-primary">Get Demo <i data-lucide="external-link"
+                                size="14"></i></a>
                     </div>
                 </div>
                 <div class="result-box">
@@ -396,15 +453,17 @@
                 <h2>Loved by <span>Founders</span></h2>
                 <p>See what innovators across India are saying about our next-generation image infrastructure.</p>
             </div>
-            
+
             <div class="testimonials-grid">
                 <!-- Testimonial 1 -->
                 <div class="testimonial-card">
                     <div class="testimonial-body">
-                        "ImgNodus has been an absolute game-changer. Our catalog page load times plummeted from 2.5 seconds to just under 400ms. The automatic WebP conversion and caching are magical."
+                        "ImgNodus has been an absolute game-changer. Our catalog page load times plummeted from 2.5
+                        seconds to just under 400ms. The automatic WebP conversion and caching are magical."
                     </div>
                     <div class="testimonial-author">
-                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150" alt="Aarushi Desai">
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150"
+                            alt="Aarushi Desai">
                         <div class="testimonial-author-info">
                             <h4>Aarushi Desai</h4>
                             <span>CTO, RetailCart India</span>
@@ -415,10 +474,12 @@
                 <!-- Testimonial 2 -->
                 <div class="testimonial-card">
                     <div class="testimonial-body">
-                        "Integrating the API took literally 5 minutes using their Node SDK. They handle all the frustrating edge cases of image sizing and formatting. Worth every penny for scaling platforms."
+                        "Integrating the API took literally 5 minutes using their Node SDK. They handle all the
+                        frustrating edge cases of image sizing and formatting. Worth every penny for scaling platforms."
                     </div>
                     <div class="testimonial-author">
-                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=150&h=150" alt="Vikram Patel">
+                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=150&h=150"
+                            alt="Vikram Patel">
                         <div class="testimonial-author-info">
                             <h4>Vikram Patel</h4>
                             <span>Founder, Techify</span>
@@ -429,10 +490,12 @@
                 <!-- Testimonial 3 -->
                 <div class="testimonial-card">
                     <div class="testimonial-body">
-                        "As a product manager, performance is my top priority. After switching to ImgNodus's enterprise edge network, our SEO rankings improved drastically due to zero layout shifts."
+                        "As a product manager, performance is my top priority. After switching to ImgNodus's enterprise
+                        edge network, our SEO rankings improved drastically due to zero layout shifts."
                     </div>
                     <div class="testimonial-author">
-                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=150&h=150" alt="Neha Gupta">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=150&h=150"
+                            alt="Neha Gupta">
                         <div class="testimonial-author-info">
                             <h4>Neha Gupta</h4>
                             <span>CPO, ZappDeli</span>
@@ -461,7 +524,8 @@
                         <li><i data-lucide="check" size="16"></i> REST API Access</li>
                         <li><i data-lucide="check" size="16"></i> Community Support</li>
                     </ul>
-                    <a href="signup.html" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">Get Started Free</a>
+                    <a href="signup.html" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">Get Started
+                        Free</a>
                 </div>
                 <div class="feature-card highlighted">
                     <h3>Pro Scale</h3>
@@ -473,7 +537,8 @@
                         <li><i data-lucide="check" size="16"></i> AI Smart Crop</li>
                         <li><i data-lucide="check" size="16"></i> Priority Support</li>
                     </ul>
-                    <a href="signup.html" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Upgrade to Pro</a>
+                    <a href="signup.html" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Upgrade to
+                        Pro</a>
                 </div>
                 <div class="feature-card">
                     <h3>Enterprise</h3>
@@ -485,7 +550,8 @@
                         <li><i data-lucide="check" size="16"></i> Custom Transformations</li>
                         <li><i data-lucide="check" size="16"></i> 24/7 Phone Support</li>
                     </ul>
-                    <a href="contact.html" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">Contact Sales</a>
+                    <a href="contact.html" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">Contact
+                        Sales</a>
                 </div>
             </div>
         </div>
@@ -505,7 +571,10 @@
                             <i data-lucide="chevron-down" class="lp-faq-icon"></i>
                         </button>
                         <div class="lp-faq-answer">
-                            <p>ImgNodus is a developer-first image infrastructure. We provide a complete suite of tools to handle the entire lifecycle of your images—from high-performance uploads and AI-powered optimizations like Auto-WebP conversion/compression to secure, lightning-fast global delivery via our multi-CDN edge network.</p>
+                            <p>ImgNodus is a developer-first image infrastructure. We provide a complete suite of tools
+                                to handle the entire lifecycle of your images—from high-performance uploads and
+                                AI-powered optimizations like Auto-WebP conversion/compression to secure, lightning-fast
+                                global delivery via our multi-CDN edge network.</p>
                         </div>
                     </div>
 
@@ -515,7 +584,10 @@
                             <i data-lucide="chevron-down" class="lp-faq-icon"></i>
                         </button>
                         <div class="lp-faq-answer">
-                            <p>When an image is requested, our edge nodes process it on-the-fly based on your URL parameters. We can resize, crop, and convert formats (like JPG to WebP/AVIF) in milliseconds, caching the result at the edge for subsequent users. This means zero cold-starts and maximum performance.</p>
+                            <p>When an image is requested, our edge nodes process it on-the-fly based on your URL
+                                parameters. We can resize, crop, and convert formats (like JPG to WebP/AVIF) in
+                                milliseconds, caching the result at the edge for subsequent users. This means zero
+                                cold-starts and maximum performance.</p>
                         </div>
                     </div>
 
@@ -525,7 +597,9 @@
                             <i data-lucide="chevron-down" class="lp-faq-icon"></i>
                         </button>
                         <div class="lp-faq-answer">
-                            <p>Yes. ImgNodus is built for enterprise security. We support signed URLs with expiration, IP-based access control, and origin protection. Our storage infrastructure is SOC2 Type II compliant, ensuring your private assets stay private.</p>
+                            <p>Yes. ImgNodus is built for enterprise security. We support signed URLs with expiration,
+                                IP-based access control, and origin protection. Our storage infrastructure is SOC2 Type
+                                II compliant, ensuring your private assets stay private.</p>
                         </div>
                     </div>
 
@@ -535,7 +609,9 @@
                             <i data-lucide="chevron-down" class="lp-faq-icon"></i>
                         </button>
                         <div class="lp-faq-answer">
-                            <p>Absolutely. You can connect your existing AWS S3, Google Cloud Storage, or Azure Blob storage to ImgNodus in seconds. We act as a high-performance proxy and optimization layer on top of your current storage provider.</p>
+                            <p>Absolutely. You can connect your existing AWS S3, Google Cloud Storage, or Azure Blob
+                                storage to ImgNodus in seconds. We act as a high-performance proxy and optimization
+                                layer on top of your current storage provider.</p>
                         </div>
                     </div>
 
@@ -545,7 +621,9 @@
                             <i data-lucide="chevron-down" class="lp-faq-icon"></i>
                         </button>
                         <div class="lp-faq-answer">
-                            <p>We believe in transparent scaling. On the Free plan, we'll notify you when you reach 90% capacity. On paid plans, we offer flexible pay-as-you-go top-ups so your service is never interrupted, and you only pay for what you actually use.</p>
+                            <p>We believe in transparent scaling. On the Free plan, we'll notify you when you reach 90%
+                                capacity. On paid plans, we offer flexible pay-as-you-go top-ups so your service is
+                                never interrupted, and you only pay for what you actually use.</p>
                         </div>
                     </div>
                 </div>
@@ -557,7 +635,8 @@
     <section class="lp-section" style="text-align: center; padding: 6rem 0;">
         <div class="lp-container">
             <h2 style="margin-bottom: 1.5rem;">Ready to <span>Transform</span> Your Image Pipeline?</h2>
-            <p style="max-width: 550px; margin: 0 auto 2.5rem;">Set up your infrastructure in minutes. No credit card required to start. Leading India's image infrastructure evolution.</p>
+            <p style="max-width: 550px; margin: 0 auto 2.5rem;">Set up your infrastructure in minutes. No credit card
+                required to start. Leading India's image infrastructure evolution.</p>
         </div>
     </section>
 
@@ -567,20 +646,13 @@
         <div class="lp-container">
             <div class="lp-footer-grid">
                 <div class="lp-footer-brands-col">
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
-                        <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
-                            <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 48px;">
-                            <span style="font-weight: 800; font-size: 1.6rem; color: #fff;">ImgNodus</span>
-                        </a>
-                        <div style="height: 28px; width: 1px; background: rgba(255,255,255,0.1); margin: 0 0.5rem;"></div>
-                        <a href="https://explyra.me" target="_blank" style="font-size: 0.8rem; color: var(--primary-light); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
-                            <span style="color: rgba(255,255,255,0.4); font-weight: 400; font-size: 0.65rem;">POWERED BY</span>
-                            <span>EXPLYRA</span>
-                        </a>
-                    </div>
+                    <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; margin-bottom: 1.5rem;">
+                        <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
+                        <span style="font-weight: 800; font-size: 1.5rem; color: #fff;">ImgNodus</span>
+                    </a>
                     <p>The core image infrastructure for India's digital revolution. Built for global scale, serving lightning-fast assets to millions.</p>
-                    
-                    <div class="lp-footer-partners-badge">
+
+                    <div class="footer-partners-badge">
                         <span style="font-size: 0.7rem; color: rgba(255,255,255,0.3); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Infra</span>
                         <div style="display: flex; gap: 1.25rem;">
                             <img src="https://upload.wikimedia.org/wikipedia/commons/9/94/Cloudflare_Logo.png" alt="Cloudflare">
@@ -595,7 +667,6 @@
                         <li><a href="playground.html"><i data-lucide="terminal" size="14"></i> API Playground</a></li>
                         <li><a href="docs.html"><i data-lucide="book" size="14"></i> Documentation</a></li>
                         <li><a href="#pricing"><i data-lucide="zap" size="14"></i> Pricing Plans</a></li>
-                        <li><a href="#"><i data-lucide="activity" size="14"></i> Network Status</a></li>
                     </ul>
                 </div>
 
@@ -605,7 +676,6 @@
                         <li><a href="sdk/react.html">React Component</a></li>
                         <li><a href="sdk/nextjs.html">Next.js SDK</a></li>
                         <li><a href="sdk/vite.html">Vite Plugin</a></li>
-                        <li><a href="sdk/astro.html">Astro Loader</a></li>
                     </ul>
                 </div>
 
@@ -613,7 +683,6 @@
                     <h4>Company</h4>
                     <ul class="lp-footer-links">
                         <li><a href="about.html">About Us</a></li>
-                        <li><a href="partner.html">Our Partners</a></li>
                         <li><a href="contact.html">Contact Support</a></li>
                         <li><a href="reports.html">Report Abuse</a></li>
                     </ul>
@@ -626,9 +695,9 @@
                         <a href="tel:+918076108584" style="color: var(--primary-light); text-decoration: none; font-size: 1.1rem; font-weight: 700;">+91 8076108584</a>
                     </div>
                     <div style="display: flex; gap: 0.85rem; flex-wrap: wrap;">
-                        <a href="https://github.com/imgnodus" class="social-btn" title="GitHub" target="_blank"><i data-lucide="github" size="20"></i></a>
-                        <a href="https://twitter.com/imgnodus" class="social-btn" title="X" target="_blank"><i data-lucide="twitter" size="20"></i></a>
-                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn" target="_blank"><i data-lucide="linkedin" size="20"></i></a>
+                        <a href="https://github.com/imgnodus" class="social-btn" title="GitHub" target="_blank"><i data-lucide="github"></i></a>
+                        <a href="https://twitter.com/imgnodus" class="social-btn" title="X" target="_blank"><i data-lucide="twitter"></i></a>
+                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn" target="_blank"><i data-lucide="linkedin"></i></a>
                     </div>
                 </div>
             </div>
@@ -651,90 +720,66 @@
     </footer>
 
 
-
-    <!-- ASK IR Assistant -->
-    <div class="ask-ir-fab" id="askBtn">
-        <i data-lucide="message-square"></i>
+    <!-- IR AI Widget -->
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header" style="background: #02042b; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-top-left-radius: 16px; border-top-right-radius: 16px;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="background: rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-weight: 800; color: #fff; font-size: 1.2rem; font-family: 'Inter Tight', sans-serif;">I</div>
+                <div>
+                    <span style="display: block; font-weight: 700; font-size: 1.1rem; line-height: 1.2; color: #fff; font-family: 'Inter Tight', sans-serif;">IR</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; color: #94a3b8; font-weight: 500; line-height: 1.2; margin-top: 4px;">
+                        <span style="display: inline-block; width: 6px; height: 6px; background: #22c55e; border-radius: 50%;"></span> Online
+                    </span>
+                </div>
+            </div>
+            <div id="closeChat" style="cursor: pointer; padding: 4px; display: flex; align-items: center; transition: all 0.2s; color: #94a3b8;"><i data-lucide="x" size="20"></i></div>
+        </div>
+        <div class="chat-body" id="chatBody" style="flex: 1; overflow-y: auto; overflow-x: hidden; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; background: #f8fafc; scroll-behavior: smooth;">
+            <!-- Messages render here -->
+        </div>
+        <div class="chat-input" style="padding: 1rem; border-top: 1px solid var(--outline-variant); background: #ffffff; display: flex; gap: 0.75rem; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; align-items: center;">
+            <input type="text" id="chatInput" placeholder="Reply to IR..." style="flex: 1; min-height: 48px; border: 1px solid #e2e8f0; background: #f1f5f9; color: #0f172a; border-radius: 8px; padding: 0 1rem; font-size: 0.95rem; font-family: 'Inter Tight', sans-serif; outline: none; transition: 0.2s;">
+            <button class="btn" id="sendBtn" style="border-radius: 8px; min-width: 48px; width: 48px; height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; background: #02042b; color: #fff; border: none; cursor: pointer; transition: background 0.2s;"><i data-lucide="send" size="18"></i></button>
+        </div>
     </div>
 
-    <div class="chat-window" id="chatWindow">
-        <div class="chat-header" style="display: flex; justify-content: space-between; align-items: center;">
-            <strong>Ask IR Assistant</strong>
-            <div id="closeChat" style="cursor: pointer; padding: 4px; display: flex; align-items: center;"><i data-lucide="x" size="20"></i></div>
-        </div>
-        <div class="chat-body" id="chatBody"></div>
-        <div class="chat-input">
-            <input type="text" id="chatInput" placeholder="Ask about API...">
-            <button class="btn btn-primary" id="sendBtn"><i data-lucide="send" size="16"></i></button>
-        </div>
+    <!-- IR Style Floating Button -->
+    <div class="ask-ir-fab" id="askBtn">
+        <span>Ask IR</span>
+        <div class="sparkle-container"><i data-lucide="sparkles" size="16"></i></div>
     </div>
 
     <script src="/js/env-config.js"></script>
     <script src="js/slider.js"></script>
     <script type="module" src="js/ai-assistant.js"></script>
     <script src="js/main.js"></script>
-    <script>lucide.createIcons();</script>
     <script src="js/playground.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="js/cookie-consent.js"></script>
 
     <div class="toast-container" id="toastContainer"></div>
     <script>
-        window.showToast = function(msg, type = 'error') {
+        window.showToast = function (msg, type = 'error') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
             const toast = document.createElement('div');
             toast.className = 'toast toast-' + type;
             toast.innerHTML = '<div class="toast-content">' + msg + '</div><button class="toast-close">&times;</button>';
             container.appendChild(toast);
-            
+
             // Trigger animation
             setTimeout(() => toast.classList.add('toast-show'), 10);
-            
+
             const remove = () => {
                 toast.classList.remove('toast-show');
                 setTimeout(() => toast.remove(), 300);
             };
-            
+
             toast.querySelector('.toast-close').onclick = remove;
             setTimeout(remove, 5000);
         };
-    </script>
-
-    <!-- Ask IR AI Widget -->
-    <div id="askIrPanel" class="ask-ir-panel">
-        <div class="ask-ir-header">
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <div class="ai-avatar"><i data-lucide="sparkles" size="16"></i></div>
-                <div>
-                    <span style="display: block; font-weight: 700; font-size: 0.9rem;">Ask IR</span>
-                    <span style="display: block; font-size: 0.7rem; opacity: 0.8;">AI Assistant • Online</span>
-                </div>
-            </div>
-            <button id="closeAskIr" style="background: transparent; border: none; color: white; cursor: pointer; padding: 0.5rem;"><i data-lucide="x" size="20"></i></button>
-        </div>
-        <div class="ask-ir-body">
-            <div class="ai-msg">
-                Hi! I'm IR, your AI image infrastructure expert. How can I help you today?
-            </div>
-            <div class="suggested-queries">
-                <button class="sq-btn">How to convert to WebP?</button>
-                <button class="sq-btn">API Status</button>
-                <button class="sq-btn">Pricing Plans</button>
-            </div>
-        </div>
-        <div class="ask-ir-footer">
-            <input type="text" placeholder="Type your question..." class="ask-ir-input">
-            <button class="ask-ir-send"><i data-lucide="send" size="18"></i></button>
-        </div>
-    </div>
-
-    <button id="askIrBtn" class="ask-ir-fab" title="Ask IR Assistant">
-        <i data-lucide="message-square" class="chat-icon"></i>
-        <i data-lucide="x" class="close-icon"></i>
-    </button>
-
-    <script src="js/main.js"></script>
-    <script>
-        lucide.createIcons();
     </script>
 </body>
 </html>

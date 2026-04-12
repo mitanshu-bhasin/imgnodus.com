@@ -4,21 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Command Center | ImgNodus</title>
-    <link rel="stylesheet" href="../css/index.css">
     <link rel="stylesheet" href="admin.css">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="admin-body">
     <!-- Auth Shield -->
     <div id="adminAuthShield" class="auth-shield">
         <div class="shield-content">
             <div class="logo-spinner">
-                <img src="../assets/logo.png" alt="Logo">
+                <img src="../assets/logo.png" alt="ImgNodus Logo">
             </div>
-            <h2>ImgNodus Admin</h2>
-            <p>Authorized Personnel Only</p>
-            <button id="adminLoginBtn" class="btn btn-primary">
-                <i data-lucide="log-in"></i> Sign in with Google
+            <h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 2rem; margin-bottom: 0.5rem;">ImgNodus Admin</h2>
+            <p style="color: var(--admin-text-dim); margin-bottom: 2.5rem;">Secure Access for Authorized Personnel Only</p>
+            <button id="adminLoginBtn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem;">
+                <i data-lucide="shield-check"></i> Sign in with Google Secure
             </button>
         </div>
     </div>
@@ -27,8 +27,8 @@
     <div id="adminDashboard" class="admin-shell" style="display: none;">
         <aside class="admin-sidebar">
             <div class="sidebar-header">
-                <img src="../assets/logo.png" alt="Logo">
-                <span>Admin Panel</span>
+                <img src="../assets/logo.png" alt="ImgNodus Logo">
+                <span>ImgNodus Admin</span>
             </div>
             <nav class="sidebar-nav">
                 <a href="#" class="nav-item active" data-tab="overview">
@@ -46,21 +46,21 @@
             </nav>
             <div class="sidebar-footer">
                 <button id="adminLogoutBtn" class="logout-btn">
-                    <i data-lucide="log-out"></i> Sign Out
+                    <i data-lucide="log-out"></i> Sign Out Securely
                 </button>
             </div>
         </aside>
 
         <main class="admin-main">
             <header class="admin-topbar">
-                <button id="mobileMenuBtn" class="mobile-menu-btn desktop-only-hide"><i data-lucide="menu"></i></button>
+                <button id="mobileMenuBtn" class="btn btn-secondary" style="display: none;"><i data-lucide="menu"></i></button>
                 <div class="topbar-search">
-                    <i data-lucide="search"></i>
-                    <input type="text" id="globalSearch" placeholder="Search users by email or UID...">
+                    <i data-lucide="search" size="18"></i>
+                    <input type="text" id="globalSearch" placeholder="Search by email, UID or tier...">
                 </div>
                 <div class="admin-profile">
-                    <span id="adminName">Admin</span>
                     <img id="adminAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="Admin">
+                    <span id="adminName">Administrator</span>
                 </div>
             </header>
 
@@ -72,43 +72,46 @@
                             <h3>Total Users</h3>
                             <p id="statTotalUsers">0</p>
                         </div>
-                        <i data-lucide="users" class="stat-icon"></i>
+                        <div class="stat-icon"><i data-lucide="users"></i></div>
                     </div>
                     <div class="stat-card-glass warning">
                         <div class="stat-info">
                             <h3>Flagged</h3>
                             <p id="statFlaggedUsers">0</p>
                         </div>
-                        <i data-lucide="alert-triangle" class="stat-icon"></i>
+                        <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
                     </div>
                     <div class="stat-card-glass danger">
                         <div class="stat-info">
-                            <h3>Reports</h3>
+                            <h3>Pending Reports</h3>
                             <p id="statPendingReports">0</p>
                         </div>
-                        <i data-lucide="shield-alert" class="stat-icon"></i>
+                        <div class="stat-icon"><i data-lucide="shield-alert"></i></div>
                     </div>
                     <div class="stat-card-glass success">
                         <div class="stat-info">
-                            <h3>Traffic (MB)</h3>
+                            <h3>Global Traffic</h3>
                             <p id="statTotalBandwidth">0</p>
                         </div>
-                        <i data-lucide="activity" class="stat-icon"></i>
+                        <div class="stat-icon"><i data-lucide="activity"></i></div>
                     </div>
                 </div>
 
                 <div class="recent-sect">
-                    <h3>Recent User Activity</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h3>Recent Platform Activity</h3>
+                        <a href="#" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.5rem 1rem;">View Full Logs</a>
+                    </div>
                     <div class="table-container">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>User</th>
+                                    <th>User Identification</th>
                                     <th>Status</th>
-                                    <th>Tier</th>
-                                    <th>Score</th>
+                                    <th>Membership</th>
+                                    <th>Reputation</th>
                                     <th>Joined</th>
-                                    <th>Action</th>
+                                    <th>Control</th>
                                 </tr>
                             </thead>
                             <tbody id="recentUserTable"></tbody>
@@ -119,56 +122,62 @@
 
             <!-- User Management Tab -->
             <div id="tab-users" class="admin-tab">
-                <div class="tab-header">
-                    <h2>User Management</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+                    <h2 style="font-weight: 800; font-size: 2rem; margin: 0;">User <span>Control</span></h2>
                     <div class="filters">
-                        <select id="filterTier">
-                            <option value="all">All Tiers</option>
-                            <option value="free">Free</option>
-                            <option value="pro">Pro</option>
-                            <option value="business">Business</option>
+                        <select id="filterTier" class="form-input" style="background: var(--admin-surface); min-width: 150px;">
+                            <option value="all">All Membership Tiers</option>
+                            <option value="free">Free Platform Tier</option>
+                            <option value="pro">Pro Developer</option>
+                            <option value="business">Business Elite</option>
                         </select>
                     </div>
                 </div>
-                <div class="table-container full">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>User Identification</th>
-                                <th>Tier</th>
-                                <th>Storage / Bandwidth</th>
-                                <th>Safety Score</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="fullUserTable"></tbody>
-                    </table>
+                <div class="recent-sect">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Tier</th>
+                                    <th>Resource Usage</th>
+                                    <th>Safety Score</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fullUserTable"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- Abuse Reports Tab -->
             <div id="tab-reports" class="admin-tab">
-                <h2>Abuse Reports & Policy Violations</h2>
-                <div id="reportsList" class="reports-grid"></div>
+                <h2 style="font-weight: 800; font-size: 2rem; margin-bottom: 2rem;">Abuse <span>Intelligence</span></h2>
+                <div id="reportsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+                    <!-- Reports will be injected here -->
+                </div>
             </div>
 
             <!-- Contact Requests Tab -->
             <div id="tab-contacts" class="admin-tab">
-                <h2>Customer Enquiries</h2>
-                <div class="table-container full">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Contact</th>
-                                <th>Subject</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="contactTable"></tbody>
-                    </table>
+                <h2 style="font-weight: 800; font-size: 2rem; margin-bottom: 2rem;">Platform <span>Enquiries</span></h2>
+                <div class="recent-sect">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Contact</th>
+                                    <th>Subject</th>
+                                    <th>Received</th>
+                                    <th>Phase</th>
+                                    <th>Operation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contactTable"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </main>
@@ -177,55 +186,60 @@
     <!-- Modals -->
     <div id="editUserModal" class="modal-overlay">
         <div class="modal-card">
-            <h3>Edit User Control</h3>
-            <div class="user-id-info">
-                <p>UID: <span id="modalUid">---</span></p>
-                <p>Email: <span id="modalEmail">---</span></p>
+            <h3>User Override System</h3>
+            <div style="background: var(--admin-bg); padding: 1.5rem; border-radius: 16px; margin-bottom: 2rem; border: 1px dashed var(--admin-border);">
+                <p style="margin: 0; font-size: 0.85rem; color: var(--admin-text-dim);">UID: <span id="modalUid" style="font-family: monospace; color: var(--admin-text);">---</span></p>
+                <p style="margin: 5px 0 0 0; font-size: 0.85rem; color: var(--admin-text-dim);">Identity: <span id="modalEmail" style="font-weight: 700; color: var(--admin-text);">---</span></p>
             </div>
             <form id="editUserForm">
                 <div class="form-grid">
                     <div class="f-group">
                         <label>Membership Tier</label>
                         <select id="editTier">
-                            <option value="free">Free Trial</option>
-                            <option value="pro">Pro Plan</option>
+                            <option value="free">Free Access</option>
+                            <option value="pro">Pro Developer</option>
                             <option value="business">Business Elite</option>
                         </select>
                     </div>
                     <div class="f-group">
                         <label>Account Status</label>
                         <select id="editStatus">
-                            <option value="active">Active</option>
-                            <option value="suspended">Suspended</option>
+                            <option value="active">Active (Full Access)</option>
+                            <option value="suspended">Suspended (Blocked)</option>
                         </select>
                     </div>
                     <div class="f-group">
-                        <label>Storage Limit (GB)</label>
-                        <input type="number" id="editStorage" step="0.1">
+                        <label>Storage Quota (MB)</label>
+                        <input type="number" id="editStorage">
                     </div>
                     <div class="f-group">
                         <label>Bandwidth Limit (GB)</label>
-                        <input type="number" id="editBandwidth" step="1">
+                        <input type="number" id="editBandwidth">
                     </div>
-                    <div class="f-group full">
-                        <label>Safety Score (Manual Override)</label>
-                        <div class="score-input">
-                            <input type="range" id="editScore" min="0" max="100">
-                            <span id="scoreVal">100</span>
-                        </div>
+                    <div class="f-group" style="grid-column: span 2;">
+                        <label>Platform Reputation Score (<span id="scoreVal">100</span>)</label>
+                        <input type="range" id="editScore" min="0" max="100" style="width: 100%;">
                     </div>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn btn-secondary" onclick="closeModal('editUserModal')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('editUserModal').style.display='none'">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Apply Overrides</button>
                 </div>
             </form>
             <div class="danger-zone">
-                <button id="deleteUserBtn" class="btn btn-danger-outline">Delete User Account Entirely</button>
+                <button id="deleteUserBtn" class="btn btn-danger-outline" style="width: 100%; justify-content: center;">
+                    <i data-lucide="trash-2"></i> Terminate Account Permanently
+                </button>
             </div>
         </div>
     </div>
 
     <script type="module" src="admin.js"></script>
+    <script>
+        // Simple client-side utility for modal closing since admin.js handles opening
+        window.closeModal = function(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
 </body>
 </html>

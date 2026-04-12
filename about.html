@@ -8,12 +8,20 @@
     <link rel="stylesheet" href="css/index.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        .about-hero {
-            padding: 12rem 0 6rem;
-            text-align: center;
-            background: radial-gradient(circle at top right, rgba(77,142,255,0.05), transparent);
+        .about-page {
+            padding-top: 100px;
         }
-        .about-hero h1 { font-size: 4rem; font-weight: 800; margin-bottom: 1.5rem; letter-spacing: -0.04em; }
+        .about-hero {
+            padding: 120px 0 80px;
+            text-align: center;
+            background: linear-gradient(to bottom, var(--primary-bg), var(--surface));
+        }
+        .about-hero h1 { 
+            font-size: 4rem; 
+            font-weight: 800; 
+            margin-bottom: 1.5rem; 
+            letter-spacing: -0.04em; 
+        }
         .about-hero h1 span { color: var(--primary); }
         .about-grid {
             display: grid;
@@ -22,7 +30,7 @@
             align-items: center;
             padding: 8rem 0;
         }
-        .about-content h2 { font-size: 2.5rem; margin-bottom: 1.5rem; font-family: 'Space Grotesk', sans-serif; }
+        .about-content h2 { font-size: 2.5rem; margin-bottom: 1.5rem; }
         .about-content p { color: var(--on-surface-variant); font-size: 1.1rem; line-height: 1.8; margin-bottom: 1.5rem; }
         .stat-grid {
             display: grid;
@@ -31,133 +39,146 @@
             margin-top: 3rem;
         }
         .stat-item {
-            padding: 2rem;
-            background: var(--surface-alt);
-            border-radius: 20px;
+            padding: 2.5rem;
+            background: var(--surface-card);
+            border-radius: 24px;
             border: 1px solid var(--outline-variant);
+            box-shadow: var(--shadow-lg);
         }
-        .stat-number { font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; }
-        .stat-label { font-size: 0.9rem; color: var(--on-surface-variant); font-weight: 600; }
+        .stat-number { font-size: 3rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; }
+        .stat-label { font-size: 0.95rem; color: var(--on-surface-variant); font-weight: 600; }
         
         .mission-box {
-            background: var(--surface);
+            background: var(--surface-card);
             border-radius: 32px;
-            padding: 4rem;
+            padding: 5rem;
             border: 1px solid var(--outline-variant);
             box-shadow: var(--shadow-xl);
             margin-bottom: 8rem;
+            text-align: center;
         }
 
-        @media (max-width: 768px) {
-            .about-hero h1 { font-size: 2.5rem; }
-            .about-grid { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 0; }
+        @media (max-width: 992px) {
+            .about-hero h1 { font-size: 2.8rem; }
+            .about-grid { grid-template-columns: 1fr; gap: 3rem; padding: 4rem 0; }
         }
     </style>
 </head>
-<body class="bg-mesh">
-    <nav class="navbar">
-        <div class="container nav-container">
+<body>
+    <div class="lp-mobile-overlay" id="mobileOverlay"></div>
+    <nav class="lp-navbar">
+        <div class="lp-nav-container">
             <div style="display: flex; align-items: center; gap: 0.75rem;">
                 <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
                     <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
-                    <span style="font-weight: 800; font-size: 1.2rem; color: var(--on-surface);">ImgNodus</span>
-                </a>
-                <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
-                <a href="https://explyra.me" target="_blank" style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
-                    <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
-                    <span>EXPLYRA</span>
+                    <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
                 </a>
             </div>
-            <div class="nav-links">
-                <a href="index.html" class="nav-item">Home</a>
-                <a href="docs.html" class="nav-item">Developers</a>
-                <a href="login.html" class="btn btn-secondary">Login</a>
-                <a href="signup.html" class="btn btn-primary">Get Started</a>
+            <div class="lp-nav-links" id="navLinks">
+                <a href="index.html" class="lp-nav-item desktop-only">Home</a>
+                <a href="docs.html" class="lp-nav-item desktop-only">Developers</a>
+                <a href="index.html#pricing" class="lp-nav-item desktop-only">Pricing</a>
+                <a href="about.html" class="lp-nav-item active desktop-only" style="color: var(--primary);">About</a>
+                <div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;">
+                    <a href="login.html" class="btn btn-secondary">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="18"></i></a>
+                </div>
             </div>
+            <button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
         </div>
     </nav>
 
-    <header class="about-hero">
-        <div class="container">
-            <div style="display:inline-flex; align-items:center; gap:0.5rem; background:rgba(77,142,255,0.1); color:var(--primary); padding:0.5rem 1rem; border-radius:999px; margin-bottom:2rem; font-weight:600; font-size:0.9rem;">
-                <i data-lucide="sparkles" size="16"></i> Our Story
+    <div class="about-page">
+        <header class="about-hero">
+            <div class="lp-container">
+                <div style="display:inline-flex; align-items:center; gap:0.5rem; background:var(--primary-bg); color:var(--primary); padding:0.6rem 1.2rem; border-radius:999px; margin-bottom:2.5rem; font-weight:700; font-size:0.9rem;">
+                    <i data-lucide="sparkles" size="16"></i> Our Story
+                </div>
+                <h1>Building the <span>fastest</span> image <br> infrastructure for humans.</h1>
+                <p style="color:var(--on-surface-variant); font-size:1.3rem; max-width:750px; margin:0 auto; line-height:1.6;">We founded ImgNodus with a simple goal: make image optimization so easy that developers never have to think about it again.</p>
             </div>
-            <h1>Building the <span>fastest</span> image <br> infrastructure for humans.</h1>
-            <p style="color:var(--on-surface-variant); font-size:1.25rem; max-width:700px; margin:0 auto;">We founded ImgNodus with a simple goal: make image optimization so easy that developers never have to think about it again.</p>
-        </div>
-    </header>
+        </header>
 
-    <section class="container">
-        <div class="about-grid">
-            <div class="about-content">
-                <h2>Why we exist.</h2>
-                <p>Images account for over 60% of most websites' weight. Slow images mean low SEO rankings and frustrated users. Most CDNs are expensive and complex to set up.</p>
-                <p>ImgNodus bridges this gap by providing an end-to-end infrastructure that handles everything from secure storage to AI-powered global delivery in a single line of code.</p>
-                
-                <div class="stat-grid">
-                    <div class="stat-item">
-                        <div class="stat-number">95%</div>
-                        <div class="stat-label">Faster Image Loads</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-number">10M+</div>
-                        <div class="stat-label">Images Optimized</div>
+        <section class="lp-container">
+            <div class="about-grid">
+                <div class="about-content">
+                    <h2>Why we exist.</h2>
+                    <p>Images account for over 60% of most websites' weight. Slow images mean lower SEO rankings and higher bounce rates. Most existing solutions are either too complex or prohibitively expensive.</p>
+                    <p>ImgNodus bridges this gap by providing an end-to-end infrastructure that handles secure storage, AI-powered optimization, and global delivery in a single integration.</p>
+                    
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">95%</div>
+                            <div class="stat-label">Faster Load Times</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">10M+</div>
+                            <div class="stat-label">Processed Assets</div>
+                        </div>
                     </div>
                 </div>
+                <div style="position:relative;">
+                    <div style="position: absolute; inset: -20px; background: var(--primary); opacity: 0.05; border-radius: 40px; z-index: -1;"></div>
+                    <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=2070&auto=format&fit=crop" alt="ImgNodus Office" style="width:100%; border-radius:32px; box-shadow: var(--shadow-2xl); border: 1px solid var(--outline-variant);">
+                </div>
             </div>
-            <div style="position:relative;">
-                <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=2070&auto=format&fit=crop" alt="ImgNodus Office" style="width:100%; border-radius:32px; box-shadow:var(--shadow-xl);">
-            </div>
-        </div>
 
-        <div class="mission-box">
-            <div style="text-align:center; max-width:800px; margin:0 auto;">
-                <h2 style="font-size:3rem; margin-bottom:1.5rem; font-family:'Space Grotesk',sans-serif;">Our Mission</h2>
-                <p style="font-size:1.4rem; color:var(--on-surface); line-height:1.6;">"To democratize high-performance web infrastructure, making the internet faster and more efficient for everyone, one pixel at a time."</p>
+            <div class="mission-box">
+                <div style="max-width:850px; margin:0 auto;">
+                    <h2 style="font-size:3.5rem; margin-bottom:2rem;">Our Mission</h2>
+                    <p style="font-size:1.6rem; color:var(--on-surface); line-height:1.5; font-weight: 500;">"To democratize high-performance web infrastructure, making the internet faster and more efficient for everyone, one pixel at a time."</p>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    <footer class="footer" style="padding: 8rem 0 4rem; background: var(--surface);">
-        <div class="container">
-            <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:4rem; margin-bottom:4rem;">
-                <div style="text-align: center; margin-bottom: 3rem;">
-                    <div style="display: inline-flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
-                        <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
-                            <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
-                            <span style="font-weight: 800; font-size: 1.4rem; color: var(--on-surface);">ImgNodus</span>
-                        </a>
-                        <div style="height: 24px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
-                        <a href="https://explyra.me" target="_blank" style="font-size: 0.75rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
-                            <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
-                            <span>EXPLYRA</span>
-                        </a>
-                    </div>
-                    <p style="color:var(--on-surface-variant); font-size: 0.9rem;">© 2026 ImgNodus. All rights reserved.</p>
+    <footer class="lp-footer">
+        <div class="lp-container">
+            <div class="lp-footer-grid">
+                <div class="lp-footer-brands-col">
+                    <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; margin-bottom: 1.5rem;">
+                        <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
+                        <span style="font-weight: 800; font-size: 1.5rem; color: #fff;">ImgNodus</span>
+                    </a>
+                    <p>The nodal architecture behind India's next hundred million developers. Built for speed, scaled for global demand.</p>
                 </div>
-                <div>
-                    <h4 style="margin-bottom:1.5rem;">Product</h4>
-                    <a href="playground.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Playground</a>
-                    <a href="docs.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Documentation</a>
+                <div class="lp-footer-link-col">
+                    <h4>Product</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="index.html#playground">API Playground</a></li>
+                        <li><a href="docs.html">Documentation</a></li>
+                        <li><a href="index.html#pricing">Pricing</a></li>
+                    </ul>
                 </div>
-                <div>
-                    <h4 style="margin-bottom:1.5rem;">Company</h4>
-                    <a href="about.html" style="display:block; margin-bottom:0.75rem; color:var(--primary); text-decoration:none;">About</a>
-                    <a href="contact.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Contact</a>
+                <div class="lp-footer-link-col">
+                    <h4>Support</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="contact.html">Contact Us</a></li>
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">Terms of Service</a></li>
+                    </ul>
                 </div>
-                <div>
-                    <h4 style="margin-bottom:1.5rem;">Legal</h4>
-                    <a href="privacy.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Privacy</a>
-                    <a href="terms.html" style="display:block; margin-bottom:0.75rem; color:var(--on-surface-variant); text-decoration:none;">Terms</a>
-                    <a href="refund.html" style="display:block; color:var(--on-surface-variant); text-decoration:none;">Refund Policy</a>
+                <div class="lp-footer-link-col">
+                    <h4>Developers</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="https://github.com/imgnodus">GitHub</a></li>
+                        <li><a href="docs.html">API Reference</a></li>
+                        <li><a href="reports.html">Report Abuse</a></li>
+                    </ul>
                 </div>
             </div>
-            <div style="padding-top:2rem; border-top:1px solid var(--outline-variant); text-align:center; color:var(--on-surface-variant); font-size:0.9rem;">
-                © 2026 ImgNodus. All rights reserved. Built with ❤️ in India.
+            <div class="lp-footer-bottom">
+                <p>&copy; 2026 ImgNodus by Explyra. All rights reserved.</p>
+                <div class="lp-footer-bottom-links">
+                    <a href="privacy.html">Privacy</a>
+                    <a href="terms.html">Terms</a>
+                    <a href="contact.html">Cookie Policy</a>
+                </div>
             </div>
         </div>
     </footer>
 
+    <script src="js/main.js"></script>
     <script>lucide.createIcons();</script>
 </body>
 </html>

@@ -672,6 +672,32 @@
                 <button id="razorpayTestBtn" class="btn-test-payment">
                     Test Razorpay Payment (Test Mode)
                 </button>
+                
+                <div style="margin: 1rem 0; display: flex; align-items: center; gap: 1rem;">
+                    <div style="flex: 1; height: 1px; background: var(--outline-variant);"></div>
+                    <span style="font-size: 0.75rem; color: var(--on-surface-variant); font-weight: 600; text-transform: uppercase;">OR</span>
+                    <div style="flex: 1; height: 1px; background: var(--outline-variant);"></div>
+                </div>
+
+                <button id="buyCryptoBtn" class="btn-crypto">
+                    <i data-lucide="bitcoin"></i> Pay with Crypto (BTC, ETH, USDT)
+                </button>
+
+                <div id="cryptoPaymentUI" style="display: none; border: 1px solid var(--outline-variant); border-radius: 12px; padding: 1.5rem; background: var(--surface-alt); margin-top: 1rem;">
+                    <div style="text-align: center;">
+                        <h4 style="margin-bottom: 0.5rem; color: var(--on-surface);">Invoice Created</h4>
+                        <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-bottom: 1.25rem;">Complete your secure crypto payment via NOWPayments.</p>
+                        
+                        <a id="cryptoInvoiceLink" href="#" target="_blank" class="btn-crypto" style="text-decoration: none; margin-bottom: 1.25rem;">
+                            <i data-lucide="external-link"></i> Open Payment Link
+                        </a>
+
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.75rem; background: var(--surface); border-radius: 8px; border: 1px solid var(--outline-variant);">
+                            <div class="payment-spinner"></div>
+                            <span id="cryptoStatusText" style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">Waiting for payment...</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -874,5 +900,7 @@
             setTimeout(remove, 5000);
         };
     </script>
+<script src="js/cookie-consent.js"></script>
 </body>
 </html>
+

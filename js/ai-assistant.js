@@ -11,6 +11,12 @@ const sendBtn = document.getElementById('sendBtn');
 let chatHistory = JSON.parse(localStorage.getItem('imgnodus_chat_history')) || [];
 let isFirstOpen = true;
 
+function scrollToBottom() {
+    setTimeout(() => {
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }, 10);
+}
+
 function initChat() {
     chatBody.innerHTML = '';
     
@@ -19,6 +25,7 @@ function initChat() {
             appendMessage(msg.text, msg.isUser, false);
         });
         showFaqOptions();
+        scrollToBottom();
     }
 }
 initChat();
@@ -33,7 +40,7 @@ document.addEventListener('click', (e) => {
         if (!isOpen && chatHistory.length === 0 && isFirstOpen) {
             isFirstOpen = false;
             (async () => {
-                const greeting = "Hi, welcome to ImgNodus! I'm IR Assistant, assisting you with your image hosting journey. How can I help you today?";
+                const greeting = "Hi, I'm IR. I can help answer queries about image infrastructure and optimize your asset workflows. What can I do for you today?";
                 await typeMessage(greeting, false);
                 chatHistory.push({ text: greeting, isUser: false });
                 saveHistory();
@@ -54,7 +61,7 @@ function saveHistory() {
 
 async function getGeminiResponse(userMessage) {
     const prompt = `
-    You are IR Assistant, a helpful AI expert for "ImgNodus", a high-performance image hosting and nodal infrastructure platform for developers.
+    You are IR, a highly intelligent AI assistant for "ImgNodus", a high-performance image hosting infrastructure.
     
     Product Details:
     - ImgNodus offers: Auto WebP conversion, Global Nodal CDN (200+ edges), Developer-first SDKs, and scalable storage.
@@ -129,7 +136,7 @@ async function typeMessage(text, isUser = false) {
         } else {
             msgDiv.innerHTML = formatText(currentText);
         }
-        chatBody.scrollTop = chatBody.scrollHeight;
+        scrollToBottom();
         await new Promise(r => setTimeout(r, 15)); // typing speed
     }
 }
