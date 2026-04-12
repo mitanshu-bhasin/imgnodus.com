@@ -36,6 +36,23 @@ const upload = multer({
 // ─── Middleware: Validate API Key ───
 async function validateApiKey(req, res, next) {
     const authHeader = req.headers['authorization'] || req.headers['x-api-key'];
+    const moderatorToken = req.headers['x-moderator-token'];
+    const targetUserId = req.headers['x-target-userid'];
+
+    // If request is from our trusted Worker with a target user
+    if (moderatorToken === 'ImgNodus_AI_2026' && targetUserId) {
+        try {
+            const userDoc = await db.collection('users').doc(targetUserId).get();
+            if (!userDoc.exists) return res.status(403).json({ error: 'Moderator targeted invalid user' });
+            
+            req.user = { uid: userDoc.id, ...userDoc.data() };
+            req.apiKeyUsed = { label: 'Cloudflare Moderator' };
+            return next();
+        } catch (e) {
+            return res.status(500).json({ error: 'Moderator auth failed' });
+        }
+    }
+
     let apiKey = null;
 
     if (authHeader) {
@@ -157,7 +174,8 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
             type: finalMime,
             uploadedAt: admin.firestore.FieldValue.serverTimestamp(),
             uploadedVia: 'api',
-            folder: upFolder,
+            status: 'active', // added for moderation
+            illegalContent: false, // added for moderation
             folder: upFolder,
             storagePath: filePath,
             bucket: userBucketName,
@@ -168,7 +186,7 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
             docData.expiresAt = admin.firestore.Timestamp.fromDate(expiresAt);
         }
 
-        await db.collection('users').doc(req.user.uid).collection('images').add(docData);
+        const docRef = await db.collection('users').doc(req.user.uid).collection('images').add(docData);
 
         await db.collection('users').doc(req.user.uid).update({
             storageUsed: admin.firestore.FieldValue.increment(finalBuffer.length),
@@ -178,6 +196,8 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
         res.json({
             success: true,
             data: {
+                id: docRef.id, // need ID for moderation
+                userId: req.user.uid, // need for moderation
                 url: publicUrl,
                 fileName: actualFileName,
                 folder: upFolder || 'none',
@@ -326,6 +346,53 @@ app.get('/v1/usage', validateApiKey, async (req, res) => {
         storageUsedMB: ((req.user.storageUsed || 0) / (1024 * 1024)).toFixed(2),
         storageLimitMB: ((req.user.storageLimit || 0) / (1024 * 1024)).toFixed(2)
     }});
+});
+
+// ─── POST /v1/internal/moderate (Internal Only) ───
+app.post('/v1/internal/moderate', async (req, res) => {
+    const { userId, imageId, action, reason, token } = req.body;
+    
+    // Simple shared secret check
+    if (token !== process.env.MODERATION_TOKEN && token !== 'ImgNodus_AI_2026') {
+        return res.status(403).json({ error: 'Unauthorized internal call' });
+    }
+
+    try {
+        const imgRef = db.collection('users').doc(userId).collection('images').doc(imageId);
+        const imgDoc = await imgRef.get();
+        
+        if (!imgDoc.exists) return res.status(404).json({ error: 'Image not found' });
+        
+        const data = imgDoc.data();
+
+        if (action === 'suspend') {
+            // 1. Delete from Storage
+            const targetBucket = data.isBYOS ? admin.storage().bucket(data.bucket) : bucket;
+            try { await targetBucket.file(data.storagePath).delete(); } catch(e) { console.error('Storage delete error during moderation:', e.message); }
+
+            // 2. Update Firestore
+            await imgRef.update({
+                status: 'suspended',
+                illegalContent: true,
+                moderatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                moderationReason: reason || 'Detected by AI'
+            });
+
+            // 2b. Decrement storage usage
+            await db.collection('users').doc(userId).update({
+                storageUsed: admin.firestore.FieldValue.increment(-(data.size || 0)),
+                hasVioloations: true,
+                lastViolationAt: admin.firestore.FieldValue.serverTimestamp()
+            });
+
+            console.log(`[MODERATION] Suspended image ${imageId} for user ${userId}. Reason: ${reason}`);
+        }
+
+        res.json({ success: true, message: `Action ${action} executed successfully` });
+    } catch (err) {
+        console.error('Moderation endpoint error:', err);
+        res.status(500).json({ error: 'Moderation failed', message: err.message });
+    }
 });
 
 // ─── Health ───

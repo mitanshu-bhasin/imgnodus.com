@@ -1,0 +1,14 @@
+name = "img-moderator"
+main = "src/index.js"
+compatibility_date = "2024-11-20"
+
+[ai]
+binding = "AI"
+
+[vars]
+FIREBASE_PROJECT_ID = "explyras"
+FIREBASE_STORAGE_BUCKET = "explyras.firebasestorage.app"
+
+# You will need to add the following secrets via wrangler:
+# - FIREBASE_SERVICE_ACCOUNT (JSON string)
+# - API_SECRET_TOKEN (For authenticating internal calls if any)

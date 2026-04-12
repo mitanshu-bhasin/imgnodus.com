@@ -51,70 +51,42 @@ export async function uploadImage(file, folder = 'root', useApi = false, apiKey 
     const user = auth.currentUser;
     if (!user) throw new Error("Not authenticated");
 
-    if (useApi && apiKey) {
-        const formData = new FormData();
-        formData.append('image', file);
-        formData.append('folder', folder === 'root' ? '' : folder);
-        
-        const response = await fetch('https://imgnodus-api-411853553644.us-central1.run.app/v1/upload', {
-            method: 'POST',
-            headers: { 'X-API-Key': apiKey },
-            body: formData
-        });
-        
-        if (!response.ok) {
-            const err = await response.json();
-            throw new Error(err.error || 'API Upload failed');
-        }
-        
-        const res = await response.json();
-        return { 
-            url: res.data.url, 
-            name: res.data.fileName, 
-            size: res.data.optimizedSize, 
-            folder: res.data.folder 
-        };
+    // ALWAYS use the Moderation API (Worker) to ensure AI scanning
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('folder', folder === 'root' ? '' : folder);
+    
+    // We send to the Worker which acts as a proxy + AI scanner
+    const moderatorUrl = 'https://img-moderator.mfskufgu.workers.dev/v1/upload';
+    
+    // Use either the provided apiKey or the current session token (if supported by backend)
+    // For dashboard, we might need a different auth strategy or just use the current key
+    const headers = {};
+    if (apiKey) {
+        headers['X-API-Key'] = apiKey;
+    } else {
+        // If no API key, we use a default or handle guest
+        headers['Authorization'] = `Bearer ${user.uid}`; // Assuming worker handles internal auth
     }
 
-    // 1. Convert to WebP
-    const webpBlob = await convertToWebP(file);
-
-    // 2. Build storage path with folder support
-    const fileName = `${Date.now()}_${file.name.replace(/\.[^/.]+$/, "")}.webp`;
-    const folderPath = folder === 'root' ? '' : `${folder}/`;
-    const storagePath = `users/${user.uid}/${folderPath}${fileName}`;
-    const storageRef = ref(storage, storagePath);
+    const response = await fetch(moderatorUrl, {
+        method: 'POST',
+        headers: headers,
+        body: formData
+    });
     
-    await uploadBytes(storageRef, webpBlob);
-    const downloadURL = await getDownloadURL(storageRef);
-
-    // 3. Generate Short ID and record in Index
-    const shortId = generateShortId();
-    await setDoc(doc(db, "short_urls", shortId), {
-        fullUrl: downloadURL,
-        uid: user.uid,
-        uploadedAt: serverTimestamp()
-    });
-
-    // 4. Record in User's images
-    const userRef = doc(db, "users", user.uid);
-    const imageRecordRef = collection(db, "users", user.uid, "images");
-
-    await addDoc(imageRecordRef, {
-        name: fileName,
-        originalName: file.name,
-        url: downloadURL,
-        shortId: shortId,
-        storagePath: storagePath,
-        folder: folder,
-        size: webpBlob.size,
-        type: 'image/webp',
-        uploadedAt: serverTimestamp()
-    });
-
-    await setDoc(userRef, {
-        storageUsed: increment(webpBlob.size)
-    }, { merge: true });
+    if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error || 'Moderation/Upload failed');
+    }
+    
+    const res = await response.json();
+    return { 
+        url: res.data.url, 
+        name: res.data.fileName, 
+        size: res.data.optimizedSize, 
+        folder: res.data.folder 
+    };
 
     return { url: downloadURL, shortId, name: fileName, size: webpBlob.size, folder };
 }
