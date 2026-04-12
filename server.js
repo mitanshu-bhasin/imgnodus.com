@@ -1,8 +1,102 @@
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
+const axios = require('axios');
+const admin = require('firebase-admin');
+const cors = require('cors');
+
 const app = express();
-const PORT = process.env.PORT || 8080;
+app.use(cors());
+app.use(express.json());
+
+// NOWPayments Configuration
+const NOWPAYMENTS_API_KEY = '86K0VTM-V8WMY1Y-GYW0ZRG-B9QY47C';
+const NOWPAYMENTS_API_URL = 'https://api.nowpayments.io/v1';
+
+// Initialize Firebase Admin with credentials from env
+try {
+    admin.initializeApp({
+        projectId: process.env.FIREBASE_PROJECT_ID || 'explyras',
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'explyras.firebasestorage.app'
+    });
+    console.log('[Root Server] Firebase Admin initialized');
+} catch (err) {
+    if (!/already exists/.test(err.message)) {
+        console.error('Firebase Admin init error:', err.message);
+    }
+}
+const db = admin.firestore();
+
+// ── CRYPTO PAYMENTS (NOWPAYMENTS) ──
+
+// Create Invoice
+app.post('/v1/payment/create-crypto-invoice', async (req, res) => {
+    try {
+        const { uid, email, amount, currency = 'usd' } = req.body;
+        if (!uid || !email) return res.status(400).json({ error: 'Missing uid or email' });
+
+        const response = await axios.post(`${NOWPAYMENTS_API_URL}/invoice`, {
+            price_amount: amount || 9.99,
+            price_currency: currency,
+            order_id: `PRO_${uid}_${Date.now()}`,
+            order_description: 'ImgNodus Pro Plan Subscription (1 Year)',
+            success_url: 'https://imgnodus.com/dashboard.html?payment=success',
+            cancel_url: 'https://imgnodus.com/dashboard.html?payment=cancel'
+        }, {
+            headers: { 'x-api-key': NOWPAYMENTS_API_KEY, 'Content-Type': 'application/json' }
+        });
+
+        res.json(response.data);
+    } catch (error) {
+        console.error('NOWPayments Create Invoice Error:', error.response?.data || error.message);
+        res.status(500).json({ error: 'Failed to create crypto invoice' });
+    }
+});
+
+// Check Status and Upgrade User
+app.get('/v1/payment/check-crypto-status/:invoiceId', async (req, res) => {
+    try {
+        const { invoiceId } = req.params;
+        const { uid } = req.query;
+
+        const response = await axios.get(`${NOWPAYMENTS_API_URL}/payment/?invoice_id=${invoiceId}`, {
+            headers: { 'x-api-key': NOWPAYMENTS_API_KEY }
+        });
+
+        const payments = response.data.data;
+        if (!payments || payments.length === 0) {
+            return res.json({ status: 'waiting', message: 'No payment detected yet.' });
+        }
+
+        const latestPayment = payments[0];
+        const status = latestPayment.payment_status;
+
+        if (status === 'finished' && uid) {
+            const userRef = db.collection('users').doc(uid);
+            const userDoc = await userRef.get();
+
+            if (userDoc.exists && userDoc.data().tier !== 'pro') {
+                const now = new Date();
+                const expiryDate = new Date();
+                expiryDate.setFullYear(now.getFullYear() + 1);
+
+                await userRef.update({
+                    tier: 'pro',
+                    maxUploadSize: 104857600, // 100MB
+                    storageLimit: 536870912000, // 500GB
+                    bandwidthLimit: 1099511627776, // 1TB
+                    proExpiry: expiryDate.toISOString(),
+                    updatedAt: now.toISOString()
+                });
+            }
+        }
+
+        res.json({ status: status });
+    } catch (error) {
+        console.error('NOWPayments Status Check Error:', error.response?.data || error.message);
+        res.status(500).json({ error: 'Failed to check payment status' });
+    }
+});
 
 // Dynamic endpoint for environment variables in the frontend
 app.get('/js/env-config.js', (req, res) => {
@@ -22,17 +116,16 @@ app.get('/js/env-config.js', (req, res) => {
 // Serve static files from the current directory
 app.use(express.static(path.join(__dirname)));
 
-// Handle Single Page Application routing (fallback to index.html)
+// Handle Single Page Application routing
 app.get('*', (req, res) => {
-    // Check if the request is for a specific HTML file, else serve index.html
-    const requestedPath = path.join(__dirname, req.path);
     if (req.path.endsWith('.html')) {
-        res.sendFile(requestedPath);
+        res.sendFile(path.join(__dirname, req.path));
     } else {
         res.sendFile(path.join(__dirname, 'index.html'));
     }
 });
 
+const PORT = process.env.PORT || 8080;
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`ImgNodus Nodal Server running on http://0.0.0.0:${PORT}`);
 });

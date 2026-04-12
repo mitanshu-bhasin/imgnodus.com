@@ -1160,7 +1160,7 @@ function setupBYOSListeners() {
 
 // ── Crypto Payments (NOWPayments) ──
 const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-    ? 'http://localhost:5000' 
+    ? `${window.location.protocol}//${window.location.hostname}:${window.location.port || '8080'}` 
     : 'https://imgnodus-api-411853553644.us-central1.run.app';
 
 async function startCryptoPayment() {
