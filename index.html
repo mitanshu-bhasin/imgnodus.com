@@ -15,17 +15,31 @@
     <!-- Navigation -->
     <nav class="navbar">
         <div class="container nav-container">
-            <a href="index.html" class="logo">
-                <img src="assets/logo.png" alt="ImgNodus Logo">
-                ImgNodus
-            </a>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                    <img src="assets/nobg.png" alt="ImgNodus Logo" style="height: 38px;">
+                    <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
+                </a>
+                <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
+                <a href="https://explyra.me" target="_blank" style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                    <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
+                    <span>EXPLYRA</span>
+                </a>
+            </div>
             <div class="nav-links" id="navLinks">
                 <!-- Mobile Structure (only visible on mobile via CSS) -->
                 <div class="mobile-nav-top">
-                    <a href="index.html" class="logo">
-                        <img src="assets/logo.png" alt="ImgNodus">
-                        ImNodus
-                    </a>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                            <img src="assets/nobg.png" alt="ImgNodus Logo" style="height: 32px;">
+                            <span style="font-weight: 800; font-size: 1.1rem; color: var(--on-surface);">ImgNodus</span>
+                        </a>
+                        <div style="height: 16px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
+                        <a href="https://explyra.me" target="_blank" style="font-size: 0.6rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                            <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
+                            <span>EXPLYRA</span>
+                        </a>
+                    </div>
                     <div style="display: flex; gap: 1rem; align-items: center;">
                         <a href="login.html" style="text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem;">Login</a>
                         <button class="btn" id="closeMenuBtn" style="padding: 0; background: transparent; border: none; color: var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button>
@@ -548,10 +562,17 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brands-col">
-                    <a href="index.html" class="logo" style="margin-bottom: 1.5rem;">
-                        <img src="assets/logo.png" alt="ImgNodus Logo">
-                        ImgNodus
-                    </a>
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                        <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                            <img src="assets/nobg.png" alt="ImgNodus Logo" style="height: 42px;">
+                            <span style="font-weight: 800; font-size: 1.4rem; color: var(--on-surface);">ImgNodus</span>
+                        </a>
+                        <div style="height: 24px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
+                        <a href="https://explyra.me" target="_blank" style="font-size: 0.75rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                            <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
+                            <span>EXPLYRA</span>
+                        </a>
+                    </div>
                     <p>The nodal architecture behind India's next hundred million developers. Built for speed, scaled for global demand.</p>
                     
                     <div class="footer-partners" style="margin-top: 2rem;">
@@ -615,8 +636,8 @@
                     <ul class="footer-links">
                         <li><a href="about.html">About Us</a></li>
                         <li><a href="contact.html">Contact Us</a></li>
+                        <li><a href="partner.html">Our Partners</a></li>
                         <li><a href="docs.html">Developer Portal</a></li>
-                        <li><a href="faq/">Support FAQs</a></li>
                     </ul>
                 </div>
                 <div class="footer-link-col">

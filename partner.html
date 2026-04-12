@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Partners | ImgNodus</title>
+    <meta name="description" content="Meet the industry leaders and visionaries who partner with ImgNodus to build the future of image infrastructure.">
+    <link rel="stylesheet" href="css/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .partner-hero {
+            padding: 10rem 0 5rem;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(77,142,255,0.08) 0%, transparent 70%);
+        }
+        .partner-hero h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 1rem; }
+        .partner-hero h1 span { background: linear-gradient(135deg, var(--primary), #a78bfa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .partner-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            padding-bottom: 8rem;
+        }
+        .partner-card {
+            background: var(--surface);
+            border: 1px solid var(--outline-variant);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+        .partner-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            background: linear-gradient(180deg, var(--surface) 0%, rgba(77,142,255,0.03) 100%);
+        }
+        .partner-logo {
+            height: 50px;
+            max-width: 180px;
+            object-fit: contain;
+            filter: grayscale(1) contrast(0.8);
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+        .partner-card:hover .partner-logo {
+            filter: grayscale(0) contrast(1);
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        .partner-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--on-surface);
+        }
+        .partner-tag {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: rgba(77,142,255,0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="bg-mesh">
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                    <img src="assets/nobg.png" alt="ImgNodus Logo" style="height: 38px;">
+                    <span style="font-weight: 800; font-size: 1.2rem; color: var(--on-surface);">ImgNodus</span>
+                </a>
+                <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
+                <a href="https://explyra.me" target="_blank" style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                    <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
+                    <span>EXPLYRA</span>
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="login.html" class="btn btn-secondary">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="partner-hero">
+        <div class="container">
+            <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(77,142,255,0.1); color: var(--primary); padding: 0.5rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1.5rem;">
+                <i data-lucide="users" size="16"></i> Ecosystem Partners
+            </div>
+            <h1>The Network <span>Behind Us</span></h1>
+            <p style="color:var(--on-surface-variant);max-width:600px;margin:0 auto;font-size:1.1rem;">We collaborate with industry titans and innovative local leaders to provide world-class image infrastructure.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="partner-grid">
+            <!-- Google -->
+            <div class="partner-card">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google" class="partner-logo">
+                <div class="partner-name">Google Cloud</div>
+                <div class="partner-tag">Infrastructure Partner</div>
+            </div>
+
+            <!-- Microsoft -->
+            <div class="partner-card">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg" alt="Microsoft" class="partner-logo">
+                <div class="partner-name">Microsoft</div>
+                <div class="partner-tag">Strategic Partner</div>
+            </div>
+
+            <!-- MongoDB -->
+            <div class="partner-card">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/93/MongoDB_Logo.svg" alt="MongoDB" class="partner-logo">
+                <div class="partner-name">MongoDB Atlas</div>
+                <div class="partner-tag">Database for Startups</div>
+            </div>
+
+            <!-- Adobe -->
+            <div class="partner-card">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/af/Adobe_Inc._logo.svg" alt="Adobe" class="partner-logo">
+                <div class="partner-name">Adobe</div>
+                <div class="partner-tag">Creative Workflow</div>
+            </div>
+
+            <!-- Explyra -->
+            <div class="partner-card">
+                <div style="font-size: 2.5rem; font-weight: 900; color: #4d8eff;">EXPL<span style="color:var(--on-surface);">YRA</span></div>
+                <div class="partner-name">Explyra</div>
+                <div class="partner-tag">Parent Agency</div>
+            </div>
+
+            <!-- Kommo -->
+            <div class="partner-card">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Kommo_logo.svg?20220614081335" alt="Kommo" class="partner-logo" onerror="this.src='https://www.kommo.com/static/images/general/logo.svg'">
+                <div class="partner-name">Kommo CRM</div>
+                <div class="partner-tag">CRM Partner</div>
+            </div>
+
+            <!-- Krishna Glass House -->
+            <div class="partner-card">
+                <div style="width: 60px; height: 60px; background: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 1.5rem;">KGH</div>
+                <div class="partner-name">Krishna Glass House</div>
+                <div class="partner-tag">Local Logistics</div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div style="text-align:center; padding-bottom: 4rem;">
+                <div style="display: inline-flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+                    <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                        <img src="assets/nobg.png" alt="ImgNodus Logo" style="height: 38px;">
+                        <span style="font-weight: 800; font-size: 1.4rem; color: var(--on-surface);">ImgNodus</span>
+                    </a>
+                    <div style="height: 24px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
+                    <a href="https://explyra.me" target="_blank" style="font-size: 0.75rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1; text-align: left;">
+                        <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
+                        <span>EXPLYRA</span>
+                    </a>
+                </div>
+                <p style="color:var(--on-surface-variant); font-size: 0.9rem;">© 2026 ImgNodus. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -14,7 +14,7 @@
             background: linear-gradient(180deg, rgba(77,142,255,0.07) 0%, transparent 100%);
         }
         .legal-hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 0.75rem; }
-        .legal-hero h1 span { background: linear-gradient(135deg, var(--primary), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .legal-hero h1 span { background: linear-gradient(135deg, var(--primary), #a78bfa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
         .legal-body {
             max-width: 780px;
             margin: 0 auto;
@@ -51,7 +51,17 @@
 <body class="bg-mesh">
     <nav class="navbar">
         <div class="container nav-container">
-            <a href="index.html" class="logo">ImgNodus</a>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                    <img src="assets/nobg.png" alt="ImgNodus Logo" style="height: 38px;">
+                    <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
+                </a>
+                <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
+                <a href="https://explyra.me" target="_blank" style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                    <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
+                    <span>EXPLYRA</span>
+                </a>
+            </div>
             <div class="nav-links">
                 <a href="index.html" class="nav-item">Home</a>
                 <a href="login.html" class="btn btn-secondary">Login</a>
