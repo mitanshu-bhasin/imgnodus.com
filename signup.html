@@ -4,8 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Up | ImgNodus</title>
+    <script>
+        (function() {
+            const t = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/auth.css">
+    <script src="js/main.js" defer></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 </head>
@@ -31,6 +38,11 @@
 
         <!-- Form -->
         <div class="auth-content">
+            <div style="position: absolute; top: 2rem; right: 2rem;">
+                <button onclick="toggleTheme()" style="background: transparent; border: 1px solid var(--outline); color: var(--on-surface); padding: 0.5rem; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition);">
+                    <i data-lucide="moon" class="theme-toggle-icon" size="20"></i>
+                </button>
+            </div>
             <div class="auth-card">
                 <div style="margin-bottom: 2rem;">
                     <img src="assets/logo.png" alt="ImgNodus" width="40" style="margin-bottom: 1rem; border-radius: 8px;">

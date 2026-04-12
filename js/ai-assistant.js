@@ -1,5 +1,5 @@
-const API_KEY = (window.env && window.env.GEMINI_API_KEY) || "AIzaSyCA36DOoQGv51JCrEkIbVxXtaw6WkN_4GY";
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key=${API_KEY}`;
+const API_KEY = (window.env && window.env.GEMINI_API_KEY) || "AIzaSyAfVBKgMZZ9k7zrma3_uGEpxF5LKKBeRe8";
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
 
 const askBtn = document.getElementById('askBtn');
 const chatWindow = document.getElementById('chatWindow');

@@ -21,18 +21,71 @@ function minifyJS(content) {
         .trim();
 }
 
+// Helper to minify HTML (robust-ish for a script)
+function minifyHTML(html) {
+    const placeholders = [];
+    // Protect pre, code, script, style from whitespace collapsing
+    const protectedTagRegex = /<(pre|code|script|style)[\s\S]*?<\/\1>/gi;
+    
+    let processed = html.replace(protectedTagRegex, (match) => {
+        placeholders.push(match);
+        return `___HTML_MIN_PLACEHOLDER_${placeholders.length - 1}___`;
+    });
+
+    processed = processed
+        .replace(/<!--[\s\S]*?-->/g, '') // remove comments
+        .replace(/>\s+</g, '><')          // remove space between tags
+        .replace(/\s{2,}/g, ' ')         // collapse multiple spaces
+        .trim();
+
+    // Restore protected tags
+    return processed.replace(/___HTML_MIN_PLACEHOLDER_(\d+)___/g, (match, id) => {
+        return placeholders[parseInt(id)];
+    });
+}
+
 function copyRecursiveSync(src, dest) {
     const exists = fs.existsSync(src);
     const stats = exists && fs.statSync(src);
     const isDirectory = exists && stats.isDirectory();
     if (isDirectory) {
-        if (!fs.existsSync(dest)) fs.mkdirSync(dest);
+        if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
         fs.readdirSync(src).forEach((childItemName) => {
             copyRecursiveSync(path.join(src, childItemName), path.join(dest, childItemName));
         });
     } else {
         fs.copyFileSync(src, dest);
     }
+}
+
+// Function to recursively process and minify HTML files
+function processHtmlFiles(dir, relativeDir = '') {
+    if (!fs.existsSync(dir)) return;
+    const items = fs.readdirSync(dir);
+    
+    items.forEach(item => {
+        const fullPath = path.join(dir, item);
+        const relPath = path.join(relativeDir, item);
+        const stats = fs.statSync(fullPath);
+
+        if (stats.isDirectory()) {
+            // Skip dist, node_modules, and hidden folders
+            if (item === 'dist' || item === 'node_modules' || item.startsWith('.') || item === 'assets') return;
+            
+            const destSubDir = path.join(distDir, relPath);
+            if (!fs.existsSync(destSubDir)) fs.mkdirSync(destSubDir, { recursive: true });
+            processHtmlFiles(fullPath, relPath);
+        } else if (item.endsWith('.html')) {
+            const content = fs.readFileSync(fullPath, 'utf8');
+            const destPath = path.join(distDir, relPath);
+            
+            // Ensure parent directory exists
+            fs.mkdirSync(path.dirname(destPath), { recursive: true });
+            
+            fs.writeFileSync(destPath, minifyHTML(content));
+            console.log(`📄 Minified ${relPath}`);
+        }
+    });
 }
 
 function build() {
@@ -42,44 +95,13 @@ function build() {
     if (fs.existsSync(distDir)) {
         fs.rmSync(distDir, { recursive: true, force: true });
     }
-    fs.mkdirSync(distDir);
+    fs.mkdirSync(distDir, { recursive: true });
     console.log('✅ Created dist directory');
 
-    // 2. Create subdirectories
-    ['css', 'js', 'assets', 'faq', 'sdk'].forEach(dir => {
-        if (!fs.existsSync(path.join(distDir, dir))) {
-            fs.mkdirSync(path.join(distDir, dir));
-        }
-    });
+    // 2. Process all HTML files recursively
+    processHtmlFiles(__dirname);
 
-    // 3. Process HTML files (root)
-    const htmlFiles = [
-        'index.html', 'dashboard.html', 'signup.html', 
-        'login.html', 'docs.html', 'founders.html', 'contact.html', 'reset.html', 'reports.html'
-    ];
-    htmlFiles.forEach(file => {
-        if (fs.existsSync(file)) {
-            fs.copyFileSync(file, path.join(distDir, file));
-            console.log(`📄 Copied ${file}`);
-        }
-    });
-
-    // 4. Process FAQ
-    if (fs.existsSync('faq/index.html')) {
-        fs.copyFileSync('faq/index.html', path.join(distDir, 'faq', 'index.html'));
-        console.log('📄 Copied faq/index.html');
-    }
-
-    // 5. Process SDK
-    if (fs.existsSync('sdk')) {
-        const sdkFiles = fs.readdirSync('sdk').filter(f => f.endsWith('.html'));
-        sdkFiles.forEach(file => {
-            fs.copyFileSync(path.join('sdk', file), path.join(distDir, 'sdk', file));
-            console.log(`📄 Copied sdk/${file}`);
-        });
-    }
-
-    // 5. Minify CSS
+    // 3. Minify CSS
     const cssFiles = fs.readdirSync('css').filter(f => f.endsWith('.css'));
     cssFiles.forEach(file => {
         const content = fs.readFileSync(path.join('css', file), 'utf8');
@@ -87,7 +109,7 @@ function build() {
         console.log(`🎨 Minified ${file}`);
     });
 
-    // 6. Minify JS
+    // 4. Minify JS
     const jsFiles = fs.readdirSync('js').filter(f => f.endsWith('.js'));
     jsFiles.forEach(file => {
         const content = fs.readFileSync(path.join('js', file), 'utf8');

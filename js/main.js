@@ -1,7 +1,56 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Theme Management
+    const initTheme = () => {
+        const savedTheme = localStorage.getItem('theme');
+        // If no saved theme, default to 'light' (Razorpay style) 
+        // regardless of system preference (user requirement)
+        const themeToApply = savedTheme || 'light';
+        document.documentElement.setAttribute('data-theme', themeToApply);
+        updateThemeIcons(themeToApply);
+    };
+
+    window.toggleTheme = () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcons(newTheme);
+    };
+
+    const updateThemeIcons = (theme) => {
+        const icons = document.querySelectorAll('.theme-toggle-icon');
+        icons.forEach(icon => {
+            if (icon.tagName.toLowerCase() === 'i') {
+                icon.setAttribute('data-lucide', theme === 'dark' ? 'sun' : 'moon');
+            }
+        });
+        if (window.lucide) window.lucide.createIcons();
+    };
+
+    initTheme();
+
+    // Ask IR (AI Widget) Logic
+    const askIrBtn = document.getElementById('askIrBtn');
+    const askIrPanel = document.getElementById('askIrPanel');
+    const closeAskIr = document.getElementById('closeAskIr');
+
+    if (askIrBtn && askIrPanel) {
+        askIrBtn.addEventListener('click', () => {
+            askIrPanel.classList.toggle('active');
+        });
+
+        if (closeAskIr) {
+            closeAskIr.addEventListener('click', () => {
+                askIrPanel.classList.remove('active');
+            });
+        }
+    }
+
     // Mobile Menu Toggle
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const navLinks = document.getElementById('navLinks');
+// ... rest of the file ...
     const mobileOverlay = document.getElementById('mobileOverlay');
 
     if (mobileMenuBtn && navLinks) {
@@ -31,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Navbar scroll effect
-    const navbar = document.querySelector('.navbar');
+    const navbar = document.querySelector('.lp-navbar');
     window.addEventListener('scroll', () => {
         if (window.scrollY > 20) {
             navbar?.classList.add('scrolled');
@@ -41,9 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // FAQ Accordion
-    const faqItems = document.querySelectorAll('.faq-item');
+    const faqItems = document.querySelectorAll('.lp-faq-item');
     faqItems.forEach(item => {
-        const question = item.querySelector('.faq-question');
+        const question = item.querySelector('.lp-faq-question');
         question.addEventListener('click', () => {
             const isActive = item.classList.contains('active');
             

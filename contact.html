@@ -248,6 +248,41 @@
         </div>
     </footer>
 
+    <script type="module">
+        import { db } from './js/firebase-config.js';
+        import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        document.querySelector('.contact-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const origHTML = btn.innerHTML;
+            
+            const data = {
+                firstName: e.target.querySelector('input[placeholder="Mitanshu"]').value,
+                lastName: e.target.querySelector('input[placeholder="Bhasin"]').value,
+                email: e.target.querySelector('input[type="email"]').value,
+                message: e.target.querySelector('textarea').value,
+                timestamp: serverTimestamp()
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<i data-lucide="loader" class="spin"></i> Sending...';
+            if (window.lucide) window.lucide.createIcons();
+
+            try {
+                await addDoc(collection(db, "contacts"), data);
+                window.showToast("Message sent successfully! We\\'ll get back to you soon.", "success");
+                e.target.reset();
+            } catch (err) {
+                console.error(err);
+                window.showToast("Failed to send message. Please try again later.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHTML;
+                if (window.lucide) window.lucide.createIcons();
+            }
+        });
+    </script>
     <script src="js/main.js"></script>
     <script>lucide.createIcons();</script>
 </body>

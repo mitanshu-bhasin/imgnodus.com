@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Contact Us | ImgNodus</title><link rel="stylesheet" href="css/index.css"> <script src="https://unpkg.com/lucide@latest"></script> <style>
+        .contact-hero {
+            padding: 10rem 0 4rem;
+            background: linear-gradient(to bottom, #f8fafc, #ffffff);
+            text-align: center;
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 4rem;
+            margin-bottom: 6rem;
+        }
+        .info-card {
+            background: #ffffff;
+            padding: 3rem;
+            border-radius: 24px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        }
+        .info-item {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .info-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            background: rgba(51, 149, 255, 0.1);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .contact-form {
+            background: white;
+            padding: 4rem;
+            border-radius: 32px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.08);
+        }
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 0.875rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(51, 149, 255, 0.1);
+        }
+    </style> <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus"></head><body><div class="mobile-overlay" id="mobileOverlay"></div><nav class="navbar"><div class="container nav-container"><div style="display: flex; align-items: center; gap: 0.75rem;"><a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;"><img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;"><span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span></a><div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div><a href="https://explyra.me" target="_blank" style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;"><span style="color: var(--on-surface-variant); font-weight: 400;">BY</span><span>EXPLYRA</span></a></div><div class="nav-links" id="navLinks"><div class="mobile-nav-top"><div style="display: flex; align-items: center; gap: 0.75rem;"><a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;"><img src="assets/logo.png" alt="ImgNodus Logo" style="height: 32px;"><span style="font-weight: 800; font-size: 1.1rem; color: var(--on-surface);">ImgNodus</span></a><div style="height: 16px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div><a href="https://explyra.me" target="_blank" style="font-size: 0.6rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;"><span style="color: var(--on-surface-variant); font-weight: 400;">BY</span><span>EXPLYRA</span></a></div><button class="btn" id="closeMenuBtn" style="padding:0;background:transparent;border:none;color:var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button></div><div class="mobile-nav-body"><a href="index.html" class="mobile-nav-item"><i data-lucide="home" size="20"></i> Home</a><a href="docs.html" class="mobile-nav-item"><i data-lucide="book-open" size="20"></i> Developers</a><a href="index.html#pricing" class="mobile-nav-item"><i data-lucide="credit-card" size="20"></i> Pricing</a><a href="contact.html" class="mobile-nav-item active"><i data-lucide="mail" size="20"></i> Contact</a></div><div class="mobile-nav-footer"><a href="signup.html" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started Free</a></div><a href="index.html" class="nav-item desktop-only">Home</a><a href="docs.html" class="nav-item desktop-only">Developers</a><a href="index.html#pricing" class="nav-item desktop-only">Pricing</a><div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;"><a href="login.html" class="btn btn-secondary">Login</a><a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a></div></div><button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button></div></nav><header class="contact-hero"><div class="container"><h1>Get in <span>Touch</span></h1><p style="color:#64748b;max-width:600px;margin:0 auto;font-size:1.25rem;">Have questions? Our engineering team is ready to help you scale.</p></div></header><main class="container"><div class="contact-grid"><div class="info-card"><div class="info-item"><div class="info-icon"><i data-lucide="mail"></i></div><div><h4 style="color:#0f172a;margin-bottom:0.25rem;">Email Us</h4><p style="color:#64748b;">support@imgnodus.com</p></div></div><div class="info-item"><div class="info-icon"><i data-lucide="phone"></i></div><div><h4 style="color:#0f172a;margin-bottom:0.25rem;">Call Us</h4><p style="color:#64748b;">+91 8076108584</p></div></div><div class="info-item"><div class="info-icon"><i data-lucide="map-pin"></i></div><div><h4 style="color:#0f172a;margin-bottom:0.25rem;">Visit Us</h4><p style="color:#64748b; font-size: 0.85rem; line-height: 1.5;">WZ-89, Shop No. 2, Mohan Nagar Pankha Road, Opp D-Block, Janakpuri, near Hanuman Mandir, Sagar Pur, New Delhi, Delhi 110046</p></div></div><div class="info-item"><div class="info-icon"><i data-lucide="message-square"></i></div><div><h4 style="color:#0f172a;margin-bottom:0.25rem;">Live Chat</h4><p style="color:#64748b;">Available 24/7 for Pro users</p></div></div><div style="margin-top:2rem;padding-top:2rem;border-top:1px solid #e2e8f0;"><p style="font-size:0.8rem;color:#94a3b8;margin-bottom:1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Follow Us</p><div style="display:flex;gap:0.75rem;flex-wrap:wrap;"><a href="https://instagram.com/imgnodus" class="social-btn" title="Instagram"><i data-lucide="instagram" size="18"></i></a><a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn"><i data-lucide="linkedin" size="18"></i></a><a href="https://twitter.com/imgnodus" class="social-btn" title="X (Twitter)"><i data-lucide="twitter" size="18"></i></a><a href="https://facebook.com/imgnodus" class="social-btn" title="Facebook"><i data-lucide="facebook" size="18"></i></a><a href="https://youtube.com/@imgnodus" class="social-btn" title="YouTube"><i data-lucide="youtube" size="18"></i></a></div></div></div><form class="contact-form"><div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;"><div class="form-group"><label>First Name</label><input type="text" class="form-input" placeholder="Mitanshu"></div><div class="form-group"><label>Last Name</label><input type="text" class="form-input" placeholder="Bhasin"></div></div><div class="form-group"><label>Work Email</label><input type="email" class="form-input" placeholder="you@company.com"></div><div class="form-group"><label>How can we help?</label><textarea class="form-input" style="height:150px;resize:none;" placeholder="Tell us about your infrastructure needs..."></textarea></div><button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:1.25rem;">Send Message <i data-lucide="send" size="16"></i></button></form></div></main><footer class="footer"><div class="container"><div class="footer-grid"><div class="footer-brands-col"><a href="index.html" class="logo" style="color:#fff;margin-bottom:1.5rem;"><img src="assets/logo.png" alt="ImgNodus"> ImgNodus</a><p>Enterprise-grade image infrastructure for the next generation of digital-first brands in India and beyond.</p><div style="display:flex;gap:1rem;margin-top:1.5rem;"><a href="#" class="social-btn"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg></a><a href="https://linkedin.com/company/imgnodus" class="social-btn"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a><a href="https://github.com/imgnodus" class="social-btn"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg></a></div></div><div class="footer-link-col"><h4>Product</h4><a href="index.html#features">Core Platform</a><a href="playground.html">API Playground</a><a href="docs.html">Documentation</a></div><div class="footer-link-col"><h4>Company</h4><a href="founders.html">Our Story</a><a href="contact.html">Contact Us</a><a href="privacy.html">Privacy Policy</a></div><div class="footer-link-col"><h4>Legal</h4><a href="terms.html">Terms of Use</a><a href="privacy.html">Cookie Policy</a><a href="docs.html">SLA</a></div></div><div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;"><p style="font-size:0.75rem;color:#64748b;">&copy; 2026 ImgNodus Infrastructure. Built in India for the World.</p><div style="display:flex;gap:1.5rem;"><a href="help.html" style="color:#64748b;font-size:0.75rem;text-decoration:none;">Help Center</a><a href="docs.html" style="color:#64748b;font-size:0.75rem;text-decoration:none;">Status</a></div></div></div></footer> <script src="js/main.js"></script> <script>lucide.createIcons();</script> </body></html>

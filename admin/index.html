@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Command Center | ImgNodus</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="admin.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+    <!-- Auth Shield -->
+    <div id="adminAuthShield" class="auth-shield">
+        <div class="shield-content">
+            <div class="logo-spinner">
+                <img src="../assets/logo.png" alt="Logo">
+            </div>
+            <h2>ImgNodus Admin</h2>
+            <p>Authorized Personnel Only</p>
+            <button id="adminLoginBtn" class="btn btn-primary">
+                <i data-lucide="log-in"></i> Sign in with Google
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Admin Shell -->
+    <div id="adminDashboard" class="admin-shell" style="display: none;">
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo">
+                <span>Admin Panel</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="overview">
+                    <i data-lucide="layout-dashboard"></i> Overview
+                </a>
+                <a href="#" class="nav-item" data-tab="users">
+                    <i data-lucide="users"></i> User Control
+                </a>
+                <a href="#" class="nav-item" data-tab="reports">
+                    <i data-lucide="shield-alert"></i> Abuse Reports
+                </a>
+                <a href="#" class="nav-item" data-tab="contacts">
+                    <i data-lucide="mail"></i> Contact Requests
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="adminLogoutBtn" class="logout-btn">
+                    <i data-lucide="log-out"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <button id="mobileMenuBtn" class="mobile-menu-btn desktop-only-hide"><i data-lucide="menu"></i></button>
+                <div class="topbar-search">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="globalSearch" placeholder="Search users by email or UID...">
+                </div>
+                <div class="admin-profile">
+                    <span id="adminName">Admin</span>
+                    <img id="adminAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="Admin">
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div id="tab-overview" class="admin-tab active">
+                <div class="stats-grid">
+                    <div class="stat-card-glass">
+                        <div class="stat-info">
+                            <h3>Total Users</h3>
+                            <p id="statTotalUsers">0</p>
+                        </div>
+                        <i data-lucide="users" class="stat-icon"></i>
+                    </div>
+                    <div class="stat-card-glass warning">
+                        <div class="stat-info">
+                            <h3>Flagged</h3>
+                            <p id="statFlaggedUsers">0</p>
+                        </div>
+                        <i data-lucide="alert-triangle" class="stat-icon"></i>
+                    </div>
+                    <div class="stat-card-glass danger">
+                        <div class="stat-info">
+                            <h3>Reports</h3>
+                            <p id="statPendingReports">0</p>
+                        </div>
+                        <i data-lucide="shield-alert" class="stat-icon"></i>
+                    </div>
+                    <div class="stat-card-glass success">
+                        <div class="stat-info">
+                            <h3>Traffic (MB)</h3>
+                            <p id="statTotalBandwidth">0</p>
+                        </div>
+                        <i data-lucide="activity" class="stat-icon"></i>
+                    </div>
+                </div>
+
+                <div class="recent-sect">
+                    <h3>Recent User Activity</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Status</th>
+                                    <th>Tier</th>
+                                    <th>Score</th>
+                                    <th>Joined</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentUserTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Management Tab -->
+            <div id="tab-users" class="admin-tab">
+                <div class="tab-header">
+                    <h2>User Management</h2>
+                    <div class="filters">
+                        <select id="filterTier">
+                            <option value="all">All Tiers</option>
+                            <option value="free">Free</option>
+                            <option value="pro">Pro</option>
+                            <option value="business">Business</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container full">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User Identification</th>
+                                <th>Tier</th>
+                                <th>Storage / Bandwidth</th>
+                                <th>Safety Score</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullUserTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Abuse Reports Tab -->
+            <div id="tab-reports" class="admin-tab">
+                <h2>Abuse Reports & Policy Violations</h2>
+                <div id="reportsList" class="reports-grid"></div>
+            </div>
+
+            <!-- Contact Requests Tab -->
+            <div id="tab-contacts" class="admin-tab">
+                <h2>Customer Enquiries</h2>
+                <div class="table-container full">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Contact</th>
+                                <th>Subject</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contactTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="editUserModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3>Edit User Control</h3>
+            <div class="user-id-info">
+                <p>UID: <span id="modalUid">---</span></p>
+                <p>Email: <span id="modalEmail">---</span></p>
+            </div>
+            <form id="editUserForm">
+                <div class="form-grid">
+                    <div class="f-group">
+                        <label>Membership Tier</label>
+                        <select id="editTier">
+                            <option value="free">Free Trial</option>
+                            <option value="pro">Pro Plan</option>
+                            <option value="business">Business Elite</option>
+                        </select>
+                    </div>
+                    <div class="f-group">
+                        <label>Account Status</label>
+                        <select id="editStatus">
+                            <option value="active">Active</option>
+                            <option value="suspended">Suspended</option>
+                        </select>
+                    </div>
+                    <div class="f-group">
+                        <label>Storage Limit (GB)</label>
+                        <input type="number" id="editStorage" step="0.1">
+                    </div>
+                    <div class="f-group">
+                        <label>Bandwidth Limit (GB)</label>
+                        <input type="number" id="editBandwidth" step="1">
+                    </div>
+                    <div class="f-group full">
+                        <label>Safety Score (Manual Override)</label>
+                        <div class="score-input">
+                            <input type="range" id="editScore" min="0" max="100">
+                            <span id="scoreVal">100</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editUserModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+            <div class="danger-zone">
+                <button id="deleteUserBtn" class="btn btn-danger-outline">Delete User Account Entirely</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

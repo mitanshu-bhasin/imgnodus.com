@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Guided Tutorial | ImgNodus Docs</title><link rel="stylesheet" href="../css/index.css"><link rel="stylesheet" href="../css/docs.css"> <script src="https://unpkg.com/lucide@latest"></script> <style>
+        .tutorial-step {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+            align-items: flex-start;
+        }
+        .step-number {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #4f8eff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: white;
+            box-shadow: 0 4px 16px rgba(77,142,255,0.35);
+        }
+        .step-content { flex: 1; }
+        .step-content h3 { margin-top: 0; color: var(--on-surface); font-size: 1.1rem; }
+        .step-connector {
+            width: 2px;
+            height: 2.5rem;
+            background: linear-gradient(to bottom, var(--primary), transparent);
+            margin-left: 20px;
+            margin-bottom: 0.5rem;
+        }
+        .tutorial-callout {
+            background: linear-gradient(135deg, rgba(77,142,255,0.1), rgba(77,142,255,0.05));
+            border: 1px solid rgba(77,142,255,0.2);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin: 2rem 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+    </style>
+</head><body><div class="mobile-overlay" id="mobileOverlay"></div><nav class="navbar"><div class="container nav-container"><a href="../index.html" class="logo"><img src="../assets/logo.png" alt="ImgNodus"> ImgNodus</a><div class="nav-links" id="navLinks"><div class="mobile-nav-top"><a href="../index.html" class="logo"><img src="../assets/logo.png" alt="ImgNodus"> ImgNodus</a><button class="btn" id="closeMenuBtn" style="padding:0;background:transparent;border:none;color:var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button></div><div class="mobile-nav-body"><a href="../index.html" class="mobile-nav-item"><i data-lucide="home" size="20"></i> Home</a><a href="../docs.html" class="mobile-nav-item"><i data-lucide="book-open" size="20"></i> Docs</a></div><div class="mobile-nav-footer"><a href="../signup.html" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started Free</a></div><a href="../index.html" class="nav-item desktop-only">Home</a><a href="../docs.html" class="nav-item active desktop-only" style="color:var(--primary);">Docs</a><a href="../index.html#pricing" class="nav-item desktop-only">Pricing</a><div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;"><a href="../login.html" class="btn btn-secondary">Login</a><a href="../signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a></div></div><button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button></div></nav><div class="docs-layout"><aside class="docs-sidebar"><h5>Getting Started</h5><a href="../docs.html" class="docs-nav-link">Introduction</a><a href="auth.html" class="docs-nav-link">Authentication</a><h5>Image API</h5><a href="upload.html" class="docs-nav-link">Upload Image</a><a href="list.html" class="docs-nav-link">List Assets</a><a href="delete.html" class="docs-nav-link">Delete Asset</a><h5>Optimization</h5><a href="webp.html" class="docs-nav-link">Auto WebP</a><a href="resize.html" class="docs-nav-link">On-the-fly Resize</a><h5>SDKs</h5><a href="node.html" class="docs-nav-link">Node.js</a><a href="react-sdk.html" class="docs-nav-link">React</a><a href="netlify.html" class="docs-nav-link">Netlify & SPAs</a><h5>More</h5><a href="../playground.html" class="docs-nav-link">🛝 API Playground</a><a href="tutorial.html" class="docs-nav-link active">📖 Guided Tutorial</a></aside><main class="docs-content"><section class="doc-section"><span style="background:rgba(245,158,11,0.12);color:#f59e0b;padding:0.3rem 0.8rem;border-radius:999px;font-size:0.78rem;font-weight:700;">📖 Tutorial</span><h1 style="margin-top:1rem;">Your First Image Upload — Step by Step</h1><p>This tutorial walks you from zero to live image in under 5 minutes. No prior setup needed beyond a free ImgNodus account.</p><div class="tutorial-callout"><i data-lucide="clock" size="20" style="color:var(--primary);flex-shrink:0;margin-top:2px;"></i><div><strong>Estimated time:</strong> 5 minutes<br><span style="color:var(--on-surface-variant);font-size:0.9rem;">Prerequisites: A free ImgNodus account, Node.js 16+</span></div></div><div class="tutorial-step"><div class="step-number">1</div><div class="step-content"><h3>Create a Free Account</h3><p>Go to <a href="../signup.html" style="color:var(--primary);">imgnodus.com/signup</a> and register. After email verification, you'll land on your Dashboard automatically.</p><p style="margin:0;"><a href="../signup.html" class="btn btn-primary" style="display:inline-flex;gap:0.5rem;align-items:center;font-size:0.875rem;padding:0.6rem 1.2rem;"><i data-lucide="user-plus" size="16"></i> Create Account</a></p></div></div><div class="step-connector"></div><div class="tutorial-step"><div class="step-number">2</div><div class="step-content"><h3>Get Your API Key</h3><p>In your <a href="../dashboard.html" style="color:var(--primary);">Dashboard</a>, navigate to <strong>Developer → API Keys</strong>. Click <em>Generate Key</em>. Keep it safe — you'll only see it once.</p> <pre><code># Your key will look like this:
+IR_KEY_a1b2c3d4e5f6g7h8i9j0</code><button class="copy-btn-docs">Copy</button></pre> </div></div><div class="step-connector"></div><div class="tutorial-step"><div class="step-number">3</div><div class="step-content"><h3>Try the Playground</h3><p>The quickest way to test your key is from the API Playground. Paste your key, pick a file, and hit <strong>Execute</strong>.</p><p><a href="../playground.html" class="btn btn-secondary" style="display:inline-flex;gap:0.5rem;align-items:center;font-size:0.875rem;padding:0.6rem 1.2rem;">Open API Playground <i data-lucide="arrow-right" size="16"></i></a></p></div></div><div class="step-connector"></div><div class="tutorial-step"><div class="step-number">4</div><div class="step-content"><h3>Upload via Code</h3><p>Store your key in a <code>.env</code> file and upload using fetch or our Node.js SDK:</p> <pre><code># .env
+IMGNODUS_API_KEY=IR_KEY_xxxxxxxxxx</code><button class="copy-btn-docs">Copy</button></pre> <pre><code>// upload.js
+require('dotenv').config();
+const fs = require('fs');
+
+async function upload() {
+  const form = new FormData();
+  form.append('image', new Blob([fs.readFileSync('./my-photo.png')]), 'my-photo.png');
+  form.append('folder', 'my-first-upload');
+
+  const res = await fetch('https://imgnodus-api-411853553644.us-central1.run.app/v1/upload', {
+    method: 'POST',
+    headers: { 'X-API-Key': process.env.IMGNODUS_API_KEY },
+    body: form
+  });
+
+  const data = await res.json();
+  console.log('✅ Uploaded!', data.url);
+}
+
+upload();</code><button class="copy-btn-docs">Copy</button></pre> <pre><code>node upload.js
+# ✅ Uploaded! https://storage.googleapis.com/imgnodus/users/.../my-photo.webp</code><button class="copy-btn-docs">Copy</button></pre> </div></div><div class="step-connector"></div><div class="tutorial-step"><div class="step-number">5</div><div class="step-content"><h3>Use the CDN URL in Your App</h3><p>Your returned URL is globally CDN-cached. Embed it directly in your HTML, React, or anywhere:</p> <pre><code>&lt;!-- Plain HTML --&gt;
+&lt;img src="https://storage.googleapis.com/imgnodus/users/.../my-photo.webp"
+     alt="My optimized photo"&gt;
+
+// React
+const MyPhoto = ({ url }) => &lt;img src={url} alt="Optimized" loading="lazy" /&gt;</code><button class="copy-btn-docs">Copy</button></pre> </div></div><div class="tutorial-callout" style="background:linear-gradient(135deg,rgba(34,197,94,0.1),rgba(34,197,94,0.05));border-color:rgba(34,197,94,0.2);"><i data-lucide="check-circle-2" size="20" style="color:#22c55e;flex-shrink:0;margin-top:2px;"></i><div><strong>You did it! 🎉</strong><br><span style="color:var(--on-surface-variant);font-size:0.9rem;">Your image is live, WebP-optimized, and CDN-served globally. Next: explore <a href="resize.html" style="color:var(--primary);">on-the-fly resizing</a> or set up <a href="netlify.html" style="color:var(--primary);">Netlify integration</a>.</span></div></div></section><div class="docs-nav-pagination"><a href="netlify.html" class="docs-prev-btn"><i data-lucide="arrow-left" size="16"></i> Netlify & SPAs</a><a href="../playground.html" class="docs-next-btn">API Playground <i data-lucide="arrow-right" size="16"></i></a></div></main></div> <script src="../js/main.js"></script> <script>lucide.createIcons();document.querySelectorAll('.copy-btn-docs').forEach(b=>{b.addEventListener('click',()=>{navigator.clipboard.writeText(b.parentElement.querySelector('code').innerText);b.innerText='Copied!';setTimeout(()=>b.innerText='Copy',2000);});});</script>
+</body></html>

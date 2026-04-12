@@ -927,6 +927,41 @@ document.getElementById('resetPasswordBtn')?.addEventListener('click', async () 
     }
 });
 
+document.getElementById('downloadUsageBtn')?.addEventListener('click', () => {
+    if (!currentUserData) {
+        window.showToast("Data not loaded yet.", "error");
+        return;
+    }
+    
+    // Formatting numbers nicely
+    const storageMB = ((currentUserData.storageUsed || 0) / (1024 * 1024)).toFixed(2);
+    const bandwidthGB = ((currentUserData.bandwidthUsed || 0) / (1024 * 1024 * 1024)).toFixed(4);
+    
+    const reportData = `ImgNodus Usage Report
+Generated On: ${new Date().toLocaleString()}
+
+-- USAGE SUMMARY --
+Storage Used: ${storageMB} MB
+Bandwidth Used: ${bandwidthGB} GB
+Total Folders: ${(currentUserData.folders || []).length}
+Folders: ${(currentUserData.folders || []).join(', ') || 'None'}
+
+-- PLAN DETAILS --
+Current Plan: ${currentUserData.tier || 'free'}
+Storage Limit: ${currentUserData.storageLimit ? (currentUserData.storageLimit / (1024*1024)).toFixed(2) + ' MB' : '500 MB'}
+Bandwidth Limit: ${currentUserData.bandwidthLimit ? (currentUserData.bandwidthLimit / (1024*1024*1024)).toFixed(2) + ' GB' : '10 GB'}
+`;
+
+    const blob = new Blob([reportData], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ImgNodus_Usage_${new Date().toISOString().split('T')[0]}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    window.showToast("Report downloaded safely!", "success");
+});
+
 document.getElementById('changeAvatarBtn')?.addEventListener('click', async () => {
     const defaultSeed = document.getElementById('settingsName').value.trim() || 'User';
     const response = prompt("Enter a text seed for your new avatar (e.g. your nickname), or a direct image URL:", defaultSeed + Math.floor(Math.random()*100));

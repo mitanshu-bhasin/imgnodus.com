@@ -15,108 +15,62 @@ function generateShortId() {
 }
 
 /**
- * Converts an image file to a WebP blob
- */
-async function convertToWebP(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.width;
-                canvas.height = img.height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0);
-                canvas.toBlob((blob) => {
-                    resolve(blob || file);
-                }, 'image/webp', 0.85);
-            };
-            img.onerror = reject;
-            img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
-
-/**
- * Uploads an image to Firebase Storage and records it in Firestore
+ * Uploads an image to the ImgNodus Moderation Worker
  * @param {File} file - The image file to upload
  * @param {string} folder - The folder path (default: 'root')
- * @param {boolean} useApi - Whether to use the ImgNodus API (for BYOS)
- * @param {string} apiKey - API key to use (if useApi is true)
+ * @param {boolean} useApi - Not used anymore, we always route through moderator
+ * @param {string} apiKey - Optional API key
  */
 export async function uploadImage(file, folder = 'root', useApi = false, apiKey = null) {
     const user = auth.currentUser;
     if (!user) throw new Error("Not authenticated");
 
-    if (useApi && apiKey) {
-        const formData = new FormData();
-        formData.append('image', file);
-        formData.append('folder', folder === 'root' ? '' : folder);
-        
-        const response = await fetch('https://imgnodus-api-411853553644.us-central1.run.app/v1/upload', {
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('folder', folder === 'root' ? '' : folder);
+    
+    // The AI Moderation Worker acts as the gateway
+    const moderatorUrl = 'https://img-moderator.mfskufgu.workers.dev/v1/upload';
+    
+    const headers = {};
+    if (apiKey) {
+        headers['X-API-Key'] = apiKey;
+    } else {
+        // Dashboard uploads use the Firebase UID for identification in the worker
+        headers['Authorization'] = `Bearer ${user.uid}`;
+    }
+
+    // Optional: Point to local API if needed (e.g. via X-Proxy-Target)
+    // headers['X-Proxy-Target'] = 'http://localhost:5000/v1/upload';
+
+    try {
+        const response = await fetch(moderatorUrl, {
             method: 'POST',
-            headers: { 'X-API-Key': apiKey },
+            headers: headers,
             body: formData
         });
         
         if (!response.ok) {
-            const err = await response.json();
-            throw new Error(err.error || 'API Upload failed');
+            let errorData;
+            try {
+                errorData = await response.json();
+            } catch(e) {
+                throw new Error(`Upload failed (${response.status}): ${response.statusText}`);
+            }
+            throw new Error(errorData.error || errorData.message || 'Moderation/Upload failed');
         }
         
         const res = await response.json();
         return { 
             url: res.data.url, 
             name: res.data.fileName, 
-            size: res.data.optimizedSize, 
-            folder: res.data.folder 
+            size: res.data.optimizedSize || file.size, 
+            folder: res.data.folder || folder 
         };
+    } catch (err) {
+        console.error('Uploader Error:', err);
+        throw err;
     }
-
-    // 1. Convert to WebP
-    const webpBlob = await convertToWebP(file);
-
-    // 2. Build storage path with folder support
-    const fileName = `${Date.now()}_${file.name.replace(/\.[^/.]+$/, "")}.webp`;
-    const folderPath = folder === 'root' ? '' : `${folder}/`;
-    const storagePath = `users/${user.uid}/${folderPath}${fileName}`;
-    const storageRef = ref(storage, storagePath);
-    
-    await uploadBytes(storageRef, webpBlob);
-    const downloadURL = await getDownloadURL(storageRef);
-
-    // 3. Generate Short ID and record in Index
-    const shortId = generateShortId();
-    await setDoc(doc(db, "short_urls", shortId), {
-        fullUrl: downloadURL,
-        uid: user.uid,
-        uploadedAt: serverTimestamp()
-    });
-
-    // 4. Record in User's images
-    const userRef = doc(db, "users", user.uid);
-    const imageRecordRef = collection(db, "users", user.uid, "images");
-
-    await addDoc(imageRecordRef, {
-        name: fileName,
-        originalName: file.name,
-        url: downloadURL,
-        shortId: shortId,
-        storagePath: storagePath,
-        folder: folder,
-        size: webpBlob.size,
-        type: 'image/webp',
-        uploadedAt: serverTimestamp()
-    });
-
-    await setDoc(userRef, {
-        storageUsed: increment(webpBlob.size)
-    }, { merge: true });
-
-    return { url: downloadURL, shortId, name: fileName, size: webpBlob.size, folder };
 }
 
 /**
@@ -131,7 +85,7 @@ export async function deleteImage(imageDocId, storagePath, size) {
         const storageRef = ref(storage, storagePath);
         await deleteObject(storageRef);
     } catch (e) {
-        console.warn('Storage delete failed (may already be deleted):', e.message);
+        console.warn('Storage delete failed:', e.message);
     }
 
     // 2. Delete Firestore Record

@@ -1,8 +1,9 @@
 .auth-page {
     min-height: 100vh;
     display: flex;
-    background-color: #ffffff;
-    font-family: 'Space Grotesk', sans-serif;
+    background-color: var(--surface);
+    font-family: 'Inter', sans-serif;
+    transition: var(--transition);
 }
 
 .auth-sidebar {
@@ -93,29 +94,30 @@
 
 .auth-content {
     flex: 0.8;
-    background: white;
+    background: var(--surface);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 2rem;
+    transition: var(--transition);
 }
 
 .auth-card {
     width: 100%;
     max-width: 420px;
-    font-family: 'Inter', sans-serif;
 }
 
 .auth-card h3 {
     font-size: 1.75rem;
     margin-bottom: 0.5rem;
-    color: #0b1f38;
+    color: var(--on-surface);
     font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
 }
 
 .auth-card .subtitle {
-    color: #5e6c84;
+    color: var(--on-surface-variant);
     margin-bottom: 2rem;
     font-size: 0.95rem;
 }
@@ -127,7 +129,9 @@
 .form-group input {
     width: 100%;
     padding: 0.85rem 1rem;
-    border: 1px solid #ebecf0;
+    background: var(--surface-card);
+    border: 1px solid var(--outline);
+    color: var(--on-surface);
     border-radius: 6px;
     font-size: 1rem;
     transition: all 0.2s;
@@ -136,8 +140,8 @@
 
 .form-group input:focus {
     outline: none;
-    border-color: #3395ff;
-    box-shadow: 0 0 0 3px rgba(51, 149, 255, 0.1);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-bg);
 }
 
 .auth-error {
@@ -151,7 +155,7 @@
 }
 
 .btn-continue {
-    background: #2563eb;
+    background: var(--primary);
     color: white;
     border: none;
     padding: 0.85rem;
@@ -167,19 +171,19 @@
 }
 
 .btn-continue:hover {
-    background: #1d4ed8;
+    background: var(--primary-dark);
 }
 
 .btn-continue:disabled {
-    background: #93c5fd;
+    background: var(--outline);
     cursor: default;
 }
 
 .social-btn {
     width: 100%;
     padding: 0.75rem;
-    background: white;
-    border: 1px solid #ebecf0;
+    background: var(--surface-card);
+    border: 1px solid var(--outline);
     border-radius: 6px;
     display: flex;
     align-items: center;
@@ -188,19 +192,22 @@
     cursor: pointer;
     margin-bottom: 1.5rem;
     transition: background 0.2s;
-    font-family: 'Inter', sans-serif;
-    color: #42526e;
+    color: var(--on-surface);
 }
 
 .social-btn:hover {
-    background: #f4f5f7;
+    background: var(--surface-alt);
+}
+
+[data-theme="dark"] .social-btn img[alt="GitHub"] {
+    filter: invert(1);
 }
 
 .divider {
     display: flex;
     align-items: center;
     text-align: center;
-    color: #8993a4;
+    color: var(--on-surface-muted);
     font-size: 0.75rem;
     margin: 1.5rem 0;
 }
@@ -208,7 +215,7 @@
 .divider::before, .divider::after {
     content: '';
     flex: 1;
-    border-bottom: 1px solid #ebecf0;
+    border-bottom: 1px solid var(--outline-variant);
 }
 
 .divider:not(:empty)::before { margin-right: 1rem; }
@@ -217,13 +224,16 @@
 .terms-text {
     text-align: center;
     margin-top: 3rem;
-    font-size: 0.8rem;
-    color: #8993a4;
+    font-size: 0.8rem !important;
+    color: var(--on-surface-variant) !important;
     line-height: 1.5;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 .terms-text a {
-    color: #2563eb;
+    color: var(--primary) !important;
+    font-weight: 500;
     text-decoration: none;
 }
 
@@ -231,11 +241,11 @@
     text-align: center;
     margin-top: 1.5rem;
     font-size: 0.875rem;
-    color: #64748b;
+    color: var(--on-surface-variant);
 }
 
 .auth-switch-link a {
-    color: #2563eb;
+    color: var(--primary);
     font-weight: 600;
     text-decoration: none;
 }
@@ -257,7 +267,7 @@
     .auth-sidebar-bottom { margin-top: 1.5rem; }
     .auth-content { 
         padding: 3rem 1.5rem; 
-        background: #ffffff;
+        background: var(--surface);
         border-radius: 24px 24px 0 0;
         margin-top: -20px;
         position: relative;

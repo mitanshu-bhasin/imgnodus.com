@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>React SDK | ImgNodus Docs</title><link rel="stylesheet" href="../css/index.css"><link rel="stylesheet" href="../css/docs.css"> <script src="https://unpkg.com/lucide@latest"></script>
+</head><body><div class="mobile-overlay" id="mobileOverlay"></div><nav class="navbar"><div class="container nav-container"><a href="../index.html" class="logo"><img src="../assets/logo.png" alt="ImgNodus"> ImgNodus</a><div class="nav-links" id="navLinks"><div class="mobile-nav-top"><a href="../index.html" class="logo"><img src="../assets/logo.png" alt="ImgNodus"> ImgNodus</a><button class="btn" id="closeMenuBtn" style="padding:0;background:transparent;border:none;color:var(--on-surface-variant);"><i data-lucide="x" size="24"></i></button></div><div class="mobile-nav-body"><a href="../index.html" class="mobile-nav-item"><i data-lucide="home" size="20"></i> Home</a><a href="../docs.html" class="mobile-nav-item"><i data-lucide="book-open" size="20"></i> Docs</a></div><div class="mobile-nav-footer"><a href="../signup.html" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started Free</a></div><a href="../index.html" class="nav-item desktop-only">Home</a><a href="../docs.html" class="nav-item active desktop-only" style="color:var(--primary);">Docs</a><a href="../index.html#pricing" class="nav-item desktop-only">Pricing</a><div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;"><a href="../login.html" class="btn btn-secondary">Login</a><a href="../signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a></div></div><button class="mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button></div></nav><div class="docs-layout"><aside class="docs-sidebar"><h5>Getting Started</h5><a href="../docs.html" class="docs-nav-link">Introduction</a><a href="auth.html" class="docs-nav-link">Authentication</a><h5>Image API</h5><a href="upload.html" class="docs-nav-link">Upload Image</a><a href="list.html" class="docs-nav-link">List Assets</a><a href="delete.html" class="docs-nav-link">Delete Asset</a><h5>Optimization</h5><a href="webp.html" class="docs-nav-link">Auto WebP</a><a href="resize.html" class="docs-nav-link">On-the-fly Resize</a><h5>SDKs</h5><a href="node.html" class="docs-nav-link">Node.js</a><a href="react-sdk.html" class="docs-nav-link active">React</a><a href="netlify.html" class="docs-nav-link">Netlify & SPAs</a><h5>More</h5><a href="../playground.html" class="docs-nav-link">🛝 API Playground</a><a href="tutorial.html" class="docs-nav-link">📖 Guided Tutorial</a></aside><main class="docs-content"><section class="doc-section"><span style="background:rgba(59,130,246,0.12);color:#3b82f6;padding:0.3rem 0.8rem;border-radius:999px;font-size:0.78rem;font-weight:700;">SDK — React</span><h1 style="margin-top:1rem;">React Component</h1><p>The ImgNodus React component handles file selection, upload progress, and returns the optimized CDN URL — all in one component.</p><h2>Installation</h2> <pre><code>npm install @imgnodus/react</code><button class="copy-btn-docs">Copy</button></pre> <h2>Basic Usage</h2> <pre><code>import { ImgNodusUpload } from '@imgnodus/react';
+
+export default function MyPage() {
+  return (
+    &lt;ImgNodusUpload
+      apiKey={process.env.NEXT_PUBLIC_IMGNODUS_KEY}
+      folder="avatars"
+      onSuccess={(url) => console.log('Uploaded:', url)}
+      onError={(err) => console.error(err)}
+    /&gt;
+  );
+}</code><button class="copy-btn-docs">Copy</button></pre> <h2>Props</h2><table><thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>apiKey</code></td><td>string</td><td>Your ImgNodus API key.</td></tr><tr><td><code>folder</code></td><td>string</td><td>(Optional) Target folder in your bucket.</td></tr><tr><td><code>onSuccess</code></td><td>function(url)</td><td>Callback with the CDN URL of the uploaded image.</td></tr><tr><td><code>onError</code></td><td>function(error)</td><td>Callback if upload fails.</td></tr><tr><td><code>accept</code></td><td>string</td><td>MIME type filter. Default: <code>"image/*"</code>.</td></tr><tr><td><code>maxSizeMB</code></td><td>number</td><td>Max file size in MB. Default: 5.</td></tr></tbody></table><h2>With Next.js (App Router)</h2> <pre><code>'use client';
+import { ImgNodusUpload } from '@imgnodus/react';
+
+export default function UploadPage() {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Upload Your Photo&lt;/h1&gt;
+      &lt;ImgNodusUpload
+        apiKey={process.env.NEXT_PUBLIC_IMGNODUS_KEY}
+        onSuccess={(url) => {
+          // Save URL to your database
+          fetch('/api/save-image', { method: 'POST', body: JSON.stringify({ url }) });
+        }}
+      /&gt;
+    &lt;/main&gt;
+  );
+}</code><button class="copy-btn-docs">Copy</button></pre> </section><div class="docs-nav-pagination"><a href="node.html" class="docs-prev-btn"><i data-lucide="arrow-left" size="16"></i> Node.js SDK</a><a href="netlify.html" class="docs-next-btn">Netlify & SPAs <i data-lucide="arrow-right" size="16"></i></a></div></main></div> <script src="../js/main.js"></script> <script>lucide.createIcons();document.querySelectorAll('.copy-btn-docs').forEach(b=>{b.addEventListener('click',()=>{navigator.clipboard.writeText(b.parentElement.querySelector('code').innerText);b.innerText='Copied!';setTimeout(()=>b.innerText='Copy',2000);});});</script>
+</body></html>

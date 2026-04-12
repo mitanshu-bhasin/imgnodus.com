@@ -89,13 +89,39 @@ function setupDashboardListeners(user) {
                 bandwidthLimit: 10737418240, // 10GB
                 apiKeys: [], folders: ['root'],
                 profileCompleted: false,
+                safetyScore: 100,
+                accountStatus: 'active',
                 createdAt: new Date().toISOString()
             });
             return;
         }
         
         currentUserData = docSnap.data();
+        
+        // Auto-fix if fields missing
+        if (currentUserData.safetyScore === undefined) {
+            await setDoc(doc(db, "users", user.uid), { safetyScore: 100, accountStatus: 'active' }, { merge: true });
+        }
+
         const data = currentUserData;
+        const safetyScoreValue = document.getElementById('safetyScoreValue');
+        const accountStatusBadge = document.getElementById('accountStatusBadge');
+        const safetyScoreBar = document.getElementById('safetyScoreBar');
+
+        if (safetyScoreValue) {
+            const score = data.safetyScore ?? 100;
+            safetyScoreValue.textContent = score;
+            safetyScoreValue.style.color = score >= 90 ? '#22c55e' : (score >= 80 ? '#f59e0b' : '#ef4444');
+            if (safetyScoreBar) safetyScoreBar.style.width = `${score}%`;
+        }
+
+        if (accountStatusBadge) {
+            const status = data.accountStatus ?? 'active';
+            accountStatusBadge.textContent = status.toUpperCase();
+            accountStatusBadge.style.color = status === 'active' ? '#22c55e' : '#ef4444';
+            accountStatusBadge.style.background = status === 'active' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)';
+        }
+
         const profileSetupModal = document.getElementById('profileSetupModal');
         const welcomeModal = document.getElementById('welcomeModal');
 
@@ -116,6 +142,11 @@ function setupDashboardListeners(user) {
         document.getElementById('settingsName').value = data.fullName || '';
         document.getElementById('settingsDOB').value = data.dob || '';
         document.getElementById('settingsSource').value = data.source || '';
+        if (document.getElementById('infraAutoWebp')) document.getElementById('infraAutoWebp').checked = data.infraAutoWebp !== false;
+        if (document.getElementById('infraCompression')) {
+            document.getElementById('infraCompression').value = data.infraCompression || 85;
+            document.getElementById('infraCompressionVal').textContent = (data.infraCompression || 85) + '%';
+        }
 
         // Email Verification Badge
         const badge = document.getElementById('emailVerifiedBadge');
@@ -282,7 +313,30 @@ function renderFolderSelector() {
 }
 
 // ── Upload Logic ──
-function setupUploadListeners() {
+// ── Safety System Helpers ──
+async function handleSafetyPenalty(uid) {
+    try {
+        const userRef = doc(db, "users", uid);
+        const newScore = (currentUserData.safetyScore || 100) - 5;
+        
+        const updates = {
+            safetyScore: newScore
+        };
+
+        if (newScore < 80) {
+            updates.accountStatus = 'suspended';
+            window.showToast("CRITICAL: Safety score below 80. Account Suspended.", "error");
+        } else {
+            window.showToast(`Violation Warning: Safety Score -5 (Current: ${newScore})`, "warning");
+        }
+
+        await setDoc(userRef, updates, { merge: true });
+    } catch (e) {
+        console.error("Failed to apply safety penalty:", e);
+    }
+}
+
+async function setupUploadListeners() {
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('fileInput');
     if (!dropZone || !fileInput) return;
@@ -325,10 +379,11 @@ async function handleUpload(file) {
     const origHTML = dropZone.innerHTML;
     const uploadFolder = currentFolder === 'all' ? '' : currentFolder;
     
+    // Set initial loading state
     dropZone.innerHTML = `
         <div style="color: var(--primary); margin-bottom: 1rem;"><i data-lucide="loader" size="48" class="spin"></i></div>
-        <h3>Uploading to /${uploadFolder}...</h3>
-        <p style="font-size: 0.875rem; color: var(--text-muted);">${file.name} → WebP</p>
+        <h3>Preparing Upload...</h3>
+        <p style="font-size: 0.875rem; color: var(--text-muted);">${file.name} → ${file.type ? file.type.split('/')[1].toUpperCase() : 'IMG'}</p>
     `;
     if (window.lucide) window.lucide.createIcons();
 
@@ -340,11 +395,60 @@ async function handleUpload(file) {
             throw new Error("BYOS active but no active API key found. Create one in 'API Keys' section.");
         }
 
-        const result = await uploadImage(file, uploadFolder, useApi, activeKey);
+        // 🚨 SAFETY CHECK: Block suspended users
+        if (currentUserData && currentUserData.accountStatus === 'suspended') {
+            throw new Error("ACCOUNT SUSPENDED: Your safety score is below 80. Uploads are disabled due to repeated policy violations.");
+        }
+
+        // Call uploadImage with a status update callback for multi-stage feedback
+        const result = await uploadImage(file, uploadFolder, useApi, activeKey, async (status) => {
+            if (status.type === 'scanning') {
+                dropZone.innerHTML = `
+                    <div style="color: #7c3aed; margin-bottom: 1rem;"><i data-lucide="shield-check" size="48"></i></div>
+                    <h3>AI Security Scan...</h3>
+                    <p style="font-size: 0.875rem; color: var(--text-muted);">${status.message}</p>
+                `;
+            } else if (status.type === 'review') {
+                // ⚠️ PENALTY SYSTEM: Deduct -5 from safety score
+                await handleSafetyPenalty(auth.currentUser.uid);
+
+                return new Promise((resolve) => {
+                    const isHardBlock = !status.report.isSafe || status.report.safetyScore < 40;
+                    
+                    dropZone.innerHTML = `
+                        <div style="color: #ef4444; margin-bottom: 1.5rem;">
+                            <i data-lucide="shield-alert" size="56"></i>
+                        </div>
+                        <h3>Policy Violation Detected</h3>
+                        <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.5rem; padding: 0 1rem; line-height: 1.4;">
+                            AI Analysis: <b>${status.report.reason}</b><br>
+                            Safety Score: <b>${status.report.safetyScore}%</b>
+                        </p>
+                        <div style="display: flex; gap: 10px; justify-content: center; width: 100%;">
+                            <button id="aiDeleteBtn" style="width: 100%; max-width: 200px; padding: 12px; border-radius: 10px; background: #ef4444; color: white; border: none; font-weight: 600; cursor: pointer; transition: 0.2s;">Discard & Cancel</button>
+                        </div>
+                    `;
+                    if (window.lucide) window.lucide.createIcons();
+                    
+                    document.getElementById('aiDeleteBtn').onclick = (e) => {
+                        e.stopPropagation();
+                        resolve('delete');
+                    };
+                });
+            } else if (status.type === 'uploading') {
+                dropZone.innerHTML = `
+                    <div style="color: var(--primary); margin-bottom: 1rem;"><i data-lucide="upload-cloud" size="48" class="spin"></i></div>
+                    <h3>Uploading to /${uploadFolder}...</h3>
+                    <p style="font-size: 0.875rem; color: var(--text-muted);">${status.message}</p>
+                `;
+            }
+            if (window.lucide) window.lucide.createIcons();
+        });
+
         dropZone.innerHTML = `
             <div style="color: #22c55e; margin-bottom: 1rem;"><i data-lucide="check-circle" size="48"></i></div>
             <h3>Upload Successful!</h3>
-            <p style="font-size: 0.875rem; color: var(--text-muted);">/${uploadFolder} • WebP • ${(result.size / 1024).toFixed(1)} KB</p>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">/${uploadFolder} • ${result.name ? result.name.split('.').pop().toUpperCase() : 'IMG'} • ${(result.size / 1024).toFixed(1)} KB</p>
         `;
         if (window.lucide) window.lucide.createIcons();
         setTimeout(() => { dropZone.innerHTML = origHTML; if (window.lucide) window.lucide.createIcons(); }, 4000);
@@ -431,24 +535,26 @@ function renderImages(images) {
         imageList.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No images in this folder.</p>';
         return;
     }
-    imageList.innerHTML = images.map(img => {
-        const displayUrl = img.shortId ? `https://${SHORT_DOMAIN}/${img.shortId}` : img.url;
-        
-        return `
+    imageList.innerHTML = images
+        .filter(img => img.status !== 'suspended' && img.status !== 'blocked' && !img.illegalContent)
+        .map(img => {
+            const displayUrl = img.shortId ? `https://${SHORT_DOMAIN}/${img.shortId}` : img.url;
+            
+            return `
         <div class="file-item">
             <img src="${img.url}" class="file-preview" alt="Preview" loading="lazy">
             <div class="file-info">
-                <span class="file-name">${img.originalName || 'image.webp'}</span>
+                <span class="file-name">${img.originalName || img.name}</span>
                 <span class="file-meta">
-                    WebP • ${(img.size / 1024).toFixed(1)} KB
+                    ${img.originalName ? img.originalName.split('.').pop().toUpperCase() : (img.name ? img.name.split('.').pop().toUpperCase() : 'IMG')} • ${(img.size / 1024).toFixed(1)} KB
                     ${img.folder && img.folder !== '' ? `• <span style="color: var(--primary);">/${img.folder}</span>` : ''}
                     ${img.shortId ? `• <span style="color: #22c55e;">Masked Active</span>` : ''}
                 </span>
             </div>
             <div class="action-group">
-                <button class="copy-btn" data-embed-url="${displayUrl}" data-embed-name="${img.originalName || 'image.webp'}" title="Embed Snippets"><i data-lucide="code"></i> Embed</button>
+                <button class="copy-btn" data-embed-url="${displayUrl}" data-embed-name="${img.originalName || img.name}" title="Embed Snippets"><i data-lucide="code"></i> Embed</button>
                 <button class="copy-btn" data-copy-url="${displayUrl}" title="Copy Link"><i data-lucide="link"></i></button>
-                <button class="copy-btn" data-download-url="${img.url}" data-download-name="${img.originalName || 'image.webp'}" style="background: var(--bg-light); color: var(--text-main);" title="Download"><i data-lucide="download"></i></button>
+                <button class="copy-btn" data-download-url="${img.url}" data-download-name="${img.originalName || img.name}" style="background: var(--bg-light); color: var(--text-main);" title="Download"><i data-lucide="download"></i></button>
                 <button class="copy-btn" data-delete-id="${img.id}" data-delete-path="${img.storagePath || `users/${auth.currentUser?.uid}/${img.name}`}" data-delete-size="${img.size}" style="background: #fee2e2; color: #ef4444;" title="Delete"><i data-lucide="trash-2"></i></button>
             </div>
         </div>
@@ -481,7 +587,7 @@ function renderImages(images) {
                 const a = document.createElement('a');
                 a.style.display = 'none';
                 a.href = url;
-                a.download = btn.dataset.downloadName || 'image.webp';
+                a.download = btn.dataset.downloadName || 'image';
                 document.body.appendChild(a);
                 a.click();
                 window.URL.revokeObjectURL(url);
@@ -851,6 +957,34 @@ window.handleProUpgradeSuccess = async (paymentId) => {
         window.showToast("Subscription updated locally, but failed to sync: " + e.message, "error");
     }
 };
+
+document.getElementById('infraCompression')?.addEventListener('input', (e) => {
+    document.getElementById('infraCompressionVal').textContent = e.target.value + '%';
+});
+
+document.getElementById('settingsInfraForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('saveInfraSettingsBtn');
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    
+    try {
+        await setDoc(doc(db, "users", auth.currentUser.uid), {
+            infraAutoWebp: document.getElementById('infraAutoWebp').checked,
+            infraCompression: parseInt(document.getElementById('infraCompression').value)
+        }, { merge: true });
+        
+        setTimeout(() => {
+            btn.textContent = 'Saved!';
+            setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 2000);
+        }, 500);
+    } catch (err) {
+        window.showToast("Error updating settings: " + err.message);
+        btn.disabled = false;
+        btn.textContent = orig;
+    }
+});
 
 document.getElementById('settingsProfileForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();

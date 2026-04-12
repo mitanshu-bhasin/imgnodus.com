@@ -190,6 +190,7 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
 
         await db.collection('users').doc(req.user.uid).update({
             storageUsed: admin.firestore.FieldValue.increment(finalBuffer.length),
+            bandwidthUsed: admin.firestore.FieldValue.increment(finalBuffer.length),
             folders: admin.firestore.FieldValue.arrayUnion(upFolder)
         });
 
