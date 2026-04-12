@@ -468,6 +468,44 @@
                     </div>
                 </div>
 
+                <!-- Transactions & Billing -->
+                <div class="stat-card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3>Recent Transactions</h3>
+                        <div style="font-size: 0.8rem; color: var(--on-surface-variant); display: flex; align-items: center; gap: 0.5rem; background: var(--surface-alt); padding: 0.4rem 0.8rem; border-radius: 99px;">
+                            <i data-lucide="help-circle" size="14"></i> Refunds handled within 48h
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                            <thead style="border-bottom: 1px solid var(--outline-variant);">
+                                <tr style="text-align: left; color: var(--on-surface-variant);">
+                                    <th style="padding: 1rem 0;">ID</th>
+                                    <th style="padding: 1rem 0;">Date</th>
+                                    <th style="padding: 1rem 0;">Amount</th>
+                                    <th style="padding: 1rem 0;">Method</th>
+                                    <th style="padding: 1rem 0; text-align: right;">Support</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionList">
+                                <tr>
+                                    <td style="padding: 1rem 0; color: var(--on-surface-variant);">TXN_9823...</td>
+                                    <td style="padding: 1rem 0;">12 Apr 2026</td>
+                                    <td style="padding: 1rem 0; font-weight: 700;">$0.00</td>
+                                    <td style="padding: 1rem 0;"><span style="background: var(--surface-alt); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">Free Trial</span></td>
+                                    <td style="padding: 1rem 0; text-align: right;">
+                                        <button class="btn btn-secondary btn-sm" disabled style="opacity: 0.5;">Refund</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 12px; display: flex; gap: 0.75rem; align-items: flex-start;">
+                        <i data-lucide="alert-triangle" size="18" style="color: #f59e0b; flex-shrink: 0; margin-top: 0.1rem;"></i>
+                        <p style="font-size: 0.85rem; color: #92400e; line-height: 1.5;">Need a refund for a recent purchase? Click the 'Refund' button next to the transaction. Crypto payments are non-refundable. Manual/Razorpay refunds are processed within 48 hours of your request.</p>
+                    </div>
+                </div>
+
                 <!-- Legal & Policies -->
                 <div class="stat-card" style="margin-top: 2rem;">
                     <h3>Legal & Policies</h3>
