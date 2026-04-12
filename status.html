@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Status | ImgNodus</title>
+    <link rel="stylesheet" href="css/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .status-hero { padding: 10rem 0 4rem; text-align: center; background: rgba(34,197,94,0.05); }
+        .status-container { max-width: 800px; margin: 0 auto; padding: 4rem 1.5rem; }
+        .service-row { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .service-name { font-weight: 600; color: #fff; }
+        .status-badge { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #4ade80; }
+        .status-dot { width: 10px; height: 10px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 10px #4ade80; }
+    </style>
+</head>
+<body>
+    <div class="status-hero">
+        <h1 style="font-size: 3rem; font-weight: 900; color: #fff; margin-bottom: 1rem;">All Systems Operational</h1>
+        <p style="color: var(--on-surface-variant);">ImgNodus nodal network is performing at peak efficiency.</p>
+    </div>
+
+    <div class="status-container">
+        <div class="service-row">
+            <span class="service-name">Image Processing API</span>
+            <span class="status-badge"><span class="status-dot"></span> Operational</span>
+        </div>
+        <div class="service-row">
+            <span class="service-name">Nodal CDN (India Central)</span>
+            <span class="status-badge"><span class="status-dot"></span> Operational</span>
+        </div>
+        <div class="service-row">
+            <span class="service-name">Storage Infrastructure</span>
+            <span class="status-badge"><span class="status-dot"></span> Operational</span>
+        </div>
+        <div class="service-row">
+            <span class="service-name">API Documentation</span>
+            <span class="status-badge"><span class="status-dot"></span> Operational</span>
+        </div>
+    </div>
+
+    <footer class="lp-footer">
+        <div class="lp-container">
+            <div class="lp-footer-grid">
+                <div class="lp-footer-brands-col">
+                    <a href="index.html" class="lp-logo" style="margin-bottom: 2rem; filter: brightness(0) invert(1);">
+                        <img src="assets/logo.png" alt="ImgNodus Logo">
+                        <span>ImgNodus</span>
+                    </a>
+                    <p>The core image infrastructure for India's digital revolution. Built for global scale, serving lightning-fast assets to millions.</p>
+                    <div style="display: flex; gap: 0.85rem; margin-top: 2rem;">
+                        <a href="#" class="social-btn"><i data-lucide="github"></i></a>
+                        <a href="#" class="social-btn"><i data-lucide="twitter"></i></a>
+                        <a href="#" class="social-btn"><i data-lucide="linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="lp-footer-link-col">
+                    <h4>Product</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="playground.html">API Playground</a></li>
+                        <li><a href="docs.html">Documentation</a></li>
+                        <li><a href="index.html#pricing">Pricing</a></li>
+                    </ul>
+                </div>
+                <div class="lp-footer-link-col">
+                    <h4>Company</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="legal.html">Trust Center</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lp-footer-bottom">
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <p>© 2026 ImgNodus Infrastructure. Part of the Explyra Ecosystem.</p>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.15);">
+                        j-36, beri wala bagh milap market hari nagar, delhi - 110064 | +91 8076108584
+                    </div>
+                </div>
+                <div class="lp-footer-bottom-links">
+                    <a href="privacy.html">Privacy Policy</a>
+                    <a href="terms.html">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

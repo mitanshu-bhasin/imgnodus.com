@@ -248,46 +248,102 @@
 
     <footer class="lp-footer">
         <div class="lp-container">
+            <!-- Footer Pre-CTA -->
+            <div class="footer-pre-cta">
+                <div class="badge">Institutional Grade</div>
+                <h2>Ready to transform your image infrastructure?</h2>
+                <p>Join thousands of developers building India's fastest digital experiences with ImgNodus.</p>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <a href="signup.html" class="btn btn-primary" style="padding: 1rem 2rem;">Get Started Free <i data-lucide="arrow-right" size="18"></i></a>
+                    <a href="contact.html" class="btn btn-secondary" style="padding: 1rem 2rem; color: #fff; border-color: rgba(255,255,255,0.2) !important;">Contact Sales</a>
+                </div>
+            </div>
+
             <div class="lp-footer-grid">
                 <div class="lp-footer-brands-col">
-                    <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; margin-bottom: 1.5rem;">
-                        <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
-                        <span style="font-weight: 800; font-size: 1.5rem; color: #fff;">ImgNodus</span>
+                    <a href="index.html" class="lp-logo" style="margin-bottom: 2rem; filter: brightness(0) invert(1);">
+                        <img src="assets/logo.png" alt="ImgNodus Logo">
+                        <span>ImgNodus</span>
                     </a>
-                    <p>The nodal architecture behind India's next hundred million developers. Built for speed, scaled for global demand.</p>
+                    <p>The core image infrastructure for India's digital revolution. Built for global scale, serving lightning-fast assets to millions.</p>
+                    
+                    <div style="display: flex; gap: 0.85rem; margin-top: 2rem;">
+                        <a href="https://github.com/imgnodus" class="social-btn" title="GitHub" target="_blank"><i data-lucide="github"></i></a>
+                        <a href="https://twitter.com/imgnodus" class="social-btn" title="X" target="_blank"><i data-lucide="twitter"></i></a>
+                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn" target="_blank"><i data-lucide="linkedin"></i></a>
+                    </div>
                 </div>
+
                 <div class="lp-footer-link-col">
                     <h4>Product</h4>
                     <ul class="lp-footer-links">
-                        <li><a href="index.html#playground">API Playground</a></li>
+                        <li><a href="playground.html">API Playground</a></li>
                         <li><a href="docs.html">Documentation</a></li>
-                        <li><a href="index.html#pricing">Pricing</a></li>
+                        <li><a href="index.html#pricing">Pricing Plans</a></li>
+                        <li><a href="index.html#features">Features</a></li>
+                        <li><a href="releases.html">Changelog</a></li>
                     </ul>
                 </div>
+
                 <div class="lp-footer-link-col">
-                    <h4>Support</h4>
+                    <h4>Solutions</h4>
                     <ul class="lp-footer-links">
+                        <li><a href="solutions/ecommerce.html">E-commerce</a></li>
+                        <li><a href="solutions/media.html">Media & News</a></li>
+                        <li><a href="solutions/apps.html">Mobile Apps</a></li>
+                        <li><a href="solutions/dev.html">Agencies</a></li>
+                    </ul>
+                </div>
+
+                <div class="lp-footer-link-col">
+                    <h4>Resources</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="help.html">Help Center</a></li>
+                        <li><a href="docs.html#api-ref">API Reference</a></li>
+                        <li><a href="sdk/react.html">SDKs & Libraries</a></li>
+                        <li><a href="status.html">System Status</a></li>
+                        <li><a href="reports.html">Community</a></li>
+                    </ul>
+                </div>
+
+                <div class="lp-footer-link-col">
+                    <h4>Company</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="about.html">About Us</a></li>
                         <li><a href="contact.html">Contact Us</a></li>
-                        <li><a href="privacy.html">Privacy Policy</a></li>
-                        <li><a href="terms.html">Terms of Service</a></li>
+                        <li><a href="reports.html">Report Abuse</a></li>
+                        <li><a href="careers.html">Careers</a></li>
+                        <li><a href="legal.html">Trust Center</a></li>
                     </ul>
                 </div>
+
                 <div class="lp-footer-link-col">
-                    <h4>Developers</h4>
-                    <ul class="lp-footer-links">
-                        <li><a href="https://github.com/imgnodus">GitHub</a></li>
-                        <li><a href="docs.html">API Reference</a></li>
-                        <li><a href="reports.html">Report Abuse</a></li>
-                    </ul>
+                    <h4>Stay Updated</h4>
+                    <p style="font-size: 0.85rem; margin-bottom: 1.5rem; color: rgba(255,255,255,0.4);">Get the latest from the nodal network.</p>
+                    <form class="newsletter-form" onsubmit="event.preventDefault(); showToast('Subscribed successfully!', 'success')">
+                        <input type="email" placeholder="email@example.com" required>
+                        <button class="btn btn-primary" style="width: 100%; font-size: 0.8rem;">Subscribe</button>
+                    </form>
                 </div>
             </div>
+
             <div class="lp-footer-bottom">
-                <p>&copy; 2026 ImgNodus by Explyra. All rights reserved.</p>
-                <div class="lp-footer-bottom-links">
-                    <a href="privacy.html">Privacy</a>
-                    <a href="terms.html">Terms</a>
-                    <a href="contact.html">Cookie Policy</a>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <p>© 2026 ImgNodus Infrastructure. Part of the Explyra Ecosystem.</p>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.15);">
+                        j-36, beri wala bagh milap market hari nagar, delhi - 110064 | +91 8076108584
+                    </div>
                 </div>
+                <div class="lp-footer-bottom-links">
+                    <a href="privacy.html">Privacy Policy</a>
+                    <a href="terms.html">Terms of Service</a>
+                    <a href="refund.html">Refund Policy</a>
+                    <a href="contact.html">Support</a>
+                </div>
+                <!-- Back to Top -->
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="btn btn-secondary" style="border-radius: 50%; width: 45px; height: 45px; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1) !important;">
+                    <i data-lucide="arrow-up" size="20"></i>
+                </button>
             </div>
         </div>
     </footer>

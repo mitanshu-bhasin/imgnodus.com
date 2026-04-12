@@ -43,34 +43,81 @@
             padding: 0.4rem 1rem;
             border-radius: 999px;
             font-size: 0.8rem;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancellation & Refund Policy | ImgNodus</title>
+    <meta name="description" content="ImgNodus Cancellation and Refund Policy — learn about our subscription billing and refund eligibility.">
+    <link rel="stylesheet" href="css/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .legal-hero {
+            padding: 10rem 0 4rem;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(77,142,255,0.07) 0%, transparent 100%);
+        }
+        .legal-hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 0.75rem; }
+        .legal-hero h1 span { background: linear-gradient(135deg, var(--primary), #a78bfa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .legal-body {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem 8rem;
+        }
+        .legal-body h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--on-surface);
+            margin: 2.5rem 0 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .legal-body p, .legal-body li {
+            color: var(--on-surface-variant);
+            line-height: 1.8;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+        .legal-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(77,142,255,0.1);
+            color: var(--primary);
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
             font-weight: 600;
             margin-bottom: 2rem;
         }
     </style>
 </head>
 <body class="bg-mesh">
-    <nav class="navbar">
-        <div class="container nav-container">
+    <div class="lp-mobile-overlay" id="mobileOverlay"></div>
+    <nav class="lp-navbar">
+        <div class="lp-nav-container">
             <div style="display: flex; align-items: center; gap: 0.75rem;">
                 <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
                     <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
                     <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
                 </a>
-                <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
-                <a href="https://explyra.me" target="_blank" style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
-                    <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
-                    <span>EXPLYRA</span>
-                </a>
             </div>
-            <div class="nav-links">
-                <a href="index.html" class="nav-item">Home</a>
-                <a href="login.html" class="btn btn-secondary">Login</a>
+            <div class="lp-nav-links" id="navLinks">
+                <a href="index.html" class="lp-nav-item">Home</a>
+                <a href="docs.html" class="lp-nav-item">Docs</a>
+                <a href="index.html#pricing" class="lp-nav-item">Pricing</a>
+                <div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;">
+                    <a href="login.html" class="btn btn-secondary">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a>
+                </div>
             </div>
+            <button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
         </div>
     </nav>
 
     <header class="legal-hero">
-        <div class="container">
+        <div class="lp-container">
             <h1>Refund <span>Policy</span></h1>
             <p style="color:var(--on-surface-variant);max-width:520px;margin:0 auto;">Fair and transparent cancellation and billing.</p>
         </div>
@@ -119,12 +166,62 @@
         <p style="background:var(--surface-alt); padding:1.5rem; border-radius:12px; border:1px solid var(--outline-variant); font-family:inherit; line-height: 1.8;">
             <b>Email:</b> support@imgnodus.com<br>
             <b>Phone:</b> +91 8076108584<br>
-            <b>Address:</b> WZ-89, Shop No. 2, Mohan Nagar Pankha Road, Opp D-Block, Janakpuri, near Hanuman Mandir, Sagar Pur, New Delhi, Delhi 110046
+            <b>Address:</b> j-36, beri wala bagh milap market hari nagar, delhi - 110064
         </p>
     </div>
 
+    <footer class="lp-footer">
+        <div class="lp-container">
+            <div class="lp-footer-grid">
+                <div class="lp-footer-brands-col">
+                    <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; margin-bottom: 1.5rem;">
+                        <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
+                        <span style="font-weight: 800; font-size: 1.5rem; color: #fff;">ImgNodus</span>
+                    </a>
+                    <p>The core image infrastructure for India's digital revolution. Built for global scale, serving lightning-fast assets to millions.</p>
+                </div>
+                <div class="lp-footer-link-col">
+                    <h4>Product</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="playground.html">API Playground</a></li>
+                        <li><a href="docs.html">Documentation</a></li>
+                        <li><a href="index.html#pricing">Pricing</a></li>
+                    </ul>
+                </div>
+                <div class="lp-footer-link-col">
+                    <h4>Support</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="contact.html">Contact Us</a></li>
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="lp-footer-link-col">
+                    <h4>Developers</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="https://github.com/imgnodus">GitHub</a></li>
+                        <li><a href="docs.html">API Reference</a></li>
+                        <li><a href="reports.html">Report Abuse</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lp-footer-bottom">
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <p>© 2026 ImgNodus Infrastructure. Part of the Explyra Ecosystem.</p>
+                    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.15);">
+                        j-36, beri wala bagh milap market hari nagar, delhi - 110064 | +91 8076108584
+                    </div>
+                </div>
+                <div class="lp-footer-bottom-links">
+                    <a href="privacy.html">Privacy Policy</a>
+                    <a href="terms.html">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
     <script>lucide.createIcons();</script>
 <script src="js/cookie-consent.js"></script>
 </body>
 </html>
-
