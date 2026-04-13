@@ -1,6 +1,6 @@
 import { auth, db } from './firebase-config.js';
 import { onAuthStateChanged, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { 
+import {
     doc, onSnapshot, collection, query, orderBy, limit, where,
     setDoc, deleteField, getDocs, addDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -64,12 +64,12 @@ if (upgradeBtn) {
         e.preventDefault();
         const user = auth.currentUser;
         if (!user) return;
-        
+
         // Get user details for the message
         const userName = document.getElementById('userName').textContent;
         const userEmail = user.email;
         const userUID = user.uid;
-        
+
         const message = `Hello ImgNodus Support, I want to upgrade to the PRO plan.\n\nDetails:\n- Name: ${userName}\n- Email: ${userEmail}\n- UID: ${userUID}`;
         const whatsappUrl = `https://wa.me/918076108584?text=${encodeURIComponent(message)}`;
         window.open(whatsappUrl, '_blank');
@@ -93,7 +93,7 @@ function setupDashboardListeners(user) {
             });
             return;
         }
-        
+
         currentUserData = docSnap.data();
         const data = currentUserData;
         const profileSetupModal = document.getElementById('profileSetupModal');
@@ -111,7 +111,7 @@ function setupDashboardListeners(user) {
         if (document.getElementById('userName')) document.getElementById('userName').textContent = userName;
         if (document.getElementById('topNavAvatar')) document.getElementById('topNavAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
         document.getElementById('settingsAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
-        
+
         // Settings page inputs
         document.getElementById('settingsName').value = data.fullName || '';
         document.getElementById('settingsDOB').value = data.dob || '';
@@ -125,7 +125,7 @@ function setupDashboardListeners(user) {
                 badge.innerHTML = '<span style="color: #22c55e"><i data-lucide="check-circle" size="12"></i> Verified</span>';
             } else {
                 badge.innerHTML = '<span style="color: #ef4444; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="alert-circle" size="12"></i> Unverified Email</span> <button id="resendVerifBtn" style="margin-left: 10px; font-size: 10px; padding: 3px 8px; border-radius: 4px; border: 1px solid #ef4444; background: white; color: #ef4444; cursor: pointer; transition: 0.2s;">Resend Link</button>';
-                
+
                 setTimeout(() => {
                     const rBtn = document.getElementById('resendVerifBtn');
                     if (rBtn) {
@@ -152,7 +152,7 @@ function setupDashboardListeners(user) {
         if (window.lucide) window.lucide.createIcons();
 
         updateStatsUI(data);
-        
+
         // Migrate old single apiKey format
         if (data.apiKey && !data.apiKeys) {
             await setDoc(doc(db, "users", user.uid), {
@@ -161,12 +161,12 @@ function setupDashboardListeners(user) {
             }, { merge: true });
             return;
         }
-        
+
         userApiKeys = data.apiKeys || [];
         userFolders = data.folders || [];
         updateApiKeyPreview();
         renderFolderSelector();
-        
+
         if (document.getElementById('section-api-keys')?.classList.contains('active')) {
             renderApiKeyList();
         }
@@ -194,7 +194,7 @@ function loadImages(uid, folder = null) {
     }
     onSnapshot(q, (snapshot) => {
         const images = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        
+
         // Background Migration: Generate shortIds for images that don't have them
         images.forEach(async (img) => {
             if (!img.shortId) {
@@ -204,7 +204,7 @@ function loadImages(uid, folder = null) {
                     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
                     let sid = '';
                     for (let i = 0; i < 7; i++) sid += chars.charAt(Math.floor(Math.random() * chars.length));
-                    
+
                     const user = auth.currentUser;
                     if (!user) return;
 
@@ -311,20 +311,20 @@ function setupUploadListeners() {
 
 async function handleUpload(file) {
     const dropZone = document.getElementById('dropZone');
-    
+
     // Tier-based size check
     const maxFileSize = currentUserData?.maxUploadSize || (5 * 1024 * 1024); // Default to 5MB if not set
     const tierName = currentUserData?.tier || 'free';
 
     if (!file.type.startsWith('image/')) { window.showToast('Please upload an image file.'); return; }
-    if (file.size > maxFileSize) { 
-        window.showToast(`Max file size for ${tierName.toUpperCase()} accounts is ${(maxFileSize / (1024 * 1024)).toFixed(0)}MB.`, 'error'); 
-        return; 
+    if (file.size > maxFileSize) {
+        window.showToast(`Max file size for ${tierName.toUpperCase()} accounts is ${(maxFileSize / (1024 * 1024)).toFixed(0)}MB.`, 'error');
+        return;
     }
 
     const origHTML = dropZone.innerHTML;
     const uploadFolder = currentFolder === 'all' ? '' : currentFolder;
-    
+
     dropZone.innerHTML = `
         <div style="color: var(--primary); margin-bottom: 1rem;"><i data-lucide="loader" size="48" class="spin"></i></div>
         <h3>Uploading to /${uploadFolder}...</h3>
@@ -335,7 +335,7 @@ async function handleUpload(file) {
     try {
         const useApi = !!(currentUserData?.byosBucket);
         const activeKey = userApiKeys.find(k => k.status === 'active')?.key;
-        
+
         if (useApi && !activeKey) {
             throw new Error("BYOS active but no active API key found. Create one in 'API Keys' section.");
         }
@@ -360,16 +360,16 @@ async function handleUpload(file) {
 function updateStatsUI(data) {
     const sLimit = data.storageLimit || 524288000;
     const bLimit = data.bandwidthLimit || 10737418240;
-    
+
     const sp = ((data.storageUsed || 0) / sLimit) * 100;
     const bp = ((data.bandwidthUsed || 0) / bLimit) * 100;
-    
+
     if (storageBar) storageBar.style.width = `${Math.min(sp, 100)}%`;
     if (bandwidthBar) bandwidthBar.style.width = `${Math.min(bp, 100)}%`;
-    
+
     if (storageUsedText) storageUsedText.textContent = ((data.storageUsed || 0) / (1024 * 1024)).toFixed(2);
     if (bandwidthUsedText) bandwidthUsedText.textContent = ((data.bandwidthUsed || 0) / (1024 * 1024 * 1024)).toFixed(2);
-    
+
     // Limits
     const slt = document.getElementById('storageLimitText');
     const blt = document.getElementById('bandwidthLimitText');
@@ -396,7 +396,7 @@ function updateStatsUI(data) {
         document.getElementById('upgradePlanBtn'),
         document.getElementById('upgradePlanBtnInSettings')
     ];
-    
+
     upgradeBtns.forEach(btn => {
         if (btn) btn.style.display = isPro ? 'none' : 'flex';
     });
@@ -418,8 +418,8 @@ function updateStatsUI(data) {
     }
 
     if (planDescription) {
-        planDescription.textContent = isPro 
-            ? 'You have unlimited storage and worldwide CDN delivery active.' 
+        planDescription.textContent = isPro
+            ? 'You have unlimited storage and worldwide CDN delivery active.'
             : 'You are currently on the free trial with 500MB storage.';
     }
 }
@@ -433,7 +433,7 @@ function renderImages(images) {
     }
     imageList.innerHTML = images.map(img => {
         const displayUrl = img.shortId ? `https://${SHORT_DOMAIN}/${img.shortId}` : img.url;
-        
+
         return `
         <div class="file-item">
             <img src="${img.url}" class="file-preview" alt="Preview" loading="lazy">
@@ -454,7 +454,7 @@ function renderImages(images) {
         </div>
     `}).join('');
     if (window.lucide) window.lucide.createIcons();
-    
+
     // Copy link
     imageList.querySelectorAll('[data-copy-url]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -473,7 +473,7 @@ function renderImages(images) {
             const orig = btn.innerHTML;
             btn.innerHTML = '<i data-lucide="loader" class="spin"></i>';
             if (window.lucide) window.lucide.createIcons();
-            
+
             try {
                 const response = await fetch(btn.dataset.downloadUrl);
                 const blob = await response.blob();
@@ -495,26 +495,26 @@ function renderImages(images) {
             if (window.lucide) window.lucide.createIcons();
         });
     });
-    
+
     // Embed Snippet Modal trigger for individual images
     imageList.querySelectorAll('[data-embed-url]').forEach(btn => {
         btn.addEventListener('click', () => {
             const url = btn.dataset.embedUrl;
             const name = btn.dataset.embedName;
-            
+
             const modal = document.getElementById('snippetsModal');
             if (modal) {
                 modal.dataset.currentType = 'individual';
                 modal.dataset.currentUrl = url;
                 modal.dataset.currentName = name;
-                
+
                 // We'll reuse the OS selection UI but change the content
                 const originalModalHTML = modal.innerHTML;
                 modal.dataset.originalHTML = originalModalHTML;
-                
+
                 renderIndividualEmbedContent(modal, url, name);
                 modal.style.display = 'flex';
-                
+
                 // Re-attach close listener since we replaced HTML
                 const closeBtn = document.getElementById('closeEmbedBtn');
                 if (closeBtn) {
@@ -531,11 +531,11 @@ function renderImages(images) {
 
     function renderIndividualEmbedContent(modal, url, name) {
         const continuation = currentPlatform === 'windows' ? '`' : '\\';
-        
+
         const htmlSnippet = `<img src="${url}" alt="${name}" loading="lazy">`;
         const markdownSnippet = `![${name}](${url})`;
         const curlSnippet = `curl -O "${url}"`;
-        
+
         modal.innerHTML = `
         <div class="modal-content" style="background: var(--surface); padding: 2.5rem; border-radius: 20px; width: 650px; box-shadow: var(--shadow-xl); border: 1px solid var(--outline-variant);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
@@ -562,16 +562,16 @@ function renderImages(images) {
             </div>
         </div>
         `;
-        
+
         if (window.lucide) window.lucide.createIcons();
-        
+
         // Attach mini-tab listeners
         modal.querySelectorAll('.os-tab-mini').forEach(tab => {
             tab.addEventListener('click', () => {
                 currentPlatform = tab.dataset.os;
                 localStorage.setItem('imgnodus_platform', currentPlatform);
                 renderIndividualEmbedContent(modal, url, name);
-                
+
                 // Re-bind close button
                 document.getElementById('closeEmbedBtn').addEventListener('click', () => {
                     modal.style.display = 'none';
@@ -651,7 +651,7 @@ function renderApiKeyList() {
             renderApiKeyList();
         });
     });
-    
+
     apiKeyListContainer.querySelectorAll('.view-snippets-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             openSnippetsModal(btn.dataset.key);
@@ -663,10 +663,10 @@ function renderApiKeyList() {
 function openSnippetsModal(apiKey) {
     const modal = document.getElementById('snippetsModal');
     if (!modal) return;
-    
+
     // Store key globally for tab switching
     modal.dataset.activeKey = apiKey;
-    
+
     updateSnippetsUI();
     modal.style.display = 'flex';
 }
@@ -688,14 +688,14 @@ function updateSnippetsUI() {
     document.querySelectorAll('.snippet-code').forEach(code => {
         let text = code.getAttribute('data-raw');
         text = text.replace(/YOUR_API_KEY/g, apiKey);
-        
+
         // Handle Line Continuations
         if (currentPlatform === 'windows') {
             text = text.replace(/ \\\n/g, ' `\n');
         } else {
             text = text.replace(/ `\n/g, ' \\\n');
         }
-        
+
         code.textContent = text;
     });
 }
@@ -706,7 +706,7 @@ document.querySelectorAll('.os-tab').forEach(btn => {
         currentPlatform = btn.dataset.os;
         localStorage.setItem('imgnodus_platform', currentPlatform);
         updateSnippetsUI();
-        
+
         // Also update individual image snippets if modal is open
         const individualModal = document.getElementById('snippetsModal');
         if (individualModal.dataset.currentType === 'individual') {
@@ -739,7 +739,7 @@ document.getElementById('openModalBtn')?.addEventListener('click', () => {
 
     keyModal.style.display = 'flex';
     keyLabelInput.value = '';
-    if(keyExpiryInput) keyExpiryInput.value = '';
+    if (keyExpiryInput) keyExpiryInput.value = '';
     keyLabelInput.focus();
 });
 document.getElementById('closeModalBtn')?.addEventListener('click', () => keyModal.style.display = 'none');
@@ -749,12 +749,12 @@ confirmKeyBtn?.addEventListener('click', async () => {
     const label = keyLabelInput.value.trim() || 'New Key';
     const expiryDays = keyExpiryInput ? parseInt(keyExpiryInput.value) : 0;
     const newKey = 'IR_KEY_' + (Math.random().toString(36).substr(2, 16) + Math.random().toString(36).substr(2, 16)).toUpperCase();
-    
+
     let expiresAtTime = null;
     if (expiryDays > 0) {
         expiresAtTime = Date.now() + (expiryDays * 24 * 60 * 60 * 1000);
     }
-    
+
     confirmKeyBtn.disabled = true;
     confirmKeyBtn.textContent = 'Generating...';
     try {
@@ -818,7 +818,7 @@ document.getElementById('profileSetupForm')?.addEventListener('submit', async (e
             profileCompleted: true
         }, { merge: true });
         document.getElementById('profileSetupModal').style.display = 'none';
-    } catch(err) {
+    } catch (err) {
         window.showToast("Error saving profile: " + err.message);
     } finally {
         btn.disabled = false;
@@ -932,11 +932,11 @@ document.getElementById('downloadUsageBtn')?.addEventListener('click', () => {
         window.showToast("Data not loaded yet.", "error");
         return;
     }
-    
+
     // Formatting numbers nicely
     const storageMB = ((currentUserData.storageUsed || 0) / (1024 * 1024)).toFixed(2);
     const bandwidthGB = ((currentUserData.bandwidthUsed || 0) / (1024 * 1024 * 1024)).toFixed(4);
-    
+
     const reportData = `ImgNodus Usage Report
 Generated On: ${new Date().toLocaleString()}
 
@@ -948,8 +948,8 @@ Folders: ${(currentUserData.folders || []).join(', ') || 'None'}
 
 -- PLAN DETAILS --
 Current Plan: ${currentUserData.tier || 'free'}
-Storage Limit: ${currentUserData.storageLimit ? (currentUserData.storageLimit / (1024*1024)).toFixed(2) + ' MB' : '500 MB'}
-Bandwidth Limit: ${currentUserData.bandwidthLimit ? (currentUserData.bandwidthLimit / (1024*1024*1024)).toFixed(2) + ' GB' : '10 GB'}
+Storage Limit: ${currentUserData.storageLimit ? (currentUserData.storageLimit / (1024 * 1024)).toFixed(2) + ' MB' : '500 MB'}
+Bandwidth Limit: ${currentUserData.bandwidthLimit ? (currentUserData.bandwidthLimit / (1024 * 1024 * 1024)).toFixed(2) + ' GB' : '10 GB'}
 `;
 
     const blob = new Blob([reportData], { type: 'text/plain' });
@@ -964,8 +964,8 @@ Bandwidth Limit: ${currentUserData.bandwidthLimit ? (currentUserData.bandwidthLi
 
 document.getElementById('changeAvatarBtn')?.addEventListener('click', async () => {
     const defaultSeed = document.getElementById('settingsName').value.trim() || 'User';
-    const response = prompt("Enter a text seed for your new avatar (e.g. your nickname), or a direct image URL:", defaultSeed + Math.floor(Math.random()*100));
-    
+    const response = prompt("Enter a text seed for your new avatar (e.g. your nickname), or a direct image URL:", defaultSeed + Math.floor(Math.random() * 100));
+
     if (!response) return;
 
     let newUrl = response.trim();
@@ -977,7 +977,7 @@ document.getElementById('changeAvatarBtn')?.addEventListener('click', async () =
         await setDoc(doc(db, "users", auth.currentUser.uid), {
             avatarUrl: newUrl
         }, { merge: true });
-    } catch(e) {
+    } catch (e) {
         window.showToast("Failed to update avatar.");
     }
 });
@@ -1041,7 +1041,7 @@ function setupBYOSListeners() {
         gsutilCode.textContent = cmd;
         accessBox.style.display = 'block';
         emptyBox.style.display = 'none';
-        
+
         if (window.lucide) window.lucide.createIcons();
     }
 

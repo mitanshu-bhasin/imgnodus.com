@@ -207,7 +207,7 @@
                 <p>Authenticate your requests by including your secret API key in the <code>Authorization</code> header.</p>
                 <div class="code-header">
                     <span>API Key Header</span>
-                    <button class="copy-btn-docs">Copy</button>
+                    <button class="copy-btn-docs" onclick="copyCode(this)">Copy</button>
                 </div>
                 <pre><code>Authorization: Bearer IR_KEY_xxxxxxxxxxxxxxxx</code></pre>
                 
@@ -235,7 +235,7 @@
                     </tbody>
                 </table>
 
-                <div class="code-header"><span>JavaScript Example</span><button class="copy-btn-docs">Copy</button></div>
+                <div class="code-header"><span>JavaScript Example</span><button class="copy-btn-docs" onclick="copyCode(this)">Copy</button></div>
                 <pre><code class="language-javascript">const formData = new FormData();
 formData.append('image', fileInput.files[0]);
 
@@ -251,7 +251,7 @@ const res = await fetch('https://api.imgnodus.com/v1/upload', {
                 <p><span class="endpoint-tag method-get">GET</span> <code>/v1/images</code></p>
                 <p>Retrieve a list of all uploaded images and their metadata.</p>
 
-                <div class="code-header"><span>Browse Assets</span><button class="copy-btn-docs">Copy</button></div>
+                <div class="code-header"><span>Browse Assets</span><button class="copy-btn-docs" onclick="copyCode(this)">Copy</button></div>
                 <pre><code class="language-javascript">const res = await fetch('https://api.imgnodus.com/v1/images', {
     headers: { 'Authorization': 'Bearer YOUR_KEY' }
 });
@@ -263,7 +263,7 @@ const data = await res.json();</code></pre>
                 <p><span class="endpoint-tag method-delete">DELETE</span> <code>/v1/images/{id}</code></p>
                 <p>Permanently remove an image from your storage and purge the CDN cache.</p>
 
-                <div class="code-header"><span>Delete Operation</span><button class="copy-btn-docs">Copy</button></div>
+                <div class="code-header"><span>Delete Operation</span><button class="copy-btn-docs" onclick="copyCode(this)">Copy</button></div>
                 <pre><code class="language-javascript">await fetch('https://api.imgnodus.com/v1/images/img_98234', {
     method: 'DELETE',
     headers: { 'Authorization': 'Bearer YOUR_KEY' }
@@ -290,21 +290,21 @@ const data = await res.json();</code></pre>
                     <li><code>h</code>: Target height in pixels.</li>
                     <li><code>crop</code>: <code>center</code>, <code>top</code>, <code>bottom</code>.</li>
                 </ul>
-                <div class="code-header"><span>Dynamic URL</span><button class="copy-btn-docs">Copy</button></div>
+                <div class="code-header"><span>Dynamic URL</span><button class="copy-btn-docs" onclick="copyCode(this)">Copy</button></div>
                 <pre><code>https://cdn.imgnodus.com/asset.webp?w=400&h=300&crop=center</code></pre>
             </section>
 
             <section id="sdk-node" class="doc-section">
                 <h2>Node.js SDK</h2>
                 <p>The official Node.js package simplifies image management with a promise-based client.</p>
-                <pre><code>npm install @imgnodus/sdk</code><button class="copy-btn-docs">Copy</button></pre>
+                <pre><code>npm install @imgnodus/sdk</code><button class="copy-btn-docs" onclick="copyCode(this)">Copy</button></pre>
 
                 <h3>Example Usage</h3>
                 <pre><code class="language-javascript">const ImgNodus = require('@imgnodus/sdk');
 const client = new ImgNodus({ apiKey: 'YOUR_KEY' });
 
 const result = await client.upload(fs.createReadStream('./img.png'));
-console.log(result.url);</code><button class="copy-btn-docs">Copy</button></pre>
+console.log(result.url);</code><button class="copy-btn-docs" onclick="copyCode(this)">Copy</button></pre>
             </section>
 
             <section id="sdk-react" class="doc-section">
@@ -312,7 +312,7 @@ console.log(result.url);</code><button class="copy-btn-docs">Copy</button></pre>
                 <p>Our React component provides an all-in-one UI for uploads with progress tracking.</p>
                 <pre><code>npm install @imgnodus/react</code><button class="copy-btn-docs">Copy</button></pre>
 
-                <div class="code-header"><span>React Component</span><button class="copy-btn-docs">Copy</button></div>
+                <div class="code-header"><span>React Component</span><button class="copy-btn-docs" onclick="copyCode(this)">Copy</button></div>
                 <pre><code class="language-javascript">import { ImgNodusUpload } from '@imgnodus/react';
 
 function MyComponent() {
@@ -367,15 +367,15 @@ function MyComponent() {
         lucide.createIcons();
 
 
-        // Simple Copy Logic
-        document.querySelectorAll('.copy-btn-docs').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const code = btn.parentElement.querySelector('code').innerText;
-                navigator.clipboard.writeText(code);
-                btn.innerText = 'Copied!';
-                setTimeout(() => btn.innerText = 'Copy', 2000);
-            });
-        });
+        // Improved Copy Logic
+        window.copyCode = function(btn) {
+            const pre = btn.closest('section, div').querySelector('pre');
+            const code = pre ? pre.innerText : btn.parentElement.querySelector('code').innerText;
+            
+            navigator.clipboard.writeText(code);
+            btn.innerText = 'Copied!';
+            setTimeout(() => btn.innerText = 'Copy', 2000);
+        };
 
         // Pagination Logic
         const nextPageBtn = document.getElementById('nextPageBtn');
