@@ -1,272 +1,332 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pricing Plans | ImgNodus</title>
-    <link rel="icon" type="image/png" href="./logo.png">
-    
-    <!-- Fonts -->
+    <title>Pricing Plans | ImgNodus Image Infrastructure</title>
+    <meta name="description"
+        content="Transparent pricing for ImgNodus image optimization. Choose from our free starter plan, professional scale, or enterprise custom solutions.">
+    <!-- Prefetch for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800;900&display=swap" rel="stylesheet">
     
-    <!-- Icons -->
+    <script>
+        (function () {
+            const t = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="css/index.css">
     <script src="https://unpkg.com/lucide@latest"></script>
-    
     <style>
-        :root {
-            --primary: #7c3aed;
-            --primary-light: #a78bfa;
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: rgba(255, 255, 255, 0.1);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text-main);
-            min-height: 100vh;
-            background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        header {
-            width: 100%;
-            padding: 2rem;
-            display: flex;
-            justify-content: center;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
-            color: var(--text-main);
-            font-weight: 700;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.8rem;
-        }
-
-        .hero {
+        .pricing-hero {
+            padding: 140px 0 60px;
             text-align: center;
-            padding: 4rem 1rem;
-            max-width: 800px;
+            background: radial-gradient(circle at 50% 0%, var(--primary-bg) 0%, transparent 80%);
         }
 
-        .hero h1 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
-            background: linear-gradient(to right, #fff, var(--primary-light));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .pricing-hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.04em;
         }
 
-        .hero p {
-            color: var(--text-muted);
+        .pricing-hero p {
+            max-width: 650px;
+            margin: 0 auto;
             font-size: 1.25rem;
+            color: var(--on-surface-variant);
+            line-height: 1.6;
         }
 
-        .pricing-grid {
+        .pricing-wrapper {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 2rem;
-            width: 100%;
-            max-width: 1100px;
-            padding: 2rem;
-            margin-bottom: 4rem;
+            margin: 4rem 0 8rem;
+            align-items: stretch;
         }
 
         .pricing-card {
             background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 2.5rem;
+            border: 1px solid var(--outline-variant);
+            border-radius: 32px;
+            padding: 3.5rem 2.5rem;
             display: flex;
             flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             position: relative;
-            transition: transform 0.3s ease, border-color 0.3s ease;
+            z-index: 1;
         }
 
         .pricing-card:hover {
-            transform: translateY(-10px);
             border-color: var(--primary);
+            transform: translateY(-12px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.15);
         }
 
-        .pricing-card.premium {
-            background: linear-gradient(180deg, rgba(124, 58, 237, 0.1) 0%, rgba(30, 41, 59, 1) 100%);
-            border-color: var(--primary);
+        .pricing-card.highlighted {
+            background: var(--surface-dim);
+            border: 2px solid var(--primary);
+            box-shadow: 0 20px 50px rgba(37, 99, 235, 0.12);
+            transform: scale(1.03);
+            z-index: 5;
         }
 
-        .card-badge {
+        .pricing-card.highlighted::before {
+            content: '';
             position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            background: var(--primary);
-            color: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: 99px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, transparent 100%);
+            border-radius: inherit;
+            pointer-events: none;
         }
 
-        .plan-name {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
+        .pricing-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.75rem;
+            color: var(--on-surface);
+            font-family: 'Inter Tight', sans-serif;
         }
 
-        .plan-price {
-            font-size: 3rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
+        .price-tag {
+            font-size: 3.8rem;
+            font-weight: 900;
+            color: var(--on-surface);
+            margin: 1.5rem 0;
+            font-family: 'Inter Tight', sans-serif;
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            letter-spacing: -0.03em;
         }
 
-        .plan-price span {
+        .price-tag small {
             font-size: 1rem;
-            color: var(--text-muted);
-            font-weight: 400;
+            color: var(--on-surface-muted);
+            font-weight: 500;
+            letter-spacing: normal;
         }
 
-        .feature-list {
+        .pricing-card ul {
             list-style: none;
-            margin-bottom: 2.5rem;
+            margin: 2rem 0 3rem;
             flex: 1;
         }
 
-        .feature-item {
+        .pricing-card ul li {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1rem;
+            gap: 0.85rem;
+            margin-bottom: 1.1rem;
             font-size: 0.95rem;
-            color: #cbd5e1;
+            color: var(--on-surface-variant);
+            font-weight: 500;
         }
 
-        .feature-item i {
-            color: #10b981;
-            width: 18px;
-            height: 18px;
+        .pricing-card ul li i {
+            color: var(--primary);
+            flex-shrink: 0;
         }
 
-        .feature-item.disabled {
-            color: var(--text-muted);
+        .pricing-card ul li.disabled {
+            color: var(--on-surface-muted);
             text-decoration: line-through;
             opacity: 0.6;
         }
 
-        .feature-item.disabled i {
-            color: var(--text-muted);
-        }
-
-        .cta-btn {
-            display: block;
-            text-align: center;
-            padding: 1rem;
-            border-radius: 12px;
-            font-weight: 700;
-            text-decoration: none;
-            transition: 0.2s;
-        }
-
-        .cta-free {
-            background: rgba(255,255,255,0.05);
-            color: white;
-            border: 1px solid var(--border);
-        }
-
-        .cta-free:hover {
-            background: rgba(255,255,255,0.1);
-        }
-
-        .cta-pro {
+        .popular-badge {
+            position: absolute;
+            top: 2rem;
+            right: 2.5rem;
             background: var(--primary);
             color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
         }
 
-        .cta-pro:hover {
-            background: var(--primary-hover);
-            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
-        }
-
-        footer {
-            padding: 4rem 2rem;
-            text-align: center;
-            color: var(--text-muted);
-            border-top: 1px solid var(--border);
-            width: 100%;
+        /* Responsive Mobile Adjustments */
+        @media (max-width: 1024px) {
+            .pricing-wrapper { gap: 1.5rem; }
+            .pricing-card { padding: 3rem 2rem; }
         }
 
         @media (max-width: 768px) {
-            .hero h1 { font-size: 2.5rem; }
-            .pricing-grid { grid-template-columns: 1fr; }
+            .pricing-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 450px;
+                margin: 3rem auto 6rem;
+            }
+            .pricing-card.highlighted { transform: scale(1); }
         }
     </style>
 </head>
-<body>
 
-    <header>
-        <a href="https://imgnodus.com" class="logo">
-            <img src="./logo.png" alt="Logo" width="42">
-            <span>ImgNodus</span>
-        </a>
-    </header>
+<body class="bg-mesh">
+    <div class="lp-mobile-overlay" id="mobileOverlay"></div>
+    <!-- Navigation (Shared via main.js behavior) -->
+    <nav class="lp-navbar">
+        <div class="lp-nav-container">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                    <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
+                    <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
+                </a>
+                <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
+                <a href="https://explyra.me" target="_blank"
+                    style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                    <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
+                    <span>EXPLYRA</span>
+                </a>
+            </div>
+            <div class="lp-nav-links" id="navLinks">
+                <a href="index.html" class="lp-nav-item">Home</a>
+                <a href="docs.html" class="lp-nav-item">Developers</a>
+                <a href="pricing.html" class="lp-nav-item active">Pricing</a>
+                <a href="about.html" class="lp-nav-item">About</a>
 
-    <div class="hero">
-        <h1>Global Image Infrastructure</h1>
-        <p>Simple pricing for creators, developers, and empires.</p>
-    </div>
-
-    <div class="pricing-grid">
-        <!-- Free Plan -->
-        <div class="pricing-card">
-            <div class="plan-name">Starter</div>
-            <div class="plan-price">$0<span>/forever</span></div>
-            <ul class="feature-list">
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> 5GB Monthly Bandwidth</li>
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> 100 High-Res Scans</li>
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> Global Edge Distribution</li>
-                <li class="feature-item disabled"><i data-lucide="x-circle"></i> Ad-Free XP Viewer</li>
-                <li class="feature-item disabled"><i data-lucide="x-circle"></i> Custom Subdomains</li>
-                <li class="feature-item disabled"><i data-lucide="x-circle"></i> Private API Access</li>
-            </ul>
-            <a href="https://imgnodus.com/dashboard" class="cta-btn cta-free">Get Started</a>
+                <div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;">
+                    <button onclick="toggleTheme()" class="lp-nav-item"
+                        style="border: none; background: transparent; cursor: pointer; padding: 0.5rem;"
+                        title="Toggle Theme">
+                        <i data-lucide="moon" class="theme-toggle-icon" size="20"></i>
+                    </button>
+                    <a href="login.html" class="btn btn-secondary">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="18"></i></a>
+                </div>
+            </div>
+            <button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
         </div>
+    </nav>
 
-        <!-- Pro Plan -->
-        <div class="pricing-card premium">
-            <div class="card-badge">Most Popular</div>
-            <div class="plan-name">Professional</div>
-            <div class="plan-price">$9<span>/mo</span></div>
-            <ul class="feature-list">
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> 500GB Monthly Bandwidth</li>
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> UNLIMITED High-Res Scans</li>
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> <strong>AD-FREE Viewer Links</strong></li>
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> i3 / s3 Subdomains</li>
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> Advanced Text Extraction</li>
-                <li class="feature-item"><i data-lucide="check-circle-2"></i> Priority Support</li>
-            </ul>
-            <a href="https://imgnodus.com/dashboard?upgrade=pro" class="cta-btn cta-pro">Go Pro Now</a>
+    <!-- Pricing Hero -->
+    <section class="pricing-hero">
+        <div class="lp-container">
+            <div class="badge">Institutional Grade Infrastructure</div>
+            <h1>The Right Plan for Your <span>Scale</span></h1>
+            <p>From individual prototypes to global enterprise delivery, we have a plan built for your specific nodal requirements.</p>
         </div>
-    </div>
+    </section>
 
-    <footer>
-        <p>&copy; 2026 ImgNodus Global Inc. All rights reserved.</p>
+    <!-- Pricing Section -->
+    <section class="lp-section">
+        <div class="lp-container">
+            <div class="pricing-wrapper">
+                <!-- Free Plan -->
+                <div class="pricing-card">
+                    <div style="color: var(--on-surface-muted); margin-bottom: 1rem;"><i data-lucide="zap" size="28"></i></div>
+                    <h3>Developer Free</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 0;">For hobbyists and early-stage prototypes.</p>
+                    <div class="price-tag">₹0 <small>/forever</small></div>
+                    <ul>
+                        <li><i data-lucide="check" size="18"></i> 100MB Asset Storage</li>
+                        <li><i data-lucide="check" size="18"></i> 10GB Edge Bandwidth</li>
+                        <li><i data-lucide="check" size="18"></i> Smart WebP Conversion</li>
+                        <li><i data-lucide="check" size="18"></i> Public API Access</li>
+                        <li class="disabled"><i data-lucide="x" size="18"></i> Ad-Free XP Viewers</li>
+                        <li class="disabled"><i data-lucide="x" size="18"></i> Custom i3 Subdomains</li>
+                    </ul>
+                    <a href="signup.html" class="btn btn-secondary" style="width: 100%; border-color: var(--outline-variant) !important;">Create Free Account</a>
+                </div>
+
+                <!-- Pro Plan -->
+                <div class="pricing-card highlighted">
+                    <div class="popular-badge">Most Popular</div>
+                    <div style="color: var(--primary); margin-bottom: 1rem;"><i data-lucide="rocket" size="28"></i></div>
+                    <h3>Pro Scale</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 0;">For growing apps requiring pure speed.</p>
+                    <div class="price-tag">₹1,999 <small>/month</small></div>
+                    <ul>
+                        <li><i data-lucide="check" size="18"></i> 50GB Ultra-Fast Storage</li>
+                        <li><i data-lucide="check" size="18"></i> 1TB High-Priority Bandwidth</li>
+                        <li><i data-lucide="check" size="18"></i> AVIF + HEIF Processing</li>
+                        <li><i data-lucide="check" size="18"></i> <strong>Ad-Free XP Viewer Links</strong></li>
+                        <li><i data-lucide="check" size="18"></i> Private i3 Subdomains</li>
+                        <li><i data-lucide="check" size="18"></i> Priority Email Support</li>
+                    </ul>
+                    <a href="signup.html" class="btn btn-primary" style="width: 100%;">Upgrade to Pro</a>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="pricing-card">
+                    <div style="color: var(--tertiary); margin-bottom: 1rem;"><i data-lucide="shield-check" size="28"></i></div>
+                    <h3>Enterprise</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 0;">For massive systems and total control.</p>
+                    <div class="price-tag">Custom <small>/usage</small></div>
+                    <ul>
+                        <li><i data-lucide="check" size="18"></i> Unlimited Petabyte Storage</li>
+                        <li><i data-lucide="check" size="18"></i> Multi-CDN Tier 1 Logic</li>
+                        <li><i data-lucide="check" size="18"></i> Dedicated Success Manager</li>
+                        <li><i data-lucide="check" size="18"></i> Custom SLA & Legal Trust</li>
+                        <li><i data-lucide="check" size="18"></i> 24/7 Phone & Slack Support</li>
+                    </ul>
+                    <a href="contact.html" class="btn btn-secondary" style="width: 100%; border-color: var(--outline-variant) !important;">Contact Sales</a>
+                </div>
+            </div>
+            
+            <p style="text-align: center; color: var(--on-surface-muted); font-size: 0.95rem;">
+                Looking for a custom quote? <a href="contact.html" style="color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 4px;">Chat with our infra experts</a>.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="lp-footer">
+        <div class="lp-container">
+            <div class="lp-footer-grid">
+                <div class="lp-footer-brands-col">
+                    <a href="index.html" class="lp-logo" style="margin-bottom: 2rem; filter: brightness(0) invert(1);">
+                        <img src="assets/logo.png" alt="ImgNodus Logo">
+                        <span>ImgNodus</span>
+                    </a>
+                    <p>The core image infrastructure for India's digital revolution. Built for global scale, serving lightning-fast assets to millions.</p>
+                </div>
+                <div class="lp-footer-link-col">
+                    <h4>Product</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="index.html#playground">Playground</a></li>
+                        <li><a href="docs.html">Documentation</a></li>
+                        <li><a href="pricing.html">Pricing</a></li>
+                    </ul>
+                </div>
+                <div class="lp-footer-link-col">
+                    <h4>Legal</h4>
+                    <ul class="lp-footer-links">
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">Terms of Service</a></li>
+                        <li><a href="refund.html">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="lp-footer-link-col">
+                    <h4>Reach Us</h4>
+                    <p style="font-size: 0.85rem; color: #fff; margin-bottom: 0.5rem;">+91 8076108584</p>
+                    <p style="font-size: 0.75rem; color: rgba(255,255,255,0.4);">Delhi, India</p>
+                </div>
+            </div>
+            <div class="lp-footer-bottom">
+                <p>© 2026 ImgNodus Infrastructure. Part of the Explyra Ecosystem.</p>
+                <div class="lp-footer-bottom-links">
+                    <a href="privacy.html">Privacy</a>
+                    <a href="terms.html">Terms</a>
+                    <a href="contact.html">Support</a>
+                </div>
+            </div>
+        </div>
     </footer>
 
+    <!-- Core Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/cookie-consent.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) window.lucide.createIcons();
-        });
+        // Lucide is initialized in main.js, but we can call it again just in case
+        lucide.createIcons();
     </script>
 </body>
+
 </html>
