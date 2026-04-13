@@ -275,22 +275,50 @@ async function loadReports() {
 
     snap.docs.forEach(d => {
         const r = d.data();
+        const reportId = d.id;
         const card = document.createElement('div');
         card.className = 'stat-card-glass';
         card.style.flexDirection = 'column';
+        card.style.position = 'relative';
         card.innerHTML = `
             <div style="display:flex; justify-content:space-between; width:100%; margin-bottom:1rem;">
-                <span class="status-badge" style="background:rgba(239,68,68,0.1); color:#ef4444">${r.status.toUpperCase()}</span>
-                <span style="font-size:0.75rem; color:var(--admin-text-dim)">${r.createdAt?.toDate().toLocaleDateString() || 'N/A'}</span>
+                <span class="status-badge" style="background:${r.status === 'pending' ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)'}; color:${r.status === 'pending' ? '#ef4444' : '#10b981'}">${r.status.toUpperCase()}</span>
+                <span style="font-size:0.75rem; color:var(--admin-text-dim)">${r.createdAt?.toDate().toLocaleDateString() || 'Recently'}</span>
             </div>
             <h4 style="margin-bottom:0.5rem;">${r.subject}</h4>
-            <p style="font-size:0.85rem; color:var(--admin-text-dim); margin-bottom:1rem;">${r.message}</p>
-            <div style="background:rgba(0,0,0,0.2); padding:0.75rem; border-radius:8px; font-size:0.8rem; word-break:break-all;">
-                Target: <a href="${r.reportedLink}" target="_blank" style="color:var(--admin-primary)">${r.reportedLink}</a>
+            <p style="font-size:0.85rem; color:var(--admin-text-dim); margin-bottom:1rem; min-height: 4.5rem;">${r.message}</p>
+            <div style="background:rgba(0,0,0,0.2); padding:0.75rem; border-radius:8px; font-size:0.8rem; word-break:break-all; margin-bottom: 1.5rem;">
+                Target: <a href="${r.reportedLink}" target="_blank" style="color:var(--admin-primary); text-decoration: none;">${r.reportedLink}</a>
             </div>
-            <div style="margin-top:1rem; font-size:0.75rem;">Reporter: ${r.contactEmail}</div>
+            <div style="display: flex; gap: 0.5rem; width: 100%;">
+                <button class="btn btn-sm btn-primary action-resolve" data-rid="${reportId}" style="flex: 1; justify-content: center;" ${r.status !== 'pending' ? 'disabled' : ''}>${r.status === 'pending' ? 'Resolve' : 'Resolved'}</button>
+                <button class="btn btn-sm btn-danger-outline action-penalize" data-link="${r.reportedLink}" style="flex: 1; justify-content: center; border-color: #ef4444; color: #ef4444;">Actions</button>
+            </div>
+            <div style="margin-top:1rem; font-size:0.75rem; color: var(--admin-text-dim);">Reporter: ${r.contactEmail}</div>
         `;
         container.appendChild(card);
+    });
+
+    // Attach Report Listeners
+    document.querySelectorAll('.action-resolve').forEach(btn => {
+        btn.onclick = async () => {
+            const rid = btn.getAttribute('data-rid');
+            if (confirm("Mark this report as resolved?")) {
+                await updateDoc(doc(db, "abuse_reports", rid), { status: 'resolved' });
+                loadReports();
+            }
+        };
+    });
+
+    document.querySelectorAll('.action-penalize').forEach(btn => {
+        btn.onclick = async () => {
+            const link = btn.getAttribute('data-link');
+            // Try to find uploader via Search
+            document.getElementById('globalSearch').value = link;
+            renderUserTables();
+            document.querySelector('[data-tab="users"]').click();
+            alert("Searching for uploader identifying with: " + link);
+        };
     });
 }
 

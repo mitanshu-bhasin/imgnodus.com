@@ -1,6 +1,6 @@
 import { auth, db } from './firebase-config.js';
 import { onAuthStateChanged, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { 
+import {
     doc, onSnapshot, collection, query, orderBy, limit, where,
     setDoc, deleteField, getDocs, addDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -24,9 +24,26 @@ let userFolders = [];
 let currentUserData = null;
 
 // ── Navigation ──
+const sidebar = document.querySelector('.sidebar');
+const mobileMenuTab = document.getElementById('mobileMenuTab');
+const closeSidebar = document.getElementById('closeSidebar');
+
+if (mobileMenuTab) {
+    mobileMenuTab.addEventListener('click', () => {
+        sidebar.classList.add('mobile-active');
+    });
+}
+
+if (closeSidebar) {
+    closeSidebar.addEventListener('click', () => {
+        sidebar.classList.remove('mobile-active');
+    });
+}
+
 document.querySelectorAll('[data-section]').forEach(trigger => {
     trigger.addEventListener('click', (e) => {
         e.preventDefault();
+        sidebar.classList.remove('mobile-active'); // Close on navigation
         switchSection(trigger.getAttribute('data-section'));
     });
 });
@@ -64,12 +81,12 @@ if (upgradeBtn) {
         e.preventDefault();
         const user = auth.currentUser;
         if (!user) return;
-        
+
         // Get user details for the message
         const userName = document.getElementById('userName').textContent;
         const userEmail = user.email;
         const userUID = user.uid;
-        
+
         const message = `Hello ImgNodus Support, I want to upgrade to the PRO plan.\n\nDetails:\n- Name: ${userName}\n- Email: ${userEmail}\n- UID: ${userUID}`;
         const whatsappUrl = `https://wa.me/918076108584?text=${encodeURIComponent(message)}`;
         window.open(whatsappUrl, '_blank');
@@ -95,9 +112,9 @@ function setupDashboardListeners(user) {
             });
             return;
         }
-        
+
         currentUserData = docSnap.data();
-        
+
         // Auto-fix if fields missing
         if (currentUserData.safetyScore === undefined) {
             await setDoc(doc(db, "users", user.uid), { safetyScore: 100, accountStatus: 'active' }, { merge: true });
@@ -137,7 +154,7 @@ function setupDashboardListeners(user) {
         if (document.getElementById('userName')) document.getElementById('userName').textContent = userName;
         if (document.getElementById('topNavAvatar')) document.getElementById('topNavAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
         document.getElementById('settingsAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
-        
+
         // Settings page inputs
         document.getElementById('settingsName').value = data.fullName || '';
         document.getElementById('settingsDOB').value = data.dob || '';
@@ -156,7 +173,7 @@ function setupDashboardListeners(user) {
                 badge.innerHTML = '<span style="color: #22c55e"><i data-lucide="check-circle" size="12"></i> Verified</span>';
             } else {
                 badge.innerHTML = '<span style="color: #ef4444; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="alert-circle" size="12"></i> Unverified Email</span> <button id="resendVerifBtn" style="margin-left: 10px; font-size: 10px; padding: 3px 8px; border-radius: 4px; border: 1px solid #ef4444; background: white; color: #ef4444; cursor: pointer; transition: 0.2s;">Resend Link</button>';
-                
+
                 setTimeout(() => {
                     const rBtn = document.getElementById('resendVerifBtn');
                     if (rBtn) {
@@ -183,7 +200,7 @@ function setupDashboardListeners(user) {
         if (window.lucide) window.lucide.createIcons();
 
         updateStatsUI(data);
-        
+
         // Migrate old single apiKey format
         if (data.apiKey && !data.apiKeys) {
             await setDoc(doc(db, "users", user.uid), {
@@ -192,12 +209,12 @@ function setupDashboardListeners(user) {
             }, { merge: true });
             return;
         }
-        
+
         userApiKeys = data.apiKeys || [];
         userFolders = data.folders || [];
         updateApiKeyPreview();
         renderFolderSelector();
-        
+
         if (document.getElementById('section-api-keys')?.classList.contains('active')) {
             renderApiKeyList();
         }
@@ -225,7 +242,7 @@ function loadImages(uid, folder = null) {
     }
     onSnapshot(q, (snapshot) => {
         const images = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        
+
         // Background Migration: Generate shortIds for images that don't have them
         images.forEach(async (img) => {
             if (!img.shortId) {
@@ -235,7 +252,7 @@ function loadImages(uid, folder = null) {
                     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
                     let sid = '';
                     for (let i = 0; i < 7; i++) sid += chars.charAt(Math.floor(Math.random() * chars.length));
-                    
+
                     const user = auth.currentUser;
                     if (!user) return;
 
@@ -318,7 +335,7 @@ async function handleSafetyPenalty(uid) {
     try {
         const userRef = doc(db, "users", uid);
         const newScore = (currentUserData.safetyScore || 100) - 5;
-        
+
         const updates = {
             safetyScore: newScore
         };
@@ -365,20 +382,20 @@ async function setupUploadListeners() {
 
 async function handleUpload(file) {
     const dropZone = document.getElementById('dropZone');
-    
+
     // Tier-based size check
     const maxFileSize = currentUserData?.maxUploadSize || (5 * 1024 * 1024); // Default to 5MB if not set
     const tierName = currentUserData?.tier || 'free';
 
     if (!file.type.startsWith('image/')) { window.showToast('Please upload an image file.'); return; }
-    if (file.size > maxFileSize) { 
-        window.showToast(`Max file size for ${tierName.toUpperCase()} accounts is ${(maxFileSize / (1024 * 1024)).toFixed(0)}MB.`, 'error'); 
-        return; 
+    if (file.size > maxFileSize) {
+        window.showToast(`Max file size for ${tierName.toUpperCase()} accounts is ${(maxFileSize / (1024 * 1024)).toFixed(0)}MB.`, 'error');
+        return;
     }
 
     const origHTML = dropZone.innerHTML;
     const uploadFolder = currentFolder === 'all' ? '' : currentFolder;
-    
+
     // Set initial loading state
     dropZone.innerHTML = `
         <div style="color: var(--primary); margin-bottom: 1rem;"><i data-lucide="loader" size="48" class="spin"></i></div>
@@ -390,7 +407,7 @@ async function handleUpload(file) {
     try {
         const useApi = !!(currentUserData?.byosBucket);
         const activeKey = userApiKeys.find(k => k.status === 'active')?.key;
-        
+
         if (useApi && !activeKey) {
             throw new Error("BYOS active but no active API key found. Create one in 'API Keys' section.");
         }
@@ -405,7 +422,7 @@ async function handleUpload(file) {
             if (status.type === 'scanning') {
                 dropZone.innerHTML = `
                     <div style="color: #7c3aed; margin-bottom: 1rem;"><i data-lucide="shield-check" size="48"></i></div>
-                    <h3>AI Security Scan...</h3>
+                    <h3>Vision AI Scan...</h3>
                     <p style="font-size: 0.875rem; color: var(--text-muted);">${status.message}</p>
                 `;
             } else if (status.type === 'review') {
@@ -414,14 +431,14 @@ async function handleUpload(file) {
 
                 return new Promise((resolve) => {
                     const isHardBlock = !status.report.isSafe || status.report.safetyScore < 40;
-                    
+
                     dropZone.innerHTML = `
                         <div style="color: #ef4444; margin-bottom: 1.5rem;">
                             <i data-lucide="shield-alert" size="56"></i>
                         </div>
                         <h3>Policy Violation Detected</h3>
                         <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.5rem; padding: 0 1rem; line-height: 1.4;">
-                            AI Analysis: <b>${status.report.reason}</b><br>
+                            Vision AI Analysis: <b>${status.report.reason}</b><br>
                             Safety Score: <b>${status.report.safetyScore}%</b>
                         </p>
                         <div style="display: flex; gap: 10px; justify-content: center; width: 100%;">
@@ -429,7 +446,7 @@ async function handleUpload(file) {
                         </div>
                     `;
                     if (window.lucide) window.lucide.createIcons();
-                    
+
                     document.getElementById('aiDeleteBtn').onclick = (e) => {
                         e.stopPropagation();
                         resolve('delete');
@@ -462,28 +479,63 @@ async function handleUpload(file) {
 
 // ── Stats ──
 function updateStatsUI(data) {
+    // --- Safety & Status Banner Logic ---
+    const bannerContainer = document.getElementById('dashboardBanners');
+    if (bannerContainer) {
+        bannerContainer.innerHTML = ''; // Clear old banners
+        
+        // Suspension Banner
+        if (data.accountStatus === 'suspended') {
+            const banner = document.createElement('div');
+            banner.className = 'dashboard-banner danger';
+            banner.innerHTML = `
+                <i data-lucide="shield-off"></i>
+                <div class="banner-content">
+                    <h4>Account Suspended</h4>
+                    <p>Your access has been restricted due to policy violations. <a href="contact.html">Contact appeals department</a></p>
+                </div>
+            `;
+            bannerContainer.appendChild(banner);
+        } 
+        // Safety Warning Banner
+        else if (data.safetyScore < 90) {
+            const banner = document.createElement('div');
+            banner.className = 'dashboard-banner warning';
+            banner.innerHTML = `
+                <i data-lucide="shield-alert"></i>
+                <div class="banner-content">
+                    <h4>Safety Warning (${data.safetyScore}%)</h4>
+                    <p>Your account is flagged for review. Please ensure you follow all <a href="legal.html">Community Guidelines</a>.</p>
+                </div>
+            `;
+            bannerContainer.appendChild(banner);
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+    }
+
     const sLimit = data.storageLimit || 524288000;
     const bLimit = data.bandwidthLimit || 10737418240;
-    
+
     const sp = ((data.storageUsed || 0) / sLimit) * 100;
     const bp = ((data.bandwidthUsed || 0) / bLimit) * 100;
-    
+
     if (storageBar) storageBar.style.width = `${Math.min(sp, 100)}%`;
-    if (bandwidthBar) bandwidthBar.style.width = `${Math.min(bp, 100)}%`;
-    
+    if (bandwidthBar) bandwidthBar.style.width = `100%`;
+
     if (storageUsedText) storageUsedText.textContent = ((data.storageUsed || 0) / (1024 * 1024)).toFixed(2);
-    if (bandwidthUsedText) bandwidthUsedText.textContent = ((data.bandwidthUsed || 0) / (1024 * 1024 * 1024)).toFixed(2);
-    
+    if (bandwidthUsedText) bandwidthUsedText.textContent = "Unlimited";
+
     // Limits
     const slt = document.getElementById('storageLimitText');
     const blt = document.getElementById('bandwidthLimitText');
     if (slt) slt.textContent = (sLimit / (1024 * 1024)).toFixed(0);
-    if (blt) blt.textContent = (bLimit / (1024 * 1024 * 1024)).toFixed(0);
+    if (blt) blt.textContent = "∞";
 
     const spe = document.getElementById('storagePercent');
     const bpe = document.getElementById('bandwidthPercent');
     if (spe) spe.textContent = Math.round(sp);
-    if (bpe) bpe.textContent = Math.round(bp);
+    if (bpe) bpe.textContent = "100";
 
     // Tier Display
     const tierBadge = document.getElementById('emailVerifiedBadge');
@@ -500,7 +552,7 @@ function updateStatsUI(data) {
         document.getElementById('upgradePlanBtn'),
         document.getElementById('upgradePlanBtnInSettings')
     ];
-    
+
     upgradeBtns.forEach(btn => {
         if (btn) btn.style.display = isPro ? 'none' : 'flex';
     });
@@ -522,8 +574,8 @@ function updateStatsUI(data) {
     }
 
     if (planDescription) {
-        planDescription.textContent = isPro 
-            ? 'You have unlimited storage and worldwide CDN delivery active.' 
+        planDescription.textContent = isPro
+            ? 'You have unlimited storage and worldwide CDN delivery active.'
             : 'You are currently on the free trial with 500MB storage.';
     }
 }
@@ -539,7 +591,7 @@ function renderImages(images) {
         .filter(img => img.status !== 'suspended' && img.status !== 'blocked' && !img.illegalContent)
         .map(img => {
             const displayUrl = img.shortId ? `https://${SHORT_DOMAIN}/${img.shortId}` : img.url;
-            
+
             return `
         <div class="file-item">
             <img src="${img.url}" class="file-preview" alt="Preview" loading="lazy">
@@ -552,15 +604,28 @@ function renderImages(images) {
                 </span>
             </div>
             <div class="action-group">
+                <button class="copy-btn viewer-link-btn" data-viewer-url="https://xp.imgnodus.com/${img.shortId || img.id}" title="Copy Viewer Link" style="background: #fdf2f8; color: #db2777; border-color: #fce7f3;"><i data-lucide="eye"></i> Viewer Link</button>
                 <button class="copy-btn" data-embed-url="${displayUrl}" data-embed-name="${img.originalName || img.name}" title="Embed Snippets"><i data-lucide="code"></i> Embed</button>
-                <button class="copy-btn" data-copy-url="${displayUrl}" title="Copy Link"><i data-lucide="link"></i></button>
+                <button class="copy-btn" data-copy-url="${displayUrl}" title="Copy Direct Link"><i data-lucide="link"></i></button>
                 <button class="copy-btn" data-download-url="${img.url}" data-download-name="${img.originalName || img.name}" style="background: var(--bg-light); color: var(--text-main);" title="Download"><i data-lucide="download"></i></button>
                 <button class="copy-btn" data-delete-id="${img.id}" data-delete-path="${img.storagePath || `users/${auth.currentUser?.uid}/${img.name}`}" data-delete-size="${img.size}" style="background: #fee2e2; color: #ef4444;" title="Delete"><i data-lucide="trash-2"></i></button>
             </div>
         </div>
     `}).join('');
     if (window.lucide) window.lucide.createIcons();
-    
+
+    // Copy viewer link
+    imageList.querySelectorAll('.viewer-link-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            navigator.clipboard.writeText(btn.dataset.viewerUrl).then(() => {
+                const orig = btn.innerHTML;
+                btn.innerHTML = '<i data-lucide="check"></i> Copied!';
+                if (window.lucide) window.lucide.createIcons();
+                setTimeout(() => { btn.innerHTML = orig; if (window.lucide) window.lucide.createIcons(); }, 1500);
+            });
+        });
+    });
+
     // Copy link
     imageList.querySelectorAll('[data-copy-url]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -579,7 +644,7 @@ function renderImages(images) {
             const orig = btn.innerHTML;
             btn.innerHTML = '<i data-lucide="loader" class="spin"></i>';
             if (window.lucide) window.lucide.createIcons();
-            
+
             try {
                 const response = await fetch(btn.dataset.downloadUrl);
                 const blob = await response.blob();
@@ -601,26 +666,26 @@ function renderImages(images) {
             if (window.lucide) window.lucide.createIcons();
         });
     });
-    
+
     // Embed Snippet Modal trigger for individual images
     imageList.querySelectorAll('[data-embed-url]').forEach(btn => {
         btn.addEventListener('click', () => {
             const url = btn.dataset.embedUrl;
             const name = btn.dataset.embedName;
-            
+
             const modal = document.getElementById('snippetsModal');
             if (modal) {
                 modal.dataset.currentType = 'individual';
                 modal.dataset.currentUrl = url;
                 modal.dataset.currentName = name;
-                
+
                 // We'll reuse the OS selection UI but change the content
                 const originalModalHTML = modal.innerHTML;
                 modal.dataset.originalHTML = originalModalHTML;
-                
+
                 renderIndividualEmbedContent(modal, url, name);
                 modal.style.display = 'flex';
-                
+
                 // Re-attach close listener since we replaced HTML
                 const closeBtn = document.getElementById('closeEmbedBtn');
                 if (closeBtn) {
@@ -637,11 +702,11 @@ function renderImages(images) {
 
     function renderIndividualEmbedContent(modal, url, name) {
         const continuation = currentPlatform === 'windows' ? '`' : '\\';
-        
+
         const htmlSnippet = `<img src="${url}" alt="${name}" loading="lazy">`;
         const markdownSnippet = `![${name}](${url})`;
         const curlSnippet = `curl -O "${url}"`;
-        
+
         modal.innerHTML = `
         <div class="modal-content" style="background: var(--surface); padding: 2.5rem; border-radius: 20px; width: 650px; box-shadow: var(--shadow-xl); border: 1px solid var(--outline-variant);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
@@ -668,16 +733,16 @@ function renderImages(images) {
             </div>
         </div>
         `;
-        
+
         if (window.lucide) window.lucide.createIcons();
-        
+
         // Attach mini-tab listeners
         modal.querySelectorAll('.os-tab-mini').forEach(tab => {
             tab.addEventListener('click', () => {
                 currentPlatform = tab.dataset.os;
                 localStorage.setItem('imgnodus_platform', currentPlatform);
                 renderIndividualEmbedContent(modal, url, name);
-                
+
                 // Re-bind close button
                 document.getElementById('closeEmbedBtn').addEventListener('click', () => {
                     modal.style.display = 'none';
@@ -757,7 +822,7 @@ function renderApiKeyList() {
             renderApiKeyList();
         });
     });
-    
+
     apiKeyListContainer.querySelectorAll('.view-snippets-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             openSnippetsModal(btn.dataset.key);
@@ -769,10 +834,10 @@ function renderApiKeyList() {
 function openSnippetsModal(apiKey) {
     const modal = document.getElementById('snippetsModal');
     if (!modal) return;
-    
+
     // Store key globally for tab switching
     modal.dataset.activeKey = apiKey;
-    
+
     updateSnippetsUI();
     modal.style.display = 'flex';
 }
@@ -794,14 +859,14 @@ function updateSnippetsUI() {
     document.querySelectorAll('.snippet-code').forEach(code => {
         let text = code.getAttribute('data-raw');
         text = text.replace(/YOUR_API_KEY/g, apiKey);
-        
+
         // Handle Line Continuations
         if (currentPlatform === 'windows') {
             text = text.replace(/ \\\n/g, ' `\n');
         } else {
             text = text.replace(/ `\n/g, ' \\\n');
         }
-        
+
         code.textContent = text;
     });
 }
@@ -812,7 +877,7 @@ document.querySelectorAll('.os-tab').forEach(btn => {
         currentPlatform = btn.dataset.os;
         localStorage.setItem('imgnodus_platform', currentPlatform);
         updateSnippetsUI();
-        
+
         // Also update individual image snippets if modal is open
         const individualModal = document.getElementById('snippetsModal');
         if (individualModal.dataset.currentType === 'individual') {
@@ -845,7 +910,7 @@ document.getElementById('openModalBtn')?.addEventListener('click', () => {
 
     keyModal.style.display = 'flex';
     keyLabelInput.value = '';
-    if(keyExpiryInput) keyExpiryInput.value = '';
+    if (keyExpiryInput) keyExpiryInput.value = '';
     keyLabelInput.focus();
 });
 document.getElementById('closeModalBtn')?.addEventListener('click', () => keyModal.style.display = 'none');
@@ -855,12 +920,12 @@ confirmKeyBtn?.addEventListener('click', async () => {
     const label = keyLabelInput.value.trim() || 'New Key';
     const expiryDays = keyExpiryInput ? parseInt(keyExpiryInput.value) : 0;
     const newKey = 'IR_KEY_' + (Math.random().toString(36).substr(2, 16) + Math.random().toString(36).substr(2, 16)).toUpperCase();
-    
+
     let expiresAtTime = null;
     if (expiryDays > 0) {
         expiresAtTime = Date.now() + (expiryDays * 24 * 60 * 60 * 1000);
     }
-    
+
     confirmKeyBtn.disabled = true;
     confirmKeyBtn.textContent = 'Generating...';
     try {
@@ -924,7 +989,7 @@ document.getElementById('profileSetupForm')?.addEventListener('submit', async (e
             profileCompleted: true
         }, { merge: true });
         document.getElementById('profileSetupModal').style.display = 'none';
-    } catch(err) {
+    } catch (err) {
         window.showToast("Error saving profile: " + err.message);
     } finally {
         btn.disabled = false;
@@ -968,13 +1033,13 @@ document.getElementById('settingsInfraForm')?.addEventListener('submit', async (
     const orig = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Saving...';
-    
+
     try {
         await setDoc(doc(db, "users", auth.currentUser.uid), {
             infraAutoWebp: document.getElementById('infraAutoWebp').checked,
             infraCompression: parseInt(document.getElementById('infraCompression').value)
         }, { merge: true });
-        
+
         setTimeout(() => {
             btn.textContent = 'Saved!';
             setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 2000);
@@ -1063,8 +1128,8 @@ document.getElementById('resetPasswordBtn')?.addEventListener('click', async () 
 
 document.getElementById('changeAvatarBtn')?.addEventListener('click', async () => {
     const defaultSeed = document.getElementById('settingsName').value.trim() || 'User';
-    const response = prompt("Enter a text seed for your new avatar (e.g. your nickname), or a direct image URL:", defaultSeed + Math.floor(Math.random()*100));
-    
+    const response = prompt("Enter a text seed for your new avatar (e.g. your nickname), or a direct image URL:", defaultSeed + Math.floor(Math.random() * 100));
+
     if (!response) return;
 
     let newUrl = response.trim();
@@ -1076,7 +1141,7 @@ document.getElementById('changeAvatarBtn')?.addEventListener('click', async () =
         await setDoc(doc(db, "users", auth.currentUser.uid), {
             avatarUrl: newUrl
         }, { merge: true });
-    } catch(e) {
+    } catch (e) {
         window.showToast("Failed to update avatar.");
     }
 });
@@ -1140,7 +1205,7 @@ function setupBYOSListeners() {
         gsutilCode.textContent = cmd;
         accessBox.style.display = 'block';
         emptyBox.style.display = 'none';
-        
+
         if (window.lucide) window.lucide.createIcons();
     }
 
@@ -1159,8 +1224,8 @@ function setupBYOSListeners() {
 
 
 // ── Crypto Payments (NOWPayments) ──
-const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-    ? `${window.location.protocol}//${window.location.hostname}:${window.location.port || '8080'}` 
+const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? `${window.location.protocol}//${window.location.hostname}:${window.location.port || '8080'}`
     : 'https://imgnodus-api-411853553644.us-central1.run.app';
 
 async function startCryptoPayment() {
@@ -1173,7 +1238,7 @@ async function startCryptoPayment() {
 
     buyCryptoBtn.disabled = true;
     buyCryptoBtn.innerHTML = '<i class="payment-spinner"></i> Initializing Secure Gateway...';
-    
+
     try {
         const response = await fetch(`${API_BASE_URL}/v1/payment/create-crypto-invoice`, {
             method: 'POST',
@@ -1190,10 +1255,10 @@ async function startCryptoPayment() {
             cryptoInvoiceLink.href = data.invoice_url;
             cryptoPaymentUI.style.display = 'block';
             buyCryptoBtn.style.display = 'none';
-            
+
             // Open in new tab
             window.open(data.invoice_url, '_blank');
-            
+
             // Start polling
             pollCryptoStatus(data.id || data.invoice_id);
             window.showToast("Invoice created! Follow the link to pay.", "success");
@@ -1212,22 +1277,22 @@ async function startCryptoPayment() {
 let cryptoPollInterval = null;
 async function pollCryptoStatus(invoiceId) {
     if (cryptoPollInterval) clearInterval(cryptoPollInterval);
-    
+
     const statusText = document.getElementById('cryptoStatusText');
-    
+
     cryptoPollInterval = setInterval(async () => {
         try {
             const response = await fetch(`${API_BASE_URL}/v1/payment/check-crypto-status/${invoiceId}?uid=${auth.currentUser.uid}`);
             const data = await response.json();
-            
+
             if (data.status === 'finished') {
                 clearInterval(cryptoPollInterval);
                 statusText.textContent = 'Payment Success! Upgrading...';
                 statusText.parentElement.style.borderColor = '#22c55e';
                 statusText.style.color = '#22c55e';
-                
+
                 window.showToast("Payment Confirmed! Your account is being upgraded.", "success");
-                
+
                 // Refresh dashboard after a short delay
                 setTimeout(() => {
                     window.location.reload();

@@ -48,65 +48,40 @@ async function convertToWebP(file, quality = 0.85) {
  * @param {string} apiKey - API key to use (if useApi is true)
  */
 /**
- * Scan an image using Gemini API and return a detailed report
+ * Scan an image using Secure Server-side Vision API
  */
-async function scanImageWithGemini(file, apiKey) {
-    const model = "gemini-2.5-flash";
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    
-    const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = (e) => reject(new Error("Failed to read image file"));
-        reader.readAsDataURL(file);
-    });
-
-    const payload = {
-        contents: [{
-            parts: [
-                { text: "Act as a high-precision content safety agent. Analyze this image. You MUST respond in JSON format ONLY: { \"isSafe\": boolean, \"safetyScore\": 0-100, \"reason\": \"string\", \"action\": \"BLOCK\" | \"ALLOW\" }. Be extremely strict and detailed." },
-                { inline_data: { mime_type: file.type, data: base64 } }
-            ]
-        }],
-        generationConfig: { 
-            response_mime_type: "application/json",
-            temperature: 0.1
-        }
-    };
-
+async function scanImageWithCloudVision(file) {
     try {
-        const response = await fetch(url, {
+        const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = (e) => reject(new Error("Failed to read image file"));
+            reader.readAsDataURL(file);
+        });
+
+        // Determine backend URL (handling local dev vs production)
+        const backendBase = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' 
+            ? 'http://localhost:8080' 
+            : '';
+            
+        // Call our own secure backend instead of Google directly
+        const response = await fetch(`${backendBase}/v1/vision/scan`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ image: base64 })
         });
 
         if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            throw new Error(errorBody.error?.message || "AI Service Busy");
+            throw new Error("Vision AI Backend Offline");
         }
 
-        const data = await response.json();
-        let text = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        
-        // Robust cleanup for 2.5 responses
-        text = text.replace(/```json/g, '').replace(/```/g, '').trim();
-        
-        const raw = JSON.parse(text);
-        
-        // Extensive normalization for Gemini 2.5 keys
-        const aiReport = {
-            isSafe: raw.isSafe ?? raw.is_safe ?? raw.safe ?? (raw.action === 'ALLOW'),
-            safetyScore: raw.safetyScore ?? raw.safety_score ?? raw.score ?? raw.confidence ?? 0,
-            reason: raw.reason ?? raw.description ?? raw.explanation ?? raw.summary ?? "Reason identified, but key missing.",
-            action: raw.action ?? (raw.isSafe ? "ALLOW" : "BLOCK")
-        };
-        
-        console.log("Gemini 2.5 Safety Report:", aiReport);
-        return aiReport;
+        return await response.json();
     } catch (e) {
-        console.error("AI Scan Error:", e);
-        return { isSafe: true, safetyScore: 100, reason: "Security system scan bypassed", action: "ALLOW" };
+        console.error("Vision AI Proxy Error:", e);
+        const msg = window.location.port === "5500" 
+            ? "Vision AI Error: Make sure 'node server.js' is running on port 8080!"
+            : "Vision AI Backend Offline";
+        return { isSafe: true, safetyScore: 100, reason: msg, action: "ALLOW" };
     }
 }
 
@@ -122,18 +97,16 @@ export async function uploadImage(file, folder = 'root', useApi = false, apiKey 
     const user = auth.currentUser;
     if (!user) throw new Error("Not authenticated");
 
-    const geminiKey = (window.env && window.env.GEMINI_API_KEY) || "AIzaSyAfVBKgMZZ9k7zrma3_uGEpxF5LKKBeRe8";
-
     // 1. SCANNING PHASE
-    onStatus({ type: 'scanning', message: 'Analyzing image...' });
-    const aiReport = await scanImageWithGemini(file, geminiKey);
+    onStatus({ type: 'scanning', message: 'Vision AI running safety checks...' });
+    const aiReport = await scanImageWithCloudVision(file);
     
     // 2. DECISION PHASE (Interactive)
     if (!aiReport.isSafe || aiReport.action !== 'ALLOW') {
         const userChoice = await onStatus({ 
             type: 'review', 
             report: aiReport, 
-            message: `AI Verdict: ${aiReport.isSafe ? 'Suspicious' : 'Blocked'}` 
+            message: `Vision AI Verdict: ${aiReport.isSafe ? 'Suspicious' : 'Blocked'}` 
         });
         
         if (userChoice === 'cancel') throw new Error("Upload cancelled by user after AI warning.");

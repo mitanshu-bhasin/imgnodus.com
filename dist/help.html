@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Help Center | ImgNodus</title><link rel="stylesheet" href="css/index.css"> <script src="https://unpkg.com/lucide@latest"></script> <style>
         .help-hero {
             padding: 10rem 0 6rem;
-            background: radial-gradient(circle at bottom left, #f1f5f9, #ffffff);
+            background: linear-gradient(to bottom, var(--surface) 0%, transparent 100%);
             text-align: center;
         }
         .search-container {
@@ -13,24 +13,24 @@
             width: 100%;
             padding: 1.5rem 2rem 1.5rem 4rem;
             border-radius: 50px;
-            border: 1px solid #e2e8f0;
-            background: white;
-            color: #1e293b;
+            border: 1px solid var(--outline-variant);
+            background: var(--surface-card);
+            color: var(--on-surface);
             font-size: 1.125rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+            box-shadow: var(--shadow-xl);
             transition: all 0.3s ease;
         }
         .search-input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 20px 40px rgba(51, 149, 255, 0.1);
+            box-shadow: 0 0 0 4px var(--primary-bg);
         }
         .search-icon {
             position: absolute;
             left: 1.75rem;
             top: 50%;
             transform: translateY(-50%);
-            color: #64748b;
+            color: var(--on-surface-variant);
         }
         .help-grid {
             display: grid;
@@ -40,18 +40,18 @@
             margin-bottom: 6rem;
         }
         .help-card {
-            background: white;
+            background: var(--surface-card);
             padding: 3rem;
             border-radius: 24px;
-            border: 1px solid rgba(0,0,0,0.03);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--outline-variant);
+            box-shadow: var(--shadow-lg);
             transition: all 0.3s ease;
             text-decoration: none;
             color: inherit;
         }
         .help-card:hover {
             transform: translateY(-10px);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow-2xl);
             border-color: var(--primary);
         }
         .help-card i {
@@ -60,25 +60,34 @@
             display: inline-block;
         }
         .help-card h3 {
-            color: #0f172a;
+            color: var(--on-surface);
             margin-bottom: 1rem;
             font-size: 1.25rem;
         }
         .help-card p {
-            color: #64748b;
+            color: var(--on-surface-variant);
             font-size: 0.9375rem;
             line-height: 1.6;
         }
         .faq-section {
             padding: 6rem 0;
-            background: #ffffff;
-            border-radius: 40px;
             margin-bottom: 6rem;
         }
         summary::-webkit-details-marker {
             display: none;
         }
-    </style> <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus"></head><body class="bg-mesh"><nav class="navbar"><div class="container nav-container"><a href="index.html" class="logo"><img src="assets/logo.png" alt="ImgNodus Logo"> ImgNodus </a><div class="nav-links"><a href="index.html" class="nav-item">Home</a><a href="docs.html" class="nav-item">Developers</a><a href="login.html" class="btn btn-secondary">Login</a><a href="signup.html" class="btn btn-primary">Sign Up</a></div></div><button class="mobile-menu-btn" id="mobileMenuBtn" style="position:absolute; right: 2rem; top: 1.5rem;"><i data-lucide="menu" size="24"></i></button></div></nav><header class="help-hero"><div class="container"><h1>How can we <span>Help</span>?</h1><div class="search-container"><i data-lucide="search" class="search-icon"></i><input type="text" class="search-input" placeholder="Search for documentation, guides, or FAQs..."></div></div></header><main class="container"><div class="help-grid"><a href="docs.html" class="help-card"><i data-lucide="book-open" size="32"></i><h3>Getting Started</h3><p>Everything you need to know about setting up your ImgNodus node.</p></a><a href="#" class="help-card"><i data-lucide="terminal" size="32"></i><h3>API Reference</h3><p>Deep dive into our endpoints, parameters, and authentication.</p></a><a href="contact.html" class="help-card"><i data-lucide="help-circle" size="32"></i><h3>Direct Support</h3><p>Can't find what you're looking for? Reach out to our engineers.</p></a></div><section class="faq-section"><div style="text-align: center; margin-bottom: 4rem;"><h2 style="color: #0f172a;">Frequently Asked <span>Questions</span></h2></div><div style="max-width: 800px; margin: 0 auto; background: white; border-radius: 20px; border: 1px solid #f1f5f9; overflow: hidden;"><details style="padding: 1.5rem; border-bottom: 1px solid #f1f5f9; cursor: pointer;"><summary style="font-weight: 600; color: #1e293b; list-style: none; display: flex; justify-content: space-between; align-items: center;"> How does auto-conversion to WebP work? <i data-lucide="chevron-right" size="18"></i></summary><p style="padding: 1.5rem 0 0; color: #64748b; line-height: 1.6;">ImgNodus intercepts every upload and runs it through our proprietary nodal engine, converting it to WebP without losing visual fidelity while reducing file size by up to 90%.</p></details><details style="padding: 1.5rem; border-bottom: 1px solid #f1f5f9; cursor: pointer;"><summary style="font-weight: 600; color: #1e293b; list-style: none; display: flex; justify-content: space-between; align-items: center;"> Is there a limit on file size? <i data-lucide="chevron-right" size="18"></i></summary><p style="padding: 1.5rem 0 0; color: #64748b; line-height: 1.6;">Free users can upload images up to 5MB. Pro users have a 25MB limit per asset.</p></details></div></section></main><footer class="footer"><div class="container" style="text-align: center; padding: 4rem 0;"><p style="font-size: 0.875rem; color: #94a3b8;">© 2026 ImgNodus by Explyra.</p></div></footer> <script>
+        details {
+            border: 1px solid var(--outline-variant);
+            background: var(--surface-dim);
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+        details[open] {
+            background: var(--surface-card);
+            border-color: var(--primary);
+        }
+    </style> <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus"></head><body class="bg-mesh"><div class="lp-mobile-overlay" id="mobileOverlay"></div><nav class="lp-navbar"><div class="lp-nav-container"><div style="display: flex; align-items: center; gap: 0.75rem;"><a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;"><img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;"><span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span></a></div><div class="lp-nav-links" id="navLinks"><a href="index.html" class="lp-nav-item">Home</a><a href="docs.html" class="lp-nav-item">Docs</a><a href="index.html#pricing" class="lp-nav-item">Pricing</a><div class="desktop-only" style="display:flex;gap:0.5rem;align-items:center;margin-left:0.5rem;"><a href="login.html" class="btn btn-secondary">Login</a><a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="16"></i></a></div></div><button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button></div></nav><header class="help-hero"><div class="container"><h1>How can we <span>Help</span>?</h1><div class="search-container"><i data-lucide="search" class="search-icon"></i><input type="text" class="search-input" placeholder="Search for documentation, guides, or FAQs..."></div></div></header><main class="container"><div class="help-grid"><a href="docs.html" class="help-card"><i data-lucide="book-open" size="32"></i><h3>Getting Started</h3><p>Everything you need to know about setting up your ImgNodus node.</p></a><a href="#" class="help-card"><i data-lucide="terminal" size="32"></i><h3>API Reference</h3><p>Deep dive into our endpoints, parameters, and authentication.</p></a><a href="contact.html" class="help-card"><i data-lucide="help-circle" size="32"></i><h3>Direct Support</h3><p>Can't find what you're looking for? Reach out to our engineers.</p></a></div><section class="faq-section"><div style="text-align: center; margin-bottom: 4rem;"><h2 style="font-size: 2.5rem; font-weight: 800;">Frequently Asked <span>Questions</span></h2></div><div style="max-width: 800px; margin: 0 auto; border-radius: 20px; overflow: hidden;"><details style="padding: 1.5rem; border-bottom: 1px solid #f1f5f9; cursor: pointer;"><summary style="font-weight: 600; color: #1e293b; list-style: none; display: flex; justify-content: space-between; align-items: center;"> How does auto-conversion to WebP work? <i data-lucide="chevron-right" size="18"></i></summary><p style="padding: 1.5rem 0 0; color: #64748b; line-height: 1.6;">ImgNodus intercepts every upload and runs it through our proprietary nodal engine, converting it to WebP without losing visual fidelity while reducing file size by up to 90%.</p></details><details style="padding: 1.5rem; border-bottom: 1px solid #f1f5f9; cursor: pointer;"><summary style="font-weight: 600; color: #1e293b; list-style: none; display: flex; justify-content: space-between; align-items: center;"> Is there a limit on file size? <i data-lucide="chevron-right" size="18"></i></summary><p style="padding: 1.5rem 0 0; color: #64748b; line-height: 1.6;">Free users can upload images up to 5MB. Pro users have a 25MB limit per asset.</p></details></div></section></main><footer class="lp-footer"><div class="lp-container"><div class="footer-pre-cta"><div class="badge">Institutional Grade</div><h2>Ready to transform your image infrastructure?</h2><p>Join thousands of developers building India's fastest digital experiences with ImgNodus.</p><div style="display: flex; gap: 1rem; justify-content: center;"><a href="signup.html" class="btn btn-primary" style="padding: 1rem 2rem;">Get Started Free <i data-lucide="arrow-right" size="18"></i></a><a href="contact.html" class="btn btn-secondary" style="padding: 1rem 2rem; color: #fff; border-color: rgba(255,255,255,0.2) !important;">Contact Sales</a></div></div><div class="lp-footer-grid"><div class="lp-footer-brands-col"><a href="index.html" class="lp-logo" style="margin-bottom: 2rem; filter: brightness(0) invert(1);"><img src="assets/logo.png" alt="ImgNodus Logo"><span>ImgNodus</span></a><p>The core image infrastructure for India's digital revolution. Built for global scale, serving lightning-fast assets to millions.</p><div style="display: flex; gap: 0.85rem; margin-top: 2rem;"><a href="https://github.com/imgnodus" class="social-btn" title="GitHub" target="_blank"><i data-lucide="github"></i></a><a href="https://twitter.com/imgnodus" class="social-btn" title="X" target="_blank"><i data-lucide="twitter"></i></a><a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn" target="_blank"><i data-lucide="linkedin"></i></a></div></div><div class="lp-footer-link-col"><h4>Product</h4><ul class="lp-footer-links"><li><a href="playground.html">API Playground</a></li><li><a href="docs.html">Documentation</a></li><li><a href="index.html#pricing">Pricing Plans</a></li><li><a href="index.html#features">Features</a></li><li><a href="releases.html">Changelog</a></li></ul></div><div class="lp-footer-link-col"><h4>Solutions</h4><ul class="lp-footer-links"><li><a href="solutions/ecommerce.html">E-commerce</a></li><li><a href="solutions/media.html">Media & News</a></li><li><a href="solutions/apps.html">Mobile Apps</a></li><li><a href="solutions/dev.html">Agencies</a></li></ul></div><div class="lp-footer-link-col"><h4>Resources</h4><ul class="lp-footer-links"><li><a href="help.html">Help Center</a></li><li><a href="docs.html#api-ref">API Reference</a></li><li><a href="sdk/react.html">SDKs & Libraries</a></li><li><a href="status.html">System Status</a></li><li><a href="reports.html">Community</a></li></ul></div><div class="lp-footer-link-col"><h4>Company</h4><ul class="lp-footer-links"><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="reports.html">Report Abuse</a></li><li><a href="careers.html">Careers</a></li><li><a href="legal.html">Trust Center</a></li></ul></div><div class="lp-footer-link-col"><h4>Stay Updated</h4><p style="font-size: 0.85rem; margin-bottom: 1.5rem; color: rgba(255,255,255,0.4);">Get the latest from the nodal network.</p><form class="newsletter-form" onsubmit="event.preventDefault(); showToast('Subscribed successfully!', 'success')"><input type="email" placeholder="email@example.com" required><button class="btn btn-primary" style="width: 100%; font-size: 0.8rem;">Subscribe</button></form></div></div><div class="lp-footer-bottom"><div style="display: flex; flex-direction: column; gap: 0.5rem;"><p>© 2026 ImgNodus Infrastructure. Part of the Explyra Ecosystem.</p><div style="font-size: 0.75rem; color: rgba(255,255,255,0.15);"> j-36, beri wala bagh milap market hari nagar, delhi - 110064 | +91 8076108584 </div></div><div class="lp-footer-bottom-links"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="refund.html">Refund Policy</a><a href="contact.html">Support</a></div><button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="btn btn-secondary" style="border-radius: 50%; width: 45px; height: 45px; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1) !important;"><i data-lucide="arrow-up" size="20"></i></button></div></div></footer> <script>
         lucide.createIcons();
     </script>
 <script src="js/cookie-consent.js"></script>

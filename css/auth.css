@@ -203,6 +203,12 @@
     filter: invert(1);
 }
 
+.social-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--on-surface);
+}
+
 .divider {
     display: flex;
     align-items: center;

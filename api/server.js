@@ -125,8 +125,8 @@ app.get('/v1/payment/check-crypto-status/:invoiceId', async (req, res) => {
             }
         }
 
-        res.json({ 
-            status: status, 
+        res.json({
+            status: status,
             payment_id: latestPayment.payment_id,
             pay_address: latestPayment.pay_address,
             pay_amount: latestPayment.pay_amount,
@@ -149,7 +149,7 @@ async function validateApiKey(req, res, next) {
         try {
             const userDoc = await db.collection('users').doc(targetUserId).get();
             if (!userDoc.exists) return res.status(403).json({ error: 'Moderator targeted invalid user' });
-            
+
             req.user = { uid: userDoc.id, ...userDoc.data() };
             req.apiKeyUsed = { label: 'Cloudflare Moderator' };
             return next();
@@ -166,9 +166,9 @@ async function validateApiKey(req, res, next) {
     if (!apiKey) apiKey = req.query.key;
 
     if (!apiKey) {
-        return res.status(401).json({ 
-            error: 'Missing API key', 
-            hint: 'Use header "Authorization: Bearer YOUR_KEY" or "X-API-Key: YOUR_KEY"' 
+        return res.status(401).json({
+            error: 'Missing API key',
+            hint: 'Use header "Authorization: Bearer YOUR_KEY" or "X-API-Key: YOUR_KEY"'
         });
     }
 
@@ -240,7 +240,7 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
         const targetBucket = req.user.byosBucket ? admin.storage().bucket(req.user.byosBucket) : bucket;
 
         const pathPrefix = upFolder ? `users/${req.user.uid}/${upFolder}` : `users/${req.user.uid}`;
-        const fileName = `${Date.now()}_${pathPrefix.replace(/\//g, '_')}_${Math.random().toString(36).substring(7)}${finalExt}`; 
+        const fileName = `${Date.now()}_${pathPrefix.replace(/\//g, '_')}_${Math.random().toString(36).substring(7)}${finalExt}`;
         const actualFileName = `${Date.now()}_${path.parse(originalName).name}${finalExt}`;
         const filePath = `${pathPrefix}/${actualFileName}`;
         const file = targetBucket.file(filePath);
@@ -253,7 +253,7 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
         });
 
         await file.makePublic();
-        
+
         let publicUrl;
         if (req.user.byosBucket) {
             // URL format as requested: i.imgnodus.com/user-bucket/image.jpg
@@ -261,7 +261,7 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
         } else {
             publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
         }
-        
+
         let expiresAt = null;
         if (req.body.expiresIn) {
             const hours = parseInt(req.body.expiresIn);
@@ -286,7 +286,7 @@ app.post('/v1/upload', validateApiKey, upload.single('image'), async (req, res) 
             bucket: userBucketName,
             isBYOS: !!req.user.byosBucket
         };
-        
+
         if (expiresAt) {
             docData.expiresAt = admin.firestore.Timestamp.fromDate(expiresAt);
         }
@@ -328,7 +328,7 @@ app.post('/v1/guest/upload', upload.single('image'), async (req, res) => {
 
         const originalName = req.file.originalname;
         const finalExt = '.webp';
-        
+
         let finalBuffer = req.file.buffer;
         try {
             finalBuffer = await sharp(req.file.buffer).webp({ quality: 80 }).toBuffer();
@@ -350,7 +350,7 @@ app.post('/v1/guest/upload', upload.single('image'), async (req, res) => {
 
         await file.makePublic();
         const publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
-        
+
         const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // exactly 1 hour later
 
         // Try to automatically delete it after 1 hour (best effort local cleanup)
@@ -358,7 +358,7 @@ app.post('/v1/guest/upload', upload.single('image'), async (req, res) => {
             try {
                 await file.delete();
                 console.log(`[Cleaned up guest file]: ${filePath}`);
-            } catch(e){}
+            } catch (e) { }
         }, 60 * 60 * 1000);
 
         res.json({
@@ -383,11 +383,11 @@ app.get('/v1/images', validateApiKey, async (req, res) => {
     try {
         const lim = Math.min(parseInt(req.query.limit) || 20, 100);
         let queryRef = db.collection('users').doc(req.user.uid).collection('images');
-        
+
         if (req.query.folder !== undefined) {
             queryRef = queryRef.where('folder', '==', req.query.folder);
         }
-        
+
         const snap = await queryRef.orderBy('uploadedAt', 'desc').limit(lim).get();
         const images = snap.docs.map(d => {
             const data = d.data();
@@ -412,7 +412,7 @@ app.delete('/v1/images/:id', validateApiKey, async (req, res) => {
 
         const data = imgDoc.data();
         const targetBucket = data.isBYOS ? admin.storage().bucket(data.bucket) : bucket;
-        try { await targetBucket.file(data.storagePath).delete(); } catch (e) {}
+        try { await targetBucket.file(data.storagePath).delete(); } catch (e) { }
         await imgDoc.ref.delete();
         await db.collection('users').doc(req.user.uid).update({
             storageUsed: admin.firestore.FieldValue.increment(-(data.size || 0))
@@ -426,38 +426,40 @@ app.delete('/v1/images/:id', validateApiKey, async (req, res) => {
 // ─── GET /v1/usage ───
 app.get('/v1/usage', validateApiKey, async (req, res) => {
     if (req.query.folder !== undefined) {
-            const upFolder = req.query.folder === 'all' ? undefined : req.query.folder;
-            let queryRef = db.collection('users').doc(req.user.uid).collection('images');
-            if (upFolder !== undefined) {
-                queryRef = queryRef.where('folder', '==', upFolder);
+        const upFolder = req.query.folder === 'all' ? undefined : req.query.folder;
+        let queryRef = db.collection('users').doc(req.user.uid).collection('images');
+        if (upFolder !== undefined) {
+            queryRef = queryRef.where('folder', '==', upFolder);
+        }
+        const snap = await queryRef.get();
+        let folderSize = 0;
+        snap.forEach(d => folderSize += (d.data().size || 0));
+
+        return res.json({
+            success: true,
+            data: {
+                folder: upFolder === undefined ? 'all' : upFolder,
+                fileCount: snap.size,
+                storageUsed: folderSize,
+                storageUsedMB: (folderSize / (1024 * 1024)).toFixed(2)
             }
-            const snap = await queryRef.get();
-            let folderSize = 0;
-            snap.forEach(d => folderSize += (d.data().size || 0));
-            
-            return res.json({
-                success: true,
-                data: {
-                    folder: upFolder === undefined ? 'all' : upFolder,
-                    fileCount: snap.size,
-                    storageUsed: folderSize,
-                    storageUsedMB: (folderSize / (1024 * 1024)).toFixed(2)
-                }
-            });
+        });
     }
 
-    res.json({ success: true, data: {
-        storageUsed: req.user.storageUsed, storageLimit: req.user.storageLimit,
-        bandwidthUsed: req.user.bandwidthUsed, bandwidthLimit: req.user.bandwidthLimit,
-        storageUsedMB: ((req.user.storageUsed || 0) / (1024 * 1024)).toFixed(2),
-        storageLimitMB: ((req.user.storageLimit || 0) / (1024 * 1024)).toFixed(2)
-    }});
+    res.json({
+        success: true, data: {
+            storageUsed: req.user.storageUsed, storageLimit: req.user.storageLimit,
+            bandwidthUsed: req.user.bandwidthUsed, bandwidthLimit: req.user.bandwidthLimit,
+            storageUsedMB: ((req.user.storageUsed || 0) / (1024 * 1024)).toFixed(2),
+            storageLimitMB: ((req.user.storageLimit || 0) / (1024 * 1024)).toFixed(2)
+        }
+    });
 });
 
 // ─── POST /v1/internal/moderate (Internal Only) ───
 app.post('/v1/internal/moderate', async (req, res) => {
     const { userId, imageId, action, reason, token } = req.body;
-    
+
     // Simple shared secret check
     if (token !== process.env.MODERATION_TOKEN && token !== 'ImgNodus_AI_2026') {
         return res.status(403).json({ error: 'Unauthorized internal call' });
@@ -466,15 +468,15 @@ app.post('/v1/internal/moderate', async (req, res) => {
     try {
         const imgRef = db.collection('users').doc(userId).collection('images').doc(imageId);
         const imgDoc = await imgRef.get();
-        
+
         if (!imgDoc.exists) return res.status(404).json({ error: 'Image not found' });
-        
+
         const data = imgDoc.data();
 
         if (action === 'suspend') {
             // 1. Delete from Storage
             const targetBucket = data.isBYOS ? admin.storage().bucket(data.bucket) : bucket;
-            try { await targetBucket.file(data.storagePath).delete(); } catch(e) { console.error('Storage delete error during moderation:', e.message); }
+            try { await targetBucket.file(data.storagePath).delete(); } catch (e) { console.error('Storage delete error during moderation:', e.message); }
 
             // 2. Update Firestore
             await imgRef.update({
@@ -503,7 +505,7 @@ app.post('/v1/internal/moderate', async (req, res) => {
 
 // ─── Health ───
 app.get('/', (req, res) => {
-    res.json({ 
+    res.json({
         service: 'ImgNodus API', version: '1.0.0', status: 'operational',
         endpoints: {
             upload: 'POST /v1/upload  (multipart, field: "image", optional: "folder", "expiresIn")',

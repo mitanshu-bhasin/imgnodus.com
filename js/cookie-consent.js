@@ -59,9 +59,7 @@
             </div>
         </div>
 
-        <button id="cc-floating-btn" title="Cookie Preferences" style="display: none;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-        </button>
+        </div>
     `;
 
     // Wait for DOM to be ready
@@ -96,7 +94,6 @@
             localStorage.setItem('cc_analytics', analytics);
             hideBanner();
             modalOverlay.classList.remove('cc-visible');
-            floatingBtn.style.display = 'flex';
             
             // Check & load analytics if applicable
             checkAndLoadAnalytics();
@@ -106,9 +103,18 @@
         if (!localStorage.getItem('cc_essential')) {
             showBanner();
         } else {
-            floatingBtn.style.display = 'flex';
+            // floatingBtn.style.display = 'flex'; // REMOVED: Do not show the floating "i" button by default
             checkAndLoadAnalytics();
         }
+
+        // Global opener for footer/settings links
+        window.openCookieSettings = function() {
+            const storedAnalytics = localStorage.getItem('cc_analytics');
+            if (storedAnalytics !== null) {
+                analyticsToggle.checked = storedAnalytics === 'true';
+            }
+            modalOverlay.classList.add('cc-visible');
+        };
 
         // Events
         acceptBtn.addEventListener('click', () => {
@@ -132,14 +138,7 @@
         closeModalBtn.addEventListener('click', () => {
             modalOverlay.classList.remove('cc-visible');
         });
-
-        floatingBtn.addEventListener('click', () => {
-            const storedAnalytics = localStorage.getItem('cc_analytics');
-            if (storedAnalytics !== null) {
-                analyticsToggle.checked = storedAnalytics === 'true';
-            }
-            modalOverlay.classList.add('cc-visible');
-        });
+        // Removed floating btn listener as it is no longer used
     });
 
     // Public method

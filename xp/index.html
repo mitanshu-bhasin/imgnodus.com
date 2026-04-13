@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Viewer | ImgNodus XP</title>
+    <link rel="icon" type="image/png" href="./logo.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- SEO Meta -->
+    <meta name="description" id="metaDesc" content="View high-quality images on ImgNodus XP - The fastest global image edge.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" id="ogTitle" content="ImgNodus XP | Image Viewer">
+    <meta property="og:image" id="ogImage" content="">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-light: #a78bfa;
+            --primary-hover: #6d28d9;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-hover: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --glass: rgba(30, 41, 59, 0.7);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 100%);
+        }
+
+        header {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+        }
+
+        .viewer-controls { display: flex; gap: 0.5rem; }
+
+        .control-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover { background: var(--surface-hover); border-color: var(--primary-light); }
+        .btn-primary { background: var(--primary); border-color: var(--primary); }
+
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .image-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative; min-height: 600px; backdrop-filter: blur(4px);
+        }
+
+        #mainImage {
+            max-width: 95%; max-height: 85vh; object-fit: contain;
+            transition: transform 0.4s; border-radius: 4px;
+        }
+
+        .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .image-info { background: var(--glass); border-radius: 16px; border: 1px solid var(--border); padding: 1.25rem; }
+        .info-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.75rem; color: var(--text-main); }
+        .meta-item { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.4rem; }
+        .meta-label { color: var(--text-muted); }
+
+        /* Links Section */
+        .links-group { display: flex; flex-direction: column; gap: 0.75rem; }
+        .copy-input {
+            display: flex; gap: 0.5rem; background: rgba(0,0,0,0.2); border-radius: 8px;
+            padding: 0.2rem; border: 1px solid var(--border);
+        }
+        .copy-input input { flex: 1; background: transparent; border: none; color: var(--text-main); font-size: 0.75rem; padding: 0.4rem; outline: none; }
+        .copy-input button { background: var(--surface); color: white; border: none; border-radius: 6px; padding: 0.3rem 0.6rem; font-size: 0.7rem; cursor: pointer; }
+
+        .ad-box {
+            background: var(--surface); border-radius: 16px; border: 1px solid var(--border);
+            min-height: 250px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+
+        .premium-card {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            border-radius: 16px; border: 1px solid rgba(124, 58, 237, 0.3); padding: 1.25rem;
+        }
+
+        #loadingOverlay {
+            position: fixed; inset: 0; background: var(--bg);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2000; gap: 1.5rem;
+        }
+        .spinner { width: 50px; height: 50px; border: 4px solid var(--surface); border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 0.8s infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* MOBILE OPTIMIZATION */
+        @media (max-width: 1024px) {
+            main { grid-template-columns: 1fr; padding: 1rem; gap: 1rem; }
+            header { padding: 0.75rem 1rem; }
+            .logo span { font-size: 1.2rem; }
+            .viewer-controls span { display: none; }
+            .image-container { min-height: 400px; }
+            .sidebar { padding-bottom: 2rem; }
+        }
+
+        @media (max-width: 480px) {
+            .viewer-controls { gap: 0.25rem; }
+            .control-btn { padding: 0.5rem; border-radius: 8px; }
+            .image-info { padding: 1rem; }
+        }
+
+        .pro-badge { background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.6rem; font-weight: 800; vertical-align: middle; margin-left: 4px; }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <p style="font-weight: 500; font-family: 'Space Grotesk'">LOADING ASSET...</p>
+    </div>
+
+    <!-- Adsterra Social Bar (Loaded via JS for check) -->
+    <div id="socialBarContainer"></div>
+
+    <header>
+        <a href="https://imgnodus.com" class="logo">
+            <img src="./logo.png" alt="Logo" width="32">
+            <span>ImgNodus <small class="pro-badge">XP</small></span>
+        </a>
+        <div class="viewer-controls">
+            <button class="control-btn" onclick="toggleZoom()"><i data-lucide="maximize"></i> <span>Zoom</span></button>
+            <button id="downloadLinkBtn" class="control-btn btn-primary" onclick="handleDownload()"><i data-lucide="download-cloud"></i> <span>Download</span></button>
+            <button class="control-btn" onclick="shareBtn()"><i data-lucide="share-2"></i></button>
+        </div>
+    </header>
+
+    <main>
+        <div class="image-container">
+            <img id="mainImage" src="" alt="Viewed Image">
+        </div>
+
+        <div class="sidebar">
+            <div id="adTop" class="ad-box">
+                <!-- Sidebar Ad -->
+                <script type="text/javascript">
+                    atOptions = { 'key' : 'da50fd716cc39e2ddff14d538e337036', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {} };
+                </script>
+                <script type="text/javascript" src="//heavinessslight.com/da50fd716cc39e2ddff14d538e337036/invoke.js"></script>
+            </div>
+
+            <div class="image-info">
+                <div class="info-title">Global Distribution Link</div>
+                <div class="links-group">
+                    <div class="copy-input"><input type="text" id="directLink" readonly><button onclick="copyTo('directLink')">Copy</button></div>
+                    <div style="margin-top:0.5rem; font-size:0.7rem; color:var(--text-muted);">HTML Embed</div>
+                    <div class="copy-input"><input type="text" id="htmlEmbed" readonly><button onclick="copyTo('htmlEmbed')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="image-info">
+                <div class="info-title">Properties</div>
+                <div class="info-meta">
+                    <div class="meta-item"><span class="meta-label">Uploaded:</span> <span class="meta-value" id="metaDate">-</span></div>
+                    <div class="meta-item"><span class="meta-label">Format:</span> <span class="meta-value" id="metaFormat">-</span></div>
+                </div>
+            </div>
+
+            <div class="premium-card" id="promoCard">
+                <div style="font-weight:700; margin-bottom:0.5rem;"><i data-lucide="zap"></i> ImgNodus Pro</div>
+                <p style="font-size:0.8rem; color:#d1d5db; margin-bottom:1rem;">Remove ads and get 500GB bandwidth.</p>
+                <a href="https://imgnodus.com/pricing" class="control-btn btn-primary" style="width:100%; justify-content:center;">Upgrade</a>
+            </div>
+        </div>
+    </main>
+
+    <footer style="padding: 2rem; text-align: center; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border);">
+        <p>&copy; 2026 ImgNodus XP. Decentralized Storage Network.</p>
+    </footer>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        let currentImageData = null;
+        let shortId = "";
+
+        async function init() {
+            let path = window.location.pathname.split('/').pop();
+            if(!path || path === 'index.html') path = new URLSearchParams(window.location.search).get('id') || window.location.hash.substring(1);
+            shortId = path;
+            if(!path) { showError("Missing ID"); return; }
+
+            try {
+                const snap = await getDoc(doc(db, "short_urls", path));
+                if(snap.exists()){
+                    const m = snap.data();
+                    const uSnap = await getDoc(doc(db, "users", m.uid));
+                    const uData = uSnap.exists() ? uSnap.data() : {};
+                    const isPro = uData.plan === 'pro' || uData.tier === 'pro' || uData.isPro === true;
+
+                    const iSnap = await getDocs(query(collection(db, "users", m.uid, "images"), where("url", "==", m.fullUrl)));
+                    currentImageData = (!iSnap.empty) ? iSnap.docs[0].data() : { url: m.fullUrl, name: 'Image', uploadedAt: m.uploadedAt };
+                    
+                    render(currentImageData, uData.displayName || "Member", isPro);
+                } else showError("Image not found");
+            } catch(e) { console.error(e); showError("Network Error"); }
+        }
+
+        function render(data, uploader, isPro) {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            const cdn = `https://s3.imgnodus.com/${shortId}`;
+            const img = document.getElementById('mainImage');
+            img.src = cdn;
+            img.onerror = () => img.src = data.url;
+
+            document.getElementById('metaDate').textContent = new Date(data.uploadedAt || Date.now()).toLocaleDateString();
+            document.getElementById('metaFormat').textContent = data.url.split('.').pop().toUpperCase();
+            document.getElementById('directLink').value = cdn;
+            document.getElementById('htmlEmbed').value = `<img src="${cdn}">`;
+
+            document.title = `${data.originalName || 'Image'} - ${uploader} | ImgNodus`;
+            document.getElementById('ogTitle').content = `${data.originalName || 'Image'} - ${uploader}`;
+            document.getElementById('ogImage').content = cdn;
+            document.getElementById('metaDesc').content = `View image by ${uploader} on ImgNodus XP.`;
+
+            // AD LOGIC
+            if (!isPro) {
+                // LOAD SOCIAL BAR FOR FREE USERS
+                const s = document.createElement('script');
+                s.src = '//heavinessslight.com/97/cc/83/97cc838639cd4931a7f0552baf60f089.js';
+                document.body.appendChild(s);
+            } else {
+                // HIDE ALL ADS FOR PRO
+                document.querySelectorAll('.ad-box, #promoCard').forEach(el => el.remove());
+            }
+        }
+
+        function showError(msg) {
+            document.getElementById('loadingOverlay').innerHTML = `<h2>${msg}</h2><a href="/">Home</a>`;
+        }
+
+        window.toggleZoom = () => {
+            const img = document.getElementById('mainImage');
+            img.style.transform = img.style.transform === 'scale(2)' ? 'scale(1)' : 'scale(2)';
+        }
+
+        window.copyTo = (id) => {
+            const el = document.getElementById(id); el.select(); document.execCommand('copy');
+            alert('Copied!');
+        }
+
+        window.handleDownload = async () => {
+             const cdn = `https://s3.imgnodus.com/${shortId}`;
+             const res = await fetch(cdn);
+             const blob = await res.blob();
+             const url = window.URL.createObjectURL(blob);
+             const a = document.createElement('a'); a.href = url; a.download = `imgnodus_${shortId}.webp`;
+             a.click();
+        }
+
+        window.shareBtn = () => {
+            if(navigator.share) navigator.share({title: document.title, url: window.location.href});
+            else { navigator.clipboard.writeText(window.location.href); alert('Copied!'); }
+        }
+
+        init();
+    </script>
+    <script>document.addEventListener('DOMContentLoaded', () => { if(window.lucide) window.lucide.createIcons(); });</script>
+</body>
+</html>

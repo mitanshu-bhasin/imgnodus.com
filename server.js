@@ -4,10 +4,13 @@ const path = require('path');
 const axios = require('axios');
 const admin = require('firebase-admin');
 const cors = require('cors');
+const vision = require('@google-cloud/vision');
+const fs = require('fs');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 // NOWPayments Configuration
 const NOWPAYMENTS_API_KEY = '86K0VTM-V8WMY1Y-GYW0ZRG-B9QY47C';
@@ -26,6 +29,56 @@ try {
     }
 }
 const db = admin.firestore();
+
+// Initialize Vision Client with service account
+const visionClient = new vision.ImageAnnotatorClient({
+    keyFilename: path.join(__dirname, 'explyras-d9741e80e2f3.json')
+});
+
+// ── VISION AI SCANNING ──
+app.post('/v1/vision/scan', async (req, res) => {
+    try {
+        const { image } = req.body; // base64 string
+        if (!image) return res.status(400).json({ error: 'Missing image data' });
+
+        const [result] = await visionClient.safeSearchDetection({
+            image: { content: image }
+        });
+
+        const safeSearch = result.safeSearchAnnotation;
+        if (!safeSearch) {
+            return res.json({ isSafe: true, safetyScore: 100, reason: "No safety data returned", action: "ALLOW" });
+        }
+
+        const likelihoodMap = { 'VERY_UNLIKELY': 0, 'UNLIKELY': 10, 'POSSIBLE': 50, 'LIKELY': 80, 'VERY_LIKELY': 100, 'UNKNOWN': 0 };
+        const sc = {
+            adult: likelihoodMap[safeSearch.adult] || 0,
+            medical: likelihoodMap[safeSearch.medical] || 0,
+            violence: likelihoodMap[safeSearch.violence] || 0,
+            racy: likelihoodMap[safeSearch.racy] || 0,
+        };
+
+        const maxViolation = Math.max(sc.adult, sc.medical, sc.violence, sc.racy);
+        const isSafe = maxViolation < 80;
+
+        let reason = "Image passed security scan.";
+        if (sc.adult >= 80) reason = "Adult/Explicit content detected.";
+        else if (sc.violence >= 80) reason = "Graphic violence detected.";
+        else if (sc.racy >= 80) reason = "Inappropriate/Racy content detected.";
+        else if (maxViolation >= 50) reason = "Suspicious content flagged for manual review.";
+
+        res.json({
+            isSafe: isSafe,
+            safetyScore: 100 - maxViolation,
+            reason: reason,
+            action: isSafe ? "ALLOW" : "BLOCK"
+        });
+    } catch (error) {
+        console.error('Vision AI Error:', error.message);
+        // Fail-safe: allow on error but log it
+        res.json({ isSafe: true, safetyScore: 100, reason: "Scan bypassed due to server error", action: "ALLOW" });
+    }
+});
 
 // ── CRYPTO PAYMENTS (NOWPAYMENTS) ──
 

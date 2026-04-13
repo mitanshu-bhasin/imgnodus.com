@@ -339,10 +339,10 @@ h1 span {
     color: white;
 }
 
-.footer .social-btn {
+.lp-footer .social-btn {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #cbd5e1;
+    color: #cbd5e1 !important;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -352,17 +352,17 @@ h1 span {
     transition: all 0.2s;
 }
 
-.footer .social-btn:hover {
-    background: rgba(77, 142, 255, 0.12);
-    border-color: rgba(77, 142, 255, 0.3);
-    color: var(--primary);
-    transform: translateY(-2px);
+.lp-footer .social-btn i {
+    width: 18px;
+    height: 18px;
+    color: inherit;
 }
 
-.footer .social-btn:hover {
+.lp-footer .social-btn:hover {
     background: var(--primary);
-    color: white;
+    color: white !important;
     border-color: var(--primary);
+    transform: translateY(-2px);
 }
 
 /* Buttons */
@@ -2667,4 +2667,36 @@ h1 span {
     width: auto;
     object-fit: contain;
     opacity: 0.8;
+}
+
+/* Social Buttons in Footer */
+.lp-footer .social-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.6);
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.lp-footer .social-btn:hover {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    transform: translateY(-3px);
+}
+
+.desktop-only {
+    display: inline-block;
+}
+
+@media (max-width: 768px) {
+    .desktop-only {
+        display: none !important;
+    }
 }
