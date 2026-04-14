@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Editor | ImgNodus</title>
+    <script>
+        (function () {
+            const t = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/tools.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .editor-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr 280px;
+            gap: 1.5rem;
+            height: calc(100vh - 180px);
+            margin-top: 1rem;
+        }
+
+        .side-panel {
+            background: var(--surface);
+            border: 1px solid var(--outline);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .canvas-container {
+            background: var(--surface-alt);
+            border: 1px solid var(--outline);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            position: relative;
+            background-image: radial-gradient(var(--outline) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        #mainCanvas {
+            max-width: 100%;
+            max-height: 100%;
+            box-shadow: var(--shadow-xl);
+            background: #fff;
+        }
+
+        .tool-section h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--on-surface-variant);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .filter-btn {
+            background: var(--surface-dim);
+            border: 1px solid var(--outline);
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            color: var(--on-surface);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-bg);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .slider-group {
+            margin-bottom: 1rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-bar {
+            position: absolute;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            background: var(--surface);
+            padding: 0.5rem;
+            border-radius: 100px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--outline);
+            z-index: 10;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: var(--on-surface);
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            background: var(--primary-bg);
+            color: var(--primary);
+        }
+
+        @media (max-width: 1200px) {
+            .editor-layout {
+                grid-template-columns: 240px 1fr;
+            }
+            .side-panel:last-child {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .editor-layout {
+                grid-template-columns: 1fr;
+            }
+            .side-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-mesh">
+    <nav class="lp-navbar">
+        <div class="lp-nav-container">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <a href="../index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                    <img src="../assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
+                    <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
+                </a>
+            </div>
+            <div class="lp-nav-links">
+                <a href="index.html" class="lp-nav-item"><i data-lucide="arrow-left" size="14"></i> Back to Tools</a>
+                <button id="downloadBtn" class="btn btn-primary" style="margin-left: 1rem;">
+                    <i data-lucide="download" size="18"></i> Export
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lp-container" style="max-width: 1400px; margin-top: 2rem;">
+        <div id="dropzone" class="dropzone" style="margin-top: 20vh;">
+            <i data-lucide="edit-3" class="dropzone-icon"></i>
+            <h3>Drop Image to Start Editing</h3>
+            <p>Advanced canvas-based editor with filters and precision tools</p>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+        </div>
+
+        <div id="editorUI" style="display: none;">
+            <div class="editor-layout">
+                <!-- Left Panel: Adjustments -->
+                <aside class="side-panel">
+                    <div class="tool-section">
+                        <h4><i data-lucide="sliders" size="14"></i> Basic Adjust</h4>
+                        
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Brightness</span>
+                                <span id="brightnessVal">100%</span>
+                            </div>
+                            <input type="range" id="brightnessInput" min="0" max="200" value="100">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Contrast</span>
+                                <span id="contrastVal">100%</span>
+                            </div>
+                            <input type="range" id="contrastInput" min="0" max="200" value="100">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Saturation</span>
+                                <span id="saturationVal">100%</span>
+                            </div>
+                            <input type="range" id="saturationInput" min="0" max="200" value="100">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Blur</span>
+                                <span id="blurVal">0px</span>
+                            </div>
+                            <input type="range" id="blurInput" min="0" max="20" value="0">
+                        </div>
+                    </div>
+
+                    <div class="tool-section">
+                        <h4><i data-lucide="rotate-cw" size="14"></i> Transform</h4>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="filter-btn" id="rotateLeft" style="flex: 1;"><i data-lucide="rotate-ccw" size="14"></i> -90°</button>
+                            <button class="filter-btn" id="rotateRight" style="flex: 1;"><i data-lucide="rotate-cw" size="14"></i> +90°</button>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; margin-top:0.5rem;">
+                            <button class="filter-btn" id="flipH" style="flex: 1;"><i data-lucide="move-horizontal" size="14"></i> Flip H</button>
+                            <button class="filter-btn" id="flipV" style="flex: 1;"><i data-lucide="move-vertical" size="14"></i> Flip V</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Center: Canvas -->
+                <main class="canvas-container">
+                    <div class="action-bar">
+                        <button class="action-btn" id="undoBtn" title="Undo"><i data-lucide="undo" size="18"></i></button>
+                        <button class="action-btn" id="redoBtn" title="Redo"><i data-lucide="redo" size="18"></i></button>
+                        <div style="width: 1px; background: var(--outline); margin: 0 0.25rem;"></div>
+                        <button class="action-btn" id="zoomIn" title="Zoom In"><i data-lucide="zoom-in" size="18"></i></button>
+                        <button class="action-btn" id="zoomOut" title="Zoom Out"><i data-lucide="zoom-out" size="18"></i></button>
+                        <div style="width: 1px; background: var(--outline); margin: 0 0.25rem;"></div>
+                        <button class="action-btn" id="resetEditor" title="Reset All"><i data-lucide="refresh-ccw" size="18"></i></button>
+                    </div>
+                    <canvas id="mainCanvas"></canvas>
+                </main>
+
+                <!-- Right Panel: Filters -->
+                <aside class="side-panel">
+                    <div class="tool-section">
+                        <h4><i data-lucide="palette" size="14"></i> Presets</h4>
+                        <div class="filter-grid">
+                            <button class="filter-btn active" data-filter="none">Normal</button>
+                            <button class="filter-btn" data-filter="grayscale">B&W</button>
+                            <button class="filter-btn" data-filter="sepia">Vintage</button>
+                            <button class="filter-btn" data-filter="invert">Invert</button>
+                            <button class="filter-btn" data-filter="dramatic">Dramatic</button>
+                            <button class="filter-btn" data-filter="cool">Cool</button>
+                            <button class="filter-btn" data-filter="warm">Warm</button>
+                            <button class="filter-btn" data-filter="nodes">Nodes</button>
+                        </div>
+                    </div>
+
+                    <div class="tool-section">
+                        <h4><i data-lucide="image" size="14"></i> Info</h4>
+                        <div id="imageInfo" style="font-size: 0.75rem; color: var(--on-surface-variant); line-height: 1.6;">
+                            Dimensions: 0 x 0<br>
+                            Size: 0 KB<br>
+                            Aspect Ratio: 0
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="js/editor.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
