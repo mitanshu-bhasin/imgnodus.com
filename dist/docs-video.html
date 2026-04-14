@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><link rel="icon" type="image/png" href="assets/logo.png"><link rel="apple-touch-icon" href="assets/logo.png"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Video VDN Documentation | ImgNodus</title><link rel="stylesheet" href="css/index.css"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"> <script src="https://unpkg.com/lucide@latest"></script> <style>
+        :root {
+            --primary-vid: #a855f7;
+            --surface-vid: rgba(168, 85, 247, 0.03);
+        }
+        .docs-container {
+            max-width: 900px;
+            margin: 100px auto;
+            padding: 2rem;
+        }
+        .vdn-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--primary-vid);
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        .code-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            margin: 1.5rem 0;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .endpoint-card {
+            background: var(--surface);
+            border: 1px solid var(--outline-variant);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+        .method {
+            font-weight: 800;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+        }
+        .method.post { background: #22c55e; color: white; }
+        .method.get { background: #3b82f6; color: white; }
+    </style> </head><body class="bg-mesh"><div class="docs-container"><div class="vdn-badge"><i data-lucide="zap"></i> VIDEO VDN v1.0 ACTIVE </div><h1 style="font-size: 3rem; margin-bottom: 1rem;">Video Infrastructure</h1><p style="font-size: 1.25rem; color: var(--on-surface-variant); margin-bottom: 3rem;"> ImgNodus Video VDN provides globally distributed video hosting with edge-cached delivery. Optimized for MP4, MOV, and AVI assets up to 500MB. </p><div class="endpoint-card"><h3>1. Uploading Assets</h3><p>Directly stream videos to the NYC infrastructure. Use your Appwrite Project ID and Secret API Key.</p><div class="code-block"><span class="method post">POST</span> https://nyc.cloud.appwrite.io/v1/storage/buckets/69de2e01002d45c83374/files </div><div style="font-size: 0.85rem; color: var(--on-surface-variant);"> Headers Required: <br> - X-Appwrite-Project: [PROJECT_ID]<br> - X-Appwrite-Key: [API_KEY] </div></div><div class="endpoint-card"><h3>2. Global Delivery (VDN)</h3><p>Deliver videos through the Cloudflare Edge. This endpoint handles automatic caching and optimizes bandwidth.</p><div class="code-block"><span class="method get">GET</span> https://video.imgnodus.com/v1/view/69de2e01002d45c83374/:fileId </div><p style="font-size: 0.9rem;">The VDN automatically adds <code style="color: var(--primary-vid);">Cache-Control: public, max-age=31536000</code> to ensure instant playback for secondary viewers.</p></div><div class="endpoint-card"><h3>HTML5 Embed Snippet</h3><div class="code-block"> &lt;video controls width="100%" poster="thumbnails/..."&gt; &lt;source src="https://video.imgnodus.com/v1/view/..." type="video/mp4"&gt; &lt;/video&gt; </div></div><div style="margin-top: 4rem; text-align: center;"><a href="dashboard.html" class="btn btn-primary">Open Video Dashboard</a></div></div> <script>lucide.createIcons();</script> </body></html>
