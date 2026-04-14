@@ -1,161 +1,198 @@
 /**
- * ImgNodus Advanced Editor Logic
- * Performance-first image processing with CSS/Canvas hybrid approach
+ * ImgNodus Advanced Editor (Fabric.js Core)
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
     const editorUI = document.getElementById('editorUI');
-    const canvas = document.getElementById('mainCanvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const railBtns = document.querySelectorAll('.rail-btn[data-mode]');
+    const overlayBtn = document.getElementById('overlayBtn');
+    const overlayInput = document.getElementById('overlayInput');
     
-    // Controls
-    const brightnessInput = document.getElementById('brightnessInput');
-    const contrastInput = document.getElementById('contrastInput');
-    const saturationInput = document.getElementById('saturationInput');
-    const blurInput = document.getElementById('blurInput');
-    const filterBtns = document.querySelectorAll('.filter-btn[data-filter]');
-    
-    // Transforms
-    const rotateLBtn = document.getElementById('rotateLeft');
-    const rotateRBtn = document.getElementById('rotateRight');
-    const flipHBtn = document.getElementById('flipH');
-    const flipVBtn = document.getElementById('flipV');
-    
-    // Actions
-    const downloadBtn = document.getElementById('downloadBtn');
-    const resetBtn = document.getElementById('resetEditor');
-    const undoBtn = document.getElementById('undoBtn');
-    const redoBtn = document.getElementById('redoBtn');
+    // Canvas & Fabric
+    const canvas = new fabric.Canvas('mainCanvas', {
+        preserveObjectStacking: true,
+        stopContextMenu: true
+    });
 
-    let sourceImage = null;
-    let fileName = 'edited_image';
     let history = [];
     let historyStep = -1;
-    let currentTransform = { rotate: 0, flipH: 1, flipV: 1, zoom: 1 };
-    let currentPreset = 'none';
+    let isSaving = false;
 
-    // 1. File Upload
+    // 1. Initial Image Load
     dropzone.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
     
-    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropzone.classList.remove('dragover');
-        handleFile(e.dataTransfer.files[0]);
-    });
-
     async function handleFile(file) {
         if (!file || !file.type.startsWith('image/')) return;
         
-        fileName = file.name.split('.')[0];
         const reader = new FileReader();
         reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-                sourceImage = img;
+            fabric.Image.fromURL(e.target.result, (img) => {
+                // Set initial board scale
+                const maxWidth = window.innerWidth * 0.7;
+                const maxHeight = window.innerHeight * 0.7;
+                let scale = 1;
+
+                if (img.width > maxWidth || img.height > maxHeight) {
+                    scale = Math.min(maxWidth / img.width, maxHeight / img.height);
+                }
+
+                canvas.setDimensions({ width: img.width * scale, height: img.height * scale });
+                img.set({
+                    scaleX: scale,
+                    scaleY: scale,
+                    selectable: false,
+                    evented: false,
+                    name: 'background'
+                });
+                
+                canvas.clear();
+                canvas.add(img);
+                canvas.centerObject(img);
+                
                 dropzone.style.display = 'none';
                 editorUI.style.display = 'block';
-                initCanvas();
-                saveState(); // Initial state
-            };
-            img.src = e.target.result;
+                saveState();
+            });
         };
         reader.readAsDataURL(file);
     }
 
-    function initCanvas() {
-        if (!sourceImage) return;
-        
-        canvas.width = sourceImage.width;
-        canvas.height = sourceImage.height;
-        ctx.drawImage(sourceImage, 0, 0);
-        
-        updateImageInfo();
-        applyAll();
-    }
-
-    // 2. Filter & Adjustment Logic
-    function applyAll() {
-        if (!sourceImage) return;
-
-        const b = brightnessInput.value;
-        const c = contrastInput.value;
-        const s = saturationInput.value;
-        const blur = blurInput.value;
-
-        // Apply visual styling through CSS filters for performance
-        let filterString = `brightness(${b}%) contrast(${c}%) saturate(${s}%) blur(${blur}px)`;
-        
-        // Add Presets
-        switch(currentPreset) {
-            case 'grayscale': filterString += ' grayscale(100%)'; break;
-            case 'sepia': filterString += ' sepia(100%)'; break;
-            case 'invert': filterString += ' invert(100%)'; break;
-            case 'dramatic': filterString += ' contrast(150%) brightness(90%) saturate(120%)'; break;
-            case 'cool': filterString += ' hue-rotate(180deg) saturate(110%)'; break;
-            case 'warm': filterString += ' sepia(30%) saturate(140%) contrast(110%)'; break;
-            case 'nodes': filterString += ' contrast(180%) brightness(100%) saturate(0%)'; break;
-        }
-
-        canvas.style.filter = filterString;
-        
-        // Apply Transforms
-        canvas.style.transform = `
-            rotate(${currentTransform.rotate}deg) 
-            scale(${currentTransform.flipH * currentTransform.zoom}, ${currentTransform.flipV * currentTransform.zoom})
-        `;
-
-        // Update labels
-        document.getElementById('brightnessVal').innerText = `${b}%`;
-        document.getElementById('contrastVal').innerText = `${c}%`;
-        document.getElementById('saturationVal').innerText = `${s}%`;
-        document.getElementById('blurVal').innerText = `${blur}px`;
-    }
-
-    // Input Events
-    [brightnessInput, contrastInput, saturationInput, blurInput].forEach(el => {
-        el.addEventListener('input', applyAll);
-        el.addEventListener('change', saveState); // Save when finish dragging
-    });
-
-    filterBtns.forEach(btn => {
+    // 2. Mode Switching
+    railBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            filterBtns.forEach(b => b.classList.remove('active'));
+            railBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            currentPreset = btn.dataset.filter;
-            applyAll();
-            saveState();
+            
+            const mode = btn.dataset.mode;
+            setMode(mode);
         });
     });
 
-    // 3. Transformations
-    rotateRBtn.addEventListener('click', () => { currentTransform.rotate += 90; applyAll(); saveState(); });
-    rotateLBtn.addEventListener('click', () => { currentTransform.rotate -= 90; applyAll(); saveState(); });
-    flipHBtn.addEventListener('click', () => { currentTransform.flipH *= -1; applyAll(); saveState(); });
-    flipVBtn.addEventListener('click', () => { currentTransform.flipV *= -1; applyAll(); saveState(); });
+    function setMode(mode) {
+        canvas.isDrawingMode = (mode === 'draw');
+        document.getElementById('drawControls').style.display = (mode === 'draw') ? 'block' : 'none';
+        
+        if (mode === 'text') {
+            const text = new fabric.IText('Double click to edit', {
+                left: 100,
+                top: 100,
+                fontFamily: 'Inter',
+                fontSize: 40,
+                fill: '#5630ff'
+            });
+            canvas.add(text);
+            canvas.setActiveObject(text);
+            switchBackToSelect();
+        }
 
-    // 4. History (Undo / Redo)
-    function saveState() {
-        const state = {
-            brightness: brightnessInput.value,
-            contrast: contrastInput.value,
-            saturation: saturationInput.value,
-            blur: blurInput.value,
-            preset: currentPreset,
-            transform: { ...currentTransform }
+        if (mode === 'shape') {
+            const rect = new fabric.Rect({
+                left: 100,
+                top: 100,
+                fill: '#5630ff22',
+                stroke: '#5630ff',
+                strokeWidth: 2,
+                width: 150,
+                height: 100
+            });
+            canvas.add(rect);
+            canvas.setActiveObject(rect);
+            switchBackToSelect();
+        }
+    }
+
+    function switchBackToSelect() {
+        railBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === 'select'));
+    }
+
+    // Brush Settings
+    const brushSize = document.getElementById('brushSize');
+    const brushColor = document.getElementById('brushColor');
+    
+    brushSize.addEventListener('input', () => {
+        canvas.freeDrawingBrush.width = parseInt(brushSize.value);
+        document.getElementById('brushSizeVal').innerText = `${brushSize.value}px`;
+    });
+    
+    brushColor.addEventListener('input', () => {
+        canvas.freeDrawingBrush.color = brushColor.value;
+    });
+
+    // 3. Add Image Overlay
+    overlayBtn.addEventListener('click', () => overlayInput.click());
+    overlayInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (f) => {
+            fabric.Image.fromURL(f.target.result, (img) => {
+                img.scaleToWidth(200);
+                canvas.add(img);
+                canvas.centerObject(img);
+                canvas.setActiveObject(img);
+                saveState();
+            });
         };
+        reader.readAsDataURL(file);
+    });
+
+    // 4. Action Buttons
+    document.getElementById('deleteBtn').addEventListener('click', () => {
+        const activeObjects = canvas.getActiveObjects();
+        canvas.discardActiveObject();
+        if (activeObjects.length) {
+            canvas.remove(...activeObjects);
+            saveState();
+        }
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => loadState(historyStep - 1));
+    document.getElementById('redoBtn').addEventListener('click', () => loadState(historyStep + 1));
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        canvas.getObjects().forEach(obj => {
+            if (obj.name !== 'background') canvas.remove(obj);
+        });
+        saveState();
+    });
+
+    // 5. Global Filters (Applied to Background)
+    const filterBtns = document.querySelectorAll('.filter-btn[data-filter]');
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter;
+            filterBtns.forEach(b => b.classList.toggle('active', b === btn));
+            applyGlobalFilter(filter);
+        });
+    });
+
+    function applyGlobalFilter(filterType) {
+        const bg = canvas.getObjects().find(o => o.name === 'background');
+        if (!bg) return;
+
+        bg.filters = [];
+        switch(filterType) {
+            case 'grayscale': bg.filters.push(new fabric.Image.filters.Grayscale()); break;
+            case 'sepia': bg.filters.push(new fabric.Image.filters.Sepia()); break;
+            case 'vintage': bg.filters.push(new fabric.Image.filters.Vintage()); break;
+        }
+        bg.applyFilters();
+        canvas.renderAll();
+        saveState();
+    }
+
+    // 6. History Management
+    function saveState() {
+        if (isSaving) return;
+        const json = JSON.stringify(canvas.toDatalessJSON(['name']));
         
-        // Truncate history if we were in the middle of it
         history = history.slice(0, historyStep + 1);
-        history.push(state);
+        history.push(json);
         historyStep++;
-        
-        // Limit history
-        if (history.length > 20) {
+
+        if (history.length > 30) {
             history.shift();
             historyStep--;
         }
@@ -163,84 +200,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function loadState(step) {
         if (step < 0 || step >= history.length) return;
-        const s = history[step];
+        isSaving = true;
         
-        brightnessInput.value = s.brightness;
-        contrastInput.value = s.contrast;
-        saturationInput.value = s.saturation;
-        blurInput.value = s.blur;
-        currentPreset = s.preset;
-        currentTransform = { ...s.transform };
-        
-        // Update UI
-        filterBtns.forEach(b => {
-            b.classList.toggle('active', b.dataset.filter === currentPreset);
+        canvas.loadFromJSON(history[step], () => {
+            canvas.renderAll();
+            historyStep = step;
+            isSaving = false;
         });
-        
-        applyAll();
-        historyStep = step;
     }
 
-    undoBtn.addEventListener('click', () => loadState(historyStep - 1));
-    redoBtn.addEventListener('click', () => loadState(historyStep + 1));
+    canvas.on('object:modified', saveState);
+    canvas.on('object:added', (e) => { if (!isSaving) saveState(); });
 
-    // 5. Export
-    downloadBtn.addEventListener('click', () => {
-        if (!sourceImage) return;
-
-        // For export, we must "bake" the CSS filters and transforms into a new canvas
-        const exportCanvas = document.createElement('canvas');
-        const exportCtx = exportCanvas.getContext('2d');
-        
-        // Calculate new bounds for rotation
-        const angleRad = (currentTransform.rotate % 360) * Math.PI / 180;
-        const absCos = Math.abs(Math.cos(angleRad));
-        const absSin = Math.abs(Math.sin(angleRad));
-        
-        const newW = sourceImage.width * absCos + sourceImage.height * absSin;
-        const newH = sourceImage.width * absSin + sourceImage.height * absCos;
-        
-        exportCanvas.width = newW;
-        exportCanvas.height = newH;
-        
-        // Apply Filters to context
-        exportCtx.filter = canvas.style.filter;
-        
-        // Apply Global Transform
-        exportCtx.translate(newW / 2, newH / 2);
-        exportCtx.rotate(angleRad);
-        exportCtx.scale(currentTransform.flipH, currentTransform.flipV);
-        
-        exportCtx.drawImage(sourceImage, -sourceImage.width / 2, -sourceImage.height / 2);
-        
+    // 7. Export
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+        const dataURL = canvas.toDataURL({
+            format: 'png',
+            quality: 1
+        });
         const link = document.createElement('a');
-        link.download = `${fileName}_edit.png`;
-        link.href = exportCanvas.toDataURL('image/png', 1.0);
+        link.download = `imgnodus_${Date.now()}.png`;
+        link.href = dataURL;
         link.click();
     });
 
-    resetBtn.addEventListener('click', () => {
-        brightnessInput.value = 100;
-        contrastInput.value = 100;
-        saturationInput.value = 100;
-        blurInput.value = 0;
-        currentPreset = 'none';
-        currentTransform = { rotate: 0, flipH: 1, flipV: 1, zoom: 1 };
-        applyAll();
-        saveState();
+    // Shortcuts
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+            if (canvas.getActiveObject() && !canvas.getActiveObject().isEditing) {
+                canvas.remove(...canvas.getActiveObjects());
+                canvas.discardActiveObject();
+                saveState();
+            }
+        }
     });
-
-    function updateImageInfo() {
-        const info = document.getElementById('imageInfo');
-        const ratio = (sourceImage.width / sourceImage.height).toFixed(2);
-        info.innerHTML = `
-            Dimensions: ${sourceImage.width} x ${sourceImage.height}<br>
-            Format: Image/PNG<br>
-            Aspect Ratio: ${ratio}
-        `;
-    }
-
-    // Zoom Helpers
-    document.getElementById('zoomIn').addEventListener('click', () => { currentTransform.zoom *= 1.2; applyAll(); });
-    document.getElementById('zoomOut').addEventListener('click', () => { currentTransform.zoom /= 1.2; applyAll(); });
 });

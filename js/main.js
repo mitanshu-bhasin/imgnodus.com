@@ -30,22 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initTheme();
 
-    // Ask IR (AI Widget) Logic
-    const askIrBtn = document.getElementById('askIrBtn');
-    const askIrPanel = document.getElementById('askIrPanel');
-    const closeAskIr = document.getElementById('closeAskIr');
-
-    if (askIrBtn && askIrPanel) {
-        askIrBtn.addEventListener('click', () => {
-            askIrPanel.classList.toggle('active');
-        });
-
-        if (closeAskIr) {
-            closeAskIr.addEventListener('click', () => {
-                askIrPanel.classList.remove('active');
-            });
-        }
-    }
+    // AI Widget logic is now handled in ai-assistant.js
 
     // Mobile Menu Toggle
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -89,20 +74,55 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // FAQ Accordion
-    const faqItems = document.querySelectorAll('.lp-faq-item');
-    faqItems.forEach(item => {
-        const question = item.querySelector('.lp-faq-question');
-        question.addEventListener('click', () => {
-            const isActive = item.classList.contains('active');
-            
-            // Close all other items
-            faqItems.forEach(i => i.classList.remove('active'));
-            
-            // Toggle current item
-            if (!isActive) {
-                item.classList.add('active');
-            }
+    // FAQ Tab Logic (Razorpay Style)
+    const faqNavItems = document.querySelectorAll('.faq-nav-item');
+    const faqCardTitle = document.getElementById('faqCardTitle');
+    const faqCardBody = document.getElementById('faqCardBody');
+    const faqAnswerCard = document.getElementById('faqAnswerCard');
+
+    const faqData = [
+        {
+            title: "What exactly is ImgNodus?",
+            answer: "ImgNodus is a developer-first image infrastructure. We provide a complete suite of tools to handle the entire lifecycle of your images—from high-performance uploads and AI-powered optimizations like Auto-WebP conversion/compression to secure, lightning-fast global delivery via our multi-CDN edge network."
+        },
+        {
+            title: "How does real-time optimization work?",
+            answer: "When an image is requested, our edge nodes process it on-the-fly based on your URL parameters. We can resize, crop, and convert formats (like JPG to WebP/AVIF) in milliseconds, caching the result at the edge for subsequent users. This means zero cold-starts and maximum performance."
+        },
+        {
+            title: "Is it secure enough for internal assets?",
+            answer: "Yes. ImgNodus is built for enterprise security. We support signed URLs with expiration, IP-based access control, and origin protection. Our storage infrastructure is SOC2 Type II compliant, ensuring your private assets stay private."
+        },
+        {
+            title: "Can I use ImgNodus with my existing S3?",
+            answer: "Absolutely. You can connect your existing AWS S3, Google Cloud Storage, or Azure Blob storage to ImgNodus in seconds. We act as a high-performance proxy and optimization layer on top of your current storage provider."
+        },
+        {
+            title: "What if I exceed my plan's bandwidth?",
+            answer: "We believe in transparent scaling. On the Free plan, we'll notify you when you reach 90% capacity. On paid plans, we offer flexible pay-as-you-go top-ups so your service is never interrupted, and you only pay for what you actually use."
+        }
+    ];
+
+    if (faqNavItems.length > 0 && faqCardTitle && faqCardBody) {
+        faqNavItems.forEach((btn, index) => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all
+                faqNavItems.forEach(item => item.classList.remove('active'));
+                
+                // Add active class to clicked
+                btn.classList.add('active');
+
+                // Update content with animation
+                faqAnswerCard.style.animation = 'none';
+                void faqAnswerCard.offsetWidth; // Trigger reflow
+                faqAnswerCard.style.animation = 'fadeIn 0.4s ease-out';
+
+                faqCardTitle.textContent = faqData[index].title;
+                faqCardBody.textContent = faqData[index].answer;
+            });
         });
-    });
+    }
+
+    // Mobile specific: If screen is small, move the card after the active question
+    // (Optional: for simplicity in this demo, the CSS already handles standard stacking)
 });

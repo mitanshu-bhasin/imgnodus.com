@@ -26,33 +26,29 @@
     <!-- Navigation -->
     <nav class="lp-navbar">
         <div class="lp-nav-container">
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
-                    <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
-                    <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
+            <div class="lp-nav-brand">
+                <a href="index.html" class="navbar-brand-link">
+                    <img src="assets/logo.png" alt="ImgNodus Logo" class="navbar-logo">
+                    <span class="navbar-brand-name">ImgNodus</span>
                 </a>
-                <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
-                <a href="https://explyra.me" target="_blank"
-                    style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
-                    <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
-                    <span>EXPLYRA</span>
+                <div class="navbar-divider"></div>
+                <a href="https://explyra.me" target="_blank" class="navbar-badge">
+                    <span class="badge-label">BY</span>
+                    <span class="badge-name">EXPLYRA</span>
                 </a>
             </div>
             <div class="lp-nav-links" id="navLinks">
                 <!-- Mobile Structure (only visible on mobile via CSS) -->
                 <div class="lp-mobile-nav-top">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <a href="index.html"
-                            style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
-                            <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 32px;">
-                            <span style="font-weight: 800; font-size: 1.1rem; color: var(--on-surface);">ImgNodus</span>
+                    <div class="lp-nav-brand">
+                        <a href="index.html" class="navbar-brand-link">
+                            <img src="assets/logo.png" alt="ImgNodus Logo" class="navbar-logo" style="height: 32px;">
+                            <span class="navbar-brand-name" style="font-size: 1.1rem;">ImgNodus</span>
                         </a>
-                        <div style="height: 16px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;">
-                        </div>
-                        <a href="https://explyra.me" target="_blank"
-                            style="font-size: 0.6rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
-                            <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
-                            <span>EXPLYRA</span>
+                        <div class="navbar-divider" style="height: 14px; margin: 0 0.5rem;"></div>
+                        <a href="https://explyra.me" target="_blank" class="navbar-badge">
+                            <span class="badge-label">BY</span>
+                            <span class="badge-name">EXPLYRA</span>
                         </a>
                     </div>
                     <div style="display: flex; gap: 1rem; align-items: center;">
@@ -171,8 +167,7 @@
 
     <!-- Hero Slider -->
     <div class="hero-slider">
-        <button class="slider-btn prev" id="prevBtn"><i data-lucide="chevron-left"></i></button>
-        <button class="slider-btn next" id="nextBtn"><i data-lucide="chevron-right"></i></button>
+        <!-- Slider Navigation Removed -->
 
         <div class="slider-inner" id="sliderInner">
             <!-- Slide 1: Hero + Code Preview -->
@@ -255,7 +250,8 @@
                         <p>Scaling image delivery from zero to billions. Enterprise-grade security for India's most
                             ambitious startups.</p>
                         <div class="hero-buttons">
-                            <a href="pricing.html" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">View
+                            <a href="pricing.html" class="btn btn-primary"
+                                style="padding: 1rem 2rem; font-size: 1rem;">View
                                 Enterprise Plans</a>
                         </div>
                     </div>
@@ -558,73 +554,124 @@
         </div>
     </section>
 
-    <section class="lp-section lp-faq-section" id="faq">
+    <section class="learn-more-section" id="learn-more">
         <div class="lp-container">
-            <div class="lp-faq-grid">
-                <div class="lp-faq-heading">
-                    <h2>Frequently asked <span>questions</span></h2>
-                    <p>Everything you need to know about ImgNodus and how it can scale your business.</p>
+            <div class="learn-more-header">
+                <h2>Learn more about Nodal CDN!</h2>
+                <div class="accent-bar"></div>
+            </div>
+
+            <div class="learn-more-slider-container">
+                <div class="learn-more-grid" id="learnMoreSlider">
+                    <!-- Card 1 -->
+                    <div class="learn-card" onclick="window.location.href='cdn-guide.html#overview'">
+                        <div class="learn-card-img">
+                            <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&q=80&w=800"
+                                alt="Global Network">
+                        </div>
+                        <div class="learn-card-content">
+                            <h3>What is Nodal CDN? Goods and Assets (India) Explained</h3>
+                            <div class="learn-card-footer">
+                                <span>APRIL 14, 2026 • 15 MINS READ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="learn-card" onclick="window.location.href='cdn-guide.html#how-it-works'">
+                        <div class="learn-card-img">
+                            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800"
+                                alt="Data Flow">
+                        </div>
+                        <div class="learn-card-content">
+                            <h3>Nodal e-Invoicing Mandatory from October 1st</h3>
+                            <div class="learn-card-footer">
+                                <span>MARCH 22, 2026 • 20 MINS READ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="learn-card" onclick="window.location.href='cdn-guide.html#delivery-speed'">
+                        <div class="learn-card-img">
+                            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800"
+                                alt="Speed">
+                        </div>
+                        <div class="learn-card-content">
+                            <h3>Assets & Delivery Speed: The Physics of Nodal Latency</h3>
+                            <div class="learn-card-footer">
+                                <span>FEBRUARY 10, 2026 • 25 MINS READ</span>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
                 </div>
-                <div class="lp-faq-list">
-                    <div class="lp-faq-item">
-                        <button class="lp-faq-question">
-                            What exactly is ImgNodus?
-                            <i data-lucide="chevron-down" class="lp-faq-icon"></i>
-                        </button>
-                        <div class="lp-faq-answer">
-                            <p>ImgNodus is a developer-first image infrastructure. We provide a complete suite of tools
-                                to handle the entire lifecycle of your images—from high-performance uploads and
-                                AI-powered optimizations like Auto-WebP conversion/compression to secure, lightning-fast
-                                global delivery via our multi-CDN edge network.</p>
-                        </div>
-                    </div>
+            </div>
+        </div>
+    </section>
 
-                    <div class="lp-faq-item">
-                        <button class="lp-faq-question">
-                            How does real-time optimization work?
-                            <i data-lucide="chevron-down" class="lp-faq-icon"></i>
-                        </button>
-                        <div class="lp-faq-answer">
-                            <p>When an image is requested, our edge nodes process it on-the-fly based on your URL
-                                parameters. We can resize, crop, and convert formats (like JPG to WebP/AVIF) in
-                                milliseconds, caching the result at the edge for subsequent users. This means zero
-                                cold-starts and maximum performance.</p>
-                        </div>
-                    </div>
+    <!-- FAQ Section (Razorpay Inspired Side-by-Side) -->
+    <section class="lp-faq-section" id="faq">
+        <div class="lp-container">
+            <div class="faq-title-wrapper">
+                <h2>Frequently Asked Questions</h2>
+                <div class="title-accent"></div>
+            </div>
 
-                    <div class="lp-faq-item">
-                        <button class="lp-faq-question">
-                            Is it secure enough for internal assets?
-                            <i data-lucide="chevron-down" class="lp-faq-icon"></i>
-                        </button>
-                        <div class="lp-faq-answer">
-                            <p>Yes. ImgNodus is built for enterprise security. We support signed URLs with expiration,
-                                IP-based access control, and origin protection. Our storage infrastructure is SOC2 Type
-                                II compliant, ensuring your private assets stay private.</p>
+            <div class="faq-container-grid">
+                <!-- Sidebar Questions -->
+                <div class="faq-sidebar">
+                    <button class="faq-nav-item active" data-index="0">
+                        <div class="faq-nav-item-content">
+                            <div class="faq-dot"></div>
+                            <span class="faq-question-text">What exactly is ImgNodus?</span>
                         </div>
-                    </div>
+                        <i data-lucide="chevron-right" class="faq-arrow" size="18"></i>
+                    </button>
 
-                    <div class="lp-faq-item">
-                        <button class="lp-faq-question">
-                            Can I use ImgNodus with my existing S3 bucket?
-                            <i data-lucide="chevron-down" class="lp-faq-icon"></i>
-                        </button>
-                        <div class="lp-faq-answer">
-                            <p>Absolutely. You can connect your existing AWS S3, Google Cloud Storage, or Azure Blob
-                                storage to ImgNodus in seconds. We act as a high-performance proxy and optimization
-                                layer on top of your current storage provider.</p>
+                    <button class="faq-nav-item" data-index="1">
+                        <div class="faq-nav-item-content">
+                            <div class="faq-dot"></div>
+                            <span class="faq-question-text">How does real-time optimization work?</span>
                         </div>
-                    </div>
+                        <i data-lucide="chevron-right" class="faq-arrow" size="18"></i>
+                    </button>
 
-                    <div class="lp-faq-item">
-                        <button class="lp-faq-question">
-                            What if I exceed my plan's bandwidth?
-                            <i data-lucide="chevron-down" class="lp-faq-icon"></i>
-                        </button>
-                        <div class="lp-faq-answer">
-                            <p>We believe in transparent scaling. On the Free plan, we'll notify you when you reach 90%
-                                capacity. On paid plans, we offer flexible pay-as-you-go top-ups so your service is
-                                never interrupted, and you only pay for what you actually use.</p>
+                    <button class="faq-nav-item" data-index="2">
+                        <div class="faq-nav-item-content">
+                            <div class="faq-dot"></div>
+                            <span class="faq-question-text">Is it secure enough for internal assets?</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="faq-arrow" size="18"></i>
+                    </button>
+
+                    <button class="faq-nav-item" data-index="3">
+                        <div class="faq-nav-item-content">
+                            <div class="faq-dot"></div>
+                            <span class="faq-question-text">Can I use ImgNodus with my existing S3?</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="faq-arrow" size="18"></i>
+                    </button>
+
+                    <button class="faq-nav-item" data-index="4">
+                        <div class="faq-nav-item-content">
+                            <div class="faq-dot"></div>
+                            <span class="faq-question-text">What if I exceed my plan's bandwidth?</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="faq-arrow" size="18"></i>
+                    </button>
+                </div>
+
+                <!-- Content Answer -->
+                <div class="faq-content">
+                    <div class="faq-answer-card" id="faqAnswerCard">
+                        <h3 class="faq-card-title" id="faqCardTitle">What exactly is ImgNodus?</h3>
+                        <div class="faq-card-accent"></div>
+                        <div class="faq-card-body" id="faqCardBody">
+                            ImgNodus is a developer-first image infrastructure. We provide a complete suite of tools
+                            to handle the entire lifecycle of your images—from high-performance uploads and
+                            AI-powered optimizations like Auto-WebP conversion/compression to secure, lightning-fast
+                            global delivery via our multi-CDN edge network.
                         </div>
                     </div>
                 </div>
@@ -642,8 +689,11 @@
                 <h2>Ready to transform your image infrastructure?</h2>
                 <p>Join thousands of developers building India's fastest digital experiences with ImgNodus.</p>
                 <div style="display: flex; gap: 1rem; justify-content: center;">
-                    <a href="signup.html" class="btn btn-primary" style="padding: 1rem 2rem;">Get Started Free <i data-lucide="arrow-right" size="18"></i></a>
-                    <a href="contact.html" class="btn btn-secondary" style="padding: 1rem 2rem; color: #fff; border-color: rgba(255,255,255,0.2) !important;">Contact Sales</a>
+                    <a href="signup.html" class="btn btn-primary" style="padding: 1rem 2rem;">Get Started Free <i
+                            data-lucide="arrow-right" size="18"></i></a>
+                    <a href="contact.html" class="btn btn-secondary"
+                        style="padding: 1rem 2rem; color: #fff; border-color: rgba(255,255,255,0.2) !important;">Contact
+                        Sales</a>
                 </div>
             </div>
 
@@ -653,12 +703,16 @@
                         <img src="assets/logo.png" alt="ImgNodus Logo">
                         <span>ImgNodus</span>
                     </a>
-                    <p>The core image infrastructure for India's digital revolution. Built for global scale, serving lightning-fast assets to millions.</p>
-                    
+                    <p>The core image infrastructure for India's digital revolution. Built for global scale, serving
+                        lightning-fast assets to millions.</p>
+
                     <div style="display: flex; gap: 0.85rem; margin-top: 2rem;">
-                        <a href="https://github.com/imgnodus" class="social-btn" title="GitHub" target="_blank"><i data-lucide="github"></i></a>
-                        <a href="https://twitter.com/imgnodus" class="social-btn" title="X" target="_blank"><i data-lucide="twitter"></i></a>
-                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn" target="_blank"><i data-lucide="linkedin"></i></a>
+                        <a href="https://github.com/imgnodus" class="social-btn" title="GitHub" target="_blank"><i
+                                data-lucide="github"></i></a>
+                        <a href="https://twitter.com/imgnodus" class="social-btn" title="X" target="_blank"><i
+                                data-lucide="twitter"></i></a>
+                        <a href="https://linkedin.com/company/imgnodus" class="social-btn" title="LinkedIn"
+                            target="_blank"><i data-lucide="linkedin"></i></a>
                     </div>
                 </div>
 
@@ -707,14 +761,18 @@
 
                 <div class="lp-footer-link-col">
                     <h4>Stay Updated</h4>
-                    <p style="font-size: 0.85rem; margin-bottom: 1.5rem; color: rgba(255,255,255,0.4);">Get the latest from the nodal network.</p>
-                    <form class="newsletter-form" onsubmit="event.preventDefault(); showToast('Subscribed successfully!', 'success')">
+                    <p style="font-size: 0.85rem; margin-bottom: 1.5rem; color: rgba(255,255,255,0.4);">Get the latest
+                        from the nodal network.</p>
+                    <form class="newsletter-form"
+                        onsubmit="event.preventDefault(); showToast('Subscribed successfully!', 'success')">
                         <input type="email" placeholder="email@example.com" required>
                         <button class="btn btn-primary" style="width: 100%; font-size: 0.8rem;">Subscribe</button>
                     </form>
                     <div class="footer-partners-badge" style="margin-top: 2rem; width: 100%; justify-content: center;">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/9/94/Cloudflare_Logo.png" alt="Cloudflare" style="height: 14px;">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg" alt="Google Cloud" style="height: 14px;">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/9/94/Cloudflare_Logo.png"
+                            alt="Cloudflare" style="height: 14px;">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg"
+                            alt="Google Cloud" style="height: 14px;">
                     </div>
                 </div>
             </div>
@@ -734,7 +792,8 @@
                     <a href="contact.html">Support</a>
                 </div>
                 <!-- Back to Top -->
-                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="btn btn-secondary" style="border-radius: 50%; width: 45px; height: 45px; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1) !important;">
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="btn btn-secondary"
+                    style="border-radius: 50%; width: 45px; height: 45px; padding: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1) !important;">
                     <i data-lucide="arrow-up" size="20"></i>
                 </button>
             </div>
@@ -750,7 +809,8 @@
                 <span>ImgNodus AI</span>
             </div>
             <div class="chat-header-actions">
-                <i data-lucide="headphones" size="18" style="cursor: pointer;" onclick="window.location.href='contact.html'"></i>
+                <i data-lucide="headphones" size="18" style="cursor: pointer;"
+                    onclick="window.location.href='contact.html'"></i>
                 <i data-lucide="x" size="20" id="closeChat" style="cursor: pointer; color: #64748b;"></i>
             </div>
         </div>
@@ -764,7 +824,8 @@
                 <input type="text" id="chatInput" placeholder="Ask a question...">
                 <button class="send-btn-small" id="sendBtn"><i data-lucide="send" size="18"></i></button>
             </div>
-            <div id="imagePreviewContainer" style="display: none; padding: 10px; border-top: 1px solid #f1f5f9; display: flex; gap: 10px;">
+            <div id="imagePreviewContainer"
+                style="display: none; padding: 10px; border-top: 1px solid #f1f5f9; display: flex; gap: 10px;">
                 <!-- Preview here -->
             </div>
         </div>
@@ -776,7 +837,7 @@
         <div class="sparkle-container"><i data-lucide="sparkles" size="16" style="color: #fbbf24;"></i></div>
     </div>
 
-    <script src="/js/env-config.js"></script>
+    <script src="js/env-config.js"></script>
     <script src="js/slider.js"></script>
     <script type="module" src="js/ai-assistant.js"></script>
     <script src="js/main.js"></script>
@@ -809,4 +870,5 @@
         };
     </script>
 </body>
+
 </html>

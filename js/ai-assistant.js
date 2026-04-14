@@ -1,7 +1,6 @@
-const API_KEY = (window.env && window.env.GEMINI_API_KEY) || "AIzaSyAfVBKgMZZ9k7zrma3_uGEpxF5LKKBeRe8";
+const API_KEY = (window._env_ && window._env_.GEMINI_API_KEY) || "AIzaSyAfVBKgMZZ9k7zrma3_uGEpxF5LKKBeRe8";
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
 
-const askBtn = document.getElementById('askBtn');
 const chatWindow = document.getElementById('chatWindow');
 const closeChat = document.getElementById('closeChat');
 const chatBody = document.getElementById('chatBody');
@@ -18,16 +17,16 @@ const RATE_LIMIT_WINDOW = 60000; // 1 minute
 
 function scrollToBottom() {
     setTimeout(() => {
-        chatBody.scrollTop = chatBody.scrollHeight;
+        if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
     }, 10);
 }
 
 function initChat() {
+    if (!chatBody) return;
     chatBody.innerHTML = '';
     
     if (chatHistory.length > 0) {
         chatHistory.forEach((msg, index) => {
-            // If it's the first message and not user, treat as greeting
             if (index === 0 && !msg.isUser) {
                 renderGreeting(msg.text);
             } else {
@@ -38,9 +37,9 @@ function initChat() {
         scrollToBottom();
     }
 }
-initChat();
 
 function renderGreeting(text) {
+    if (!chatBody) return;
     const hours = new Date().getHours();
     let welcome = "Good Morning";
     if (hours >= 12 && hours < 17) welcome = "Good Afternoon";
@@ -54,35 +53,49 @@ function renderGreeting(text) {
     chatBody.appendChild(container);
 }
 
-// Premium Toggle Logic
-document.addEventListener('click', (e) => {
-    // Open/Toggle
-    if (e.target.closest('#askBtn')) {
-        const isActive = chatWindow.classList.contains('active');
-        if (isActive) {
-            chatWindow.classList.remove('active');
-            setTimeout(() => { chatWindow.style.display = 'none'; }, 800); // Match CSS transition
-        } else {
-            chatWindow.style.display = 'flex';
-            setTimeout(() => { chatWindow.classList.add('active'); }, 10);
-        }
+initChat();
+
+// 1. Improved Toggle Logic
+function toggleChat(forceClose = false) {
+    if (!chatWindow) return;
+    
+    const isActive = chatWindow.classList.contains('active');
+    
+    if (isActive || forceClose) {
+        chatWindow.classList.remove('active');
+        // Wait for CSS transition (0.8s in index.css)
+        setTimeout(() => { 
+            if (!chatWindow.classList.contains('active')) {
+                chatWindow.style.display = 'none'; 
+            }
+        }, 850);
+    } else {
+        chatWindow.style.display = 'flex';
+        // Force reflow
+        chatWindow.offsetHeight;
+        chatWindow.classList.add('active');
         
-        if (!isActive && chatHistory.length === 0 && isFirstOpen) {
+        if (chatHistory.length === 0 && isFirstOpen) {
             isFirstOpen = false;
-            (async () => {
-                const subGreeting = "How can I help you today?";
-                renderGreeting(subGreeting);
-                chatHistory.push({ text: subGreeting, isUser: false });
-                saveHistory();
-                showFaqOptions();
-            })();
+            const subGreeting = "How can I help you today?";
+            renderGreeting(subGreeting);
+            chatHistory.push({ text: subGreeting, isUser: false });
+            saveHistory();
+            showFaqOptions();
         }
     }
-    
-    // Close
-    if (e.target.closest('#closeChat')) {
-        chatWindow.classList.remove('active');
-        setTimeout(() => { chatWindow.style.display = 'none'; }, 800);
+}
+
+// Global Click Listener
+document.addEventListener('click', (e) => {
+    const askBtn = e.target.closest('#askBtn');
+    const closeBtn = e.target.closest('#closeChat');
+
+    if (askBtn) {
+        e.preventDefault();
+        toggleChat();
+    } else if (closeBtn) {
+        toggleChat(true);
     }
 });
 
@@ -217,8 +230,8 @@ async function typeMessage(text, isUser = false) {
     }
 }
 
-async function handleSendMessage() {
-    const text = chatInput.value.trim();
+async function handleSendMessage(overrideText = null) {
+    const text = (typeof overrideText === 'string') ? overrideText : chatInput.value.trim();
     if (!text && !pendingImage) return;
 
     // Check Rate Limit
@@ -269,14 +282,18 @@ async function handleSendMessage() {
     chatHistory.push({ text: botResponse, isUser: false });
     saveHistory();
     
-    showFaqOptions();
+    setTimeout(() => {
+        showFaqOptions();
+    }, 500);
 }
 
 function showFaqOptions() {
-    const oldFaqs = document.querySelectorAll('.disabled-faqs');
-    oldFaqs.forEach(f => f.remove());
-
-    if (document.querySelector('.faq-container')) return;
+    // Remove ALL previous FAQ containers (both active and disabled)
+    const oldContainers = document.querySelectorAll('.faq-container');
+    oldContainers.forEach(f => f.remove());
+    
+    // Safety check - if chat window is closing or not found, don't render
+    if (!chatBody || !chatWindow.classList.contains('active')) return;
     
     const faqs = [
         { icon: "cloud-upload", text: "How to Upload Images" },
@@ -292,9 +309,9 @@ function showFaqOptions() {
         const btn = document.createElement('button');
         btn.className = 'faq-btn';
         btn.innerHTML = `<i data-lucide="${faq.icon}" size="14"></i> ${faq.text}`;
-        btn.onclick = () => {
-            chatInput.value = faq.text;
-            handleSendMessage();
+        btn.onclick = (e) => {
+            e.preventDefault();
+            handleSendMessage(faq.text);
         };
         container.appendChild(btn);
     });

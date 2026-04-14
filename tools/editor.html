@@ -14,44 +14,63 @@
     <link rel="stylesheet" href="../css/index.css">
     <link rel="stylesheet" href="../css/tools.css">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
     <style>
         .editor-layout {
             display: grid;
-            grid-template-columns: 280px 1fr 280px;
-            gap: 1.5rem;
-            height: calc(100vh - 180px);
-            margin-top: 1rem;
+            grid-template-columns: 80px 1fr 300px;
+            gap: 1rem;
+            height: calc(100vh - 120px);
+            margin: 1rem auto;
+            max-width: 1600px;
         }
 
-        .side-panel {
+        .tool-rail {
             background: var(--surface);
             border: 1px solid var(--outline);
-            border-radius: 16px;
-            padding: 1.5rem;
+            border-radius: 12px;
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
-            overflow-y: auto;
+            gap: 0.5rem;
+            padding: 0.75rem;
         }
 
-        .canvas-container {
+        .rail-btn {
+            width: 54px;
+            height: 54px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--on-surface-variant);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.65rem;
+            gap: 2px;
+        }
+
+        .rail-btn:hover, .rail-btn.active {
+            background: var(--primary-bg);
+            color: var(--primary);
+        }
+
+        .canvas-workspace {
             background: var(--surface-alt);
             border: 1px solid var(--outline);
-            border-radius: 16px;
+            border-radius: 12px;
+            overflow: auto;
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: auto;
-            position: relative;
-            background-image: radial-gradient(var(--outline) 1px, transparent 1px);
-            background-size: 20px 20px;
         }
 
-        #mainCanvas {
-            max-width: 100%;
-            max-height: 100%;
-            box-shadow: var(--shadow-xl);
-            background: #fff;
+        .canvas-wrapper {
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            background: white;
         }
 
         .tool-section h4 {
@@ -179,107 +198,119 @@
     </nav>
 
     <div class="lp-container" style="max-width: 1400px; margin-top: 2rem;">
-        <div id="dropzone" class="dropzone" style="margin-top: 20vh;">
+        <div id="dropzone" class="dropzone" style="margin: 10vh auto;">
             <i data-lucide="edit-3" class="dropzone-icon"></i>
             <h3>Drop Image to Start Editing</h3>
-            <p>Advanced canvas-based editor with filters and precision tools</p>
+            <p>Advanced canvas-based editor with layers, drawing, and precision tools</p>
             <input type="file" id="fileInput" accept="image/*" style="display: none;">
         </div>
 
         <div id="editorUI" style="display: none;">
             <div class="editor-layout">
-                <!-- Left Panel: Adjustments -->
-                <aside class="side-panel">
-                    <div class="tool-section">
-                        <h4><i data-lucide="sliders" size="14"></i> Basic Adjust</h4>
-                        
-                        <div class="slider-group">
-                            <div class="slider-header">
-                                <span>Brightness</span>
-                                <span id="brightnessVal">100%</span>
-                            </div>
-                            <input type="range" id="brightnessInput" min="0" max="200" value="100">
-                        </div>
-
-                        <div class="slider-group">
-                            <div class="slider-header">
-                                <span>Contrast</span>
-                                <span id="contrastVal">100%</span>
-                            </div>
-                            <input type="range" id="contrastInput" min="0" max="200" value="100">
-                        </div>
-
-                        <div class="slider-group">
-                            <div class="slider-header">
-                                <span>Saturation</span>
-                                <span id="saturationVal">100%</span>
-                            </div>
-                            <input type="range" id="saturationInput" min="0" max="200" value="100">
-                        </div>
-
-                        <div class="slider-group">
-                            <div class="slider-header">
-                                <span>Blur</span>
-                                <span id="blurVal">0px</span>
-                            </div>
-                            <input type="range" id="blurInput" min="0" max="20" value="0">
-                        </div>
-                    </div>
-
-                    <div class="tool-section">
-                        <h4><i data-lucide="rotate-cw" size="14"></i> Transform</h4>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <button class="filter-btn" id="rotateLeft" style="flex: 1;"><i data-lucide="rotate-ccw" size="14"></i> -90°</button>
-                            <button class="filter-btn" id="rotateRight" style="flex: 1;"><i data-lucide="rotate-cw" size="14"></i> +90°</button>
-                        </div>
-                        <div style="display: flex; gap: 0.5rem; margin-top:0.5rem;">
-                            <button class="filter-btn" id="flipH" style="flex: 1;"><i data-lucide="move-horizontal" size="14"></i> Flip H</button>
-                            <button class="filter-btn" id="flipV" style="flex: 1;"><i data-lucide="move-vertical" size="14"></i> Flip V</button>
-                        </div>
+                <!-- Tool Rail: Select, Draw, Text, Shapes, Add Image -->
+                <aside class="tool-rail">
+                    <button class="rail-btn active" data-mode="select" title="Select">
+                        <i data-lucide="mouse-pointer-2" size="20"></i>
+                        <span>Select</span>
+                    </button>
+                    <button class="rail-btn" data-mode="draw" title="Brush">
+                        <i data-lucide="pen-tool" size="20"></i>
+                        <span>Draw</span>
+                    </button>
+                    <button class="rail-btn" data-mode="text" title="Text">
+                        <i data-lucide="type" size="20"></i>
+                        <span>Text</span>
+                    </button>
+                    <button class="rail-btn" data-mode="shape" title="Shapes">
+                        <i data-lucide="shapes" size="20"></i>
+                        <span>Shape</span>
+                    </button>
+                    <div style="margin-top: auto; border-top: 1px solid var(--outline); padding-top: 0.5rem;">
+                        <button class="rail-btn" id="overlayBtn" title="Add Image overlay">
+                            <i data-lucide="image-plus" size="20"></i>
+                            <span>Add</span>
+                        </button>
+                        <input type="file" id="overlayInput" accept="image/*" style="display: none;">
                     </div>
                 </aside>
 
-                <!-- Center: Canvas -->
-                <main class="canvas-container">
+                <!-- Center: Workspace -->
+                <main class="canvas-workspace" id="workspace">
                     <div class="action-bar">
                         <button class="action-btn" id="undoBtn" title="Undo"><i data-lucide="undo" size="18"></i></button>
                         <button class="action-btn" id="redoBtn" title="Redo"><i data-lucide="redo" size="18"></i></button>
                         <div style="width: 1px; background: var(--outline); margin: 0 0.25rem;"></div>
-                        <button class="action-btn" id="zoomIn" title="Zoom In"><i data-lucide="zoom-in" size="18"></i></button>
-                        <button class="action-btn" id="zoomOut" title="Zoom Out"><i data-lucide="zoom-out" size="18"></i></button>
-                        <div style="width: 1px; background: var(--outline); margin: 0 0.25rem;"></div>
-                        <button class="action-btn" id="resetEditor" title="Reset All"><i data-lucide="refresh-ccw" size="18"></i></button>
+                        <button class="action-btn" id="deleteBtn" title="Delete Selection" style="color: var(--error);"><i data-lucide="trash-2" size="18"></i></button>
                     </div>
-                    <canvas id="mainCanvas"></canvas>
+                    <div class="canvas-wrapper">
+                        <canvas id="mainCanvas"></canvas>
+                    </div>
                 </main>
 
-                <!-- Right Panel: Filters -->
+                <!-- Right Side: Properties & Filters -->
                 <aside class="side-panel">
-                    <div class="tool-section">
-                        <h4><i data-lucide="palette" size="14"></i> Presets</h4>
-                        <div class="filter-grid">
+                    <div id="drawControls" class="tool-section" style="display: none;">
+                        <h4><i data-lucide="paint-brush" size="14"></i> Brush Settings</h4>
+                        <div class="slider-group">
+                            <div class="slider-header"><span>Size</span><span id="brushSizeVal">5px</span></div>
+                            <input type="range" id="brushSize" min="1" max="100" value="5">
+                        </div>
+                        <div class="slider-group">
+                            <div class="slider-header"><span>Color</span></div>
+                            <input type="color" id="brushColor" value="#5630ff" style="width: 100%; height: 40px; border-radius: 8px; border: none; cursor: pointer;">
+                        </div>
+                    </div>
+
+                    <div id="filterControls" class="tool-section">
+                        <h4><i data-lucide="palette" size="14"></i> Global Filters</h4>
+                        <div class="filter-grid" id="filterGrid">
                             <button class="filter-btn active" data-filter="none">Normal</button>
                             <button class="filter-btn" data-filter="grayscale">B&W</button>
-                            <button class="filter-btn" data-filter="sepia">Vintage</button>
-                            <button class="filter-btn" data-filter="invert">Invert</button>
-                            <button class="filter-btn" data-filter="dramatic">Dramatic</button>
-                            <button class="filter-btn" data-filter="cool">Cool</button>
-                            <button class="filter-btn" data-filter="warm">Warm</button>
-                            <button class="filter-btn" data-filter="nodes">Nodes</button>
+                            <button class="filter-btn" data-filter="sepia">Sepia</button>
+                            <button class="filter-btn" data-filter="vintage">Vintage</button>
                         </div>
                     </div>
 
                     <div class="tool-section">
-                        <h4><i data-lucide="image" size="14"></i> Info</h4>
-                        <div id="imageInfo" style="font-size: 0.75rem; color: var(--on-surface-variant); line-height: 1.6;">
-                            Dimensions: 0 x 0<br>
-                            Size: 0 KB<br>
-                            Aspect Ratio: 0
-                        </div>
+                        <h4><i data-lucide="layers" size="14"></i> Canvas</h4>
+                        <button class="filter-btn" id="clearBtn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: var(--error);">
+                            <i data-lucide="trash-2" size="16"></i> Clear Layers
+                        </button>
                     </div>
                 </aside>
             </div>
         </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="lp-footer" style="margin-top: 4rem;">
+        <div class="lp-container">
+            <div class="lp-footer-grid">
+                <div class="lp-footer-brand-col">
+                    <div class="lp-logo" style="margin-bottom: 1.5rem;">
+                        <img src="../assets/logo.png" alt="ImgNodus Logo">
+                        <span>ImgNodus</span>
+                    </div>
+                    <p style="color: rgba(255,255,255,0.4); font-size: 0.9rem; line-height: 1.6;">
+                        Next-generation image infrastructure for modern developers.
+                    </p>
+                </div>
+                
+                <div class="lp-footer-link-col">
+                    <h4>Tools</h4>
+                    <ul>
+                        <li><a href="converter.html">Converter</a></li>
+                        <li><a href="compressor.html">Compressor</a></li>
+                        <li><a href="editor.html">Editor</a></li>
+                        <li><a href="exif.html">EXIF Viewer</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lp-footer-bottom">
+                <p>© 2026 ImgNodus Infrastructure. Part of the Explyra Ecosystem.</p>
+            </div>
+        </div>
+    </footer>
     </div>
 
     <script src="../js/main.js"></script>
