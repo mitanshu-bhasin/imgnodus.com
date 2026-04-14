@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Tools | ImgNodus - Free Online Image Utilities</title>
+    <meta name="description" content="Free online image tools by ImgNodus. Convert formats, compress images, and upscale with AI.">
+    <script>
+        (function () {
+            const t = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/tools.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-mesh">
+    <div class="lp-mobile-overlay" id="mobileOverlay"></div>
+    
+    <!-- Navigation -->
+    <nav class="lp-navbar">
+        <div class="lp-nav-container">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <a href="../index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
+                    <img src="../assets/logo.png" alt="ImgNodus Logo" style="height: 38px;">
+                    <span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span>
+                </a>
+                <div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div>
+                <a href="https://explyra.me" target="_blank"
+                    style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;">
+                    <span style="color: var(--on-surface-variant); font-weight: 400;">BY</span>
+                    <span>EXPLYRA</span>
+                </a>
+            </div>
+            
+            <div class="lp-nav-links" id="navLinks">
+                <a href="../index.html" class="lp-nav-item active desktop-only">Home</a>
+                <a href="index.html" class="lp-nav-item desktop-only">Tools</a>
+                <a href="../docs.html" class="lp-nav-item desktop-only">Developers</a>
+                <a href="../index.html#pricing" class="lp-nav-item desktop-only">Pricing</a>
+                
+                <div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;">
+                    <button onclick="toggleTheme()" class="lp-nav-item"
+                        style="border: none; background: transparent; cursor: pointer; padding: 0.5rem;"
+                        title="Toggle Theme">
+                        <i data-lucide="moon" class="theme-toggle-icon" size="20"></i>
+                    </button>
+                    <a href="../login.html" class="btn btn-secondary">Login</a>
+                    <a href="../signup.html" class="btn btn-primary" style="padding-right: 1.1rem;">Sign Up <i
+                            data-lucide="arrow-right" size="18"></i></a>
+                </div>
+            </div>
+            <button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="lp-section" style="padding-top: 8rem;">
+        <div class="lp-container">
+            <div class="tool-header">
+                <h1>Powerful <span>Image Tools</span></h1>
+                <p>High-performance image processing utilities, powered by ImgNodus Infrastructure.</p>
+            </div>
+
+            <div class="tools-grid">
+                <!-- Tool 1: Converter -->
+                <a href="converter.html" class="tool-card">
+                    <span class="tool-badge">Popular</span>
+                    <i data-lucide="refresh-cw"></i>
+                    <div>
+                        <h3>Format Converter</h3>
+                        <p>Convert images between WebP, PNG, JPG, and ICO formats instantly.</p>
+                    </div>
+                </a>
+
+                <!-- Tool 2: Compressor -->
+                <a href="compressor.html" class="tool-card">
+                    <i data-lucide="minimize-2"></i>
+                    <div>
+                        <h3>Image Compressor</h3>
+                        <p>Reduce file size by up to 90% without losing visible quality.</p>
+                    </div>
+                </a>
+
+                <!-- Tool 3: Upscaler -->
+                <div class="tool-card" style="opacity: 0.8; cursor: not-allowed;">
+                    <span class="tool-badge" style="background: var(--outline-variant); color: var(--on-surface);">Coming Soon</span>
+                    <i data-lucide="maximize"></i>
+                    <div>
+                        <h3>AI Upscaler</h3>
+                        <p>Enhance and upscale images using Gemini Pro Vision AI models.</p>
+                    </div>
+                </div>
+
+                <!-- Tool 4: EXIF Viewer -->
+                <a href="exif.html" class="tool-card">
+                    <i data-lucide="info"></i>
+                    <div>
+                        <h3>EXIF Viewer</h3>
+                        <p>Reveal metadata, camera settings, and GPS data embedded in photos.</p>
+                    </div>
+                </a>
+
+                <!-- Tool 5: Advanced Editor -->
+                <a href="editor.html" class="tool-card">
+                    <span class="tool-badge" style="background: var(--primary);">New</span>
+                    <i data-lucide="edit-3"></i>
+                    <div>
+                        <h3>Advanced Editor</h3>
+                        <p>Powerful browser-based editor: filters, precision cropping, and adjustments.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="lp-footer">
+        <div class="lp-container">
+            <div class="lp-footer-grid">
+                <div class="lp-footer-brand-col">
+                    <div class="lp-logo" style="margin-bottom: 1.5rem;">
+                        <img src="../assets/logo.png" alt="ImgNodus Logo">
+                        <span>ImgNodus</span>
+                    </div>
+                    <p style="color: rgba(255,255,255,0.4); font-size: 0.9rem; line-height: 1.6;">
+                        Next-generation image infrastructure for modern developers. Optimized for speed, built for scale.
+                    </p>
+                    <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem;">
+                        <a href="#" class="social-btn"><i data-lucide="github"></i></a>
+                        <a href="#" class="social-btn"><i data-lucide="twitter"></i></a>
+                        <a href="#" class="social-btn"><i data-lucide="linkedin"></i></a>
+                    </div>
+                </div>
+                
+                <div class="lp-footer-link-col">
+                    <h4>Tools</h4>
+                    <ul>
+                        <li><a href="converter.html">Converter</a></li>
+                        <li><a href="compressor.html">Compressor</a></li>
+                        <li><a href="upscaler.html">AI Upscaler</a></li>
+                        <li><a href="#">EXIF Viewer</a></li>
+                    </ul>
+                </div>
+
+                <div class="lp-footer-link-col">
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="../docs.html">Documentation</a></li>
+                        <li><a href="../pricing.html">Pricing</a></li>
+                        <li><a href="../contact.html">Enterprise</a></li>
+                        <li><a href="../api-status.html">API Status</a></li>
+                    </ul>
+                </div>
+
+                <div class="lp-footer-link-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="../about.html">About Us</a></li>
+                        <li><a href="../founders.html">Founders</a></li>
+                        <li><a href="../legal.html">Trust Center</a></li>
+                        <li><a href="../privacy.html">Privacy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="lp-footer-bottom">
+                <p>© 2026 ImgNodus Infrastructure. Part of the Explyra Ecosystem.</p>
+                <div class="lp-footer-bottom-links">
+                    <a href="../privacy.html">Privacy</a>
+                    <a href="../terms.html">Terms</a>
+                    <a href="../contact.html">Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

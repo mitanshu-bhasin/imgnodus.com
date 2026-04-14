@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pricing Plans | ImgNodus Image Infrastructure</title><meta name="description" content="Transparent pricing for ImgNodus image optimization. Choose from our free starter plan, professional scale, or enterprise custom solutions."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800;900&display=swap" rel="stylesheet"> <script>
+        (function () {
+            const t = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script> <link rel="stylesheet" href="css/index.css"> <script src="https://unpkg.com/lucide@latest"></script> <style>
+        .pricing-hero {
+            padding: 140px 0 60px;
+            text-align: center;
+            background: radial-gradient(circle at 50% 0%, var(--primary-bg) 0%, transparent 80%);
+        }
+
+        .pricing-hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.04em;
+        }
+
+        .pricing-hero p {
+            max-width: 650px;
+            margin: 0 auto;
+            font-size: 1.25rem;
+            color: var(--on-surface-variant);
+            line-height: 1.6;
+        }
+
+        .pricing-wrapper {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin: 4rem 0 8rem;
+            align-items: stretch;
+        }
+
+        .pricing-card {
+            background: var(--surface);
+            border: 1px solid var(--outline-variant);
+            border-radius: 32px;
+            padding: 3.5rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+        }
+
+        .pricing-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-12px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .pricing-card.highlighted {
+            background: var(--surface-dim);
+            border: 2px solid var(--primary);
+            box-shadow: 0 20px 50px rgba(37, 99, 235, 0.12);
+            transform: scale(1.03);
+            z-index: 5;
+        }
+
+        .pricing-card.highlighted::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, transparent 100%);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        .pricing-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.75rem;
+            color: var(--on-surface);
+            font-family: 'Inter Tight', sans-serif;
+        }
+
+        .price-tag {
+            font-size: 3.8rem;
+            font-weight: 900;
+            color: var(--on-surface);
+            margin: 1.5rem 0;
+            font-family: 'Inter Tight', sans-serif;
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            letter-spacing: -0.03em;
+        }
+
+        .price-tag small {
+            font-size: 1rem;
+            color: var(--on-surface-muted);
+            font-weight: 500;
+            letter-spacing: normal;
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            margin: 2rem 0 3rem;
+            flex: 1;
+        }
+
+        .pricing-card ul li {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1.1rem;
+            font-size: 0.95rem;
+            color: var(--on-surface-variant);
+            font-weight: 500;
+        }
+
+        .pricing-card ul li i {
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .pricing-card ul li.disabled {
+            color: var(--on-surface-muted);
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: 2rem;
+            right: 2.5rem;
+            background: var(--primary);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Responsive Mobile Adjustments */
+        @media (max-width: 1024px) {
+            .pricing-wrapper { gap: 1.5rem; }
+            .pricing-card { padding: 3rem 2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .pricing-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 450px;
+                margin: 3rem auto 6rem;
+            }
+            .pricing-card.highlighted { transform: scale(1); }
+        }
+    </style>
+</head><body class="bg-mesh"><div class="lp-mobile-overlay" id="mobileOverlay"></div><nav class="lp-navbar"><div class="lp-nav-container"><div style="display: flex; align-items: center; gap: 0.75rem;"><a href="index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;"><img src="assets/logo.png" alt="ImgNodus Logo" style="height: 38px;"><span style="font-weight: 800; font-size: 1.25rem; color: var(--on-surface);">ImgNodus</span></a><div style="height: 20px; width: 1px; background: var(--outline-variant); margin: 0 0.25rem;"></div><a href="https://explyra.me" target="_blank" style="font-size: 0.65rem; color: var(--primary); font-weight: 700; text-decoration: none; display: flex; flex-direction: column; line-height: 1;"><span style="color: var(--on-surface-variant); font-weight: 400;">BY</span><span>EXPLYRA</span></a></div><div class="lp-nav-links" id="navLinks"><a href="index.html" class="lp-nav-item">Home</a><a href="docs.html" class="lp-nav-item">Developers</a><a href="pricing.html" class="lp-nav-item active">Pricing</a><a href="about.html" class="lp-nav-item">About</a><div class="desktop-only" style="display: flex; gap: 0.5rem; align-items: center; margin-left: 0.5rem;"><button onclick="toggleTheme()" class="lp-nav-item" style="border: none; background: transparent; cursor: pointer; padding: 0.5rem;" title="Toggle Theme"><i data-lucide="moon" class="theme-toggle-icon" size="20"></i></button><a href="login.html" class="btn btn-secondary">Login</a><a href="signup.html" class="btn btn-primary">Sign Up <i data-lucide="arrow-right" size="18"></i></a></div></div><button class="lp-mobile-menu-btn" id="mobileMenuBtn"><i data-lucide="menu" size="24"></i></button></div></nav><section class="pricing-hero"><div class="lp-container"><div class="badge">Institutional Grade Infrastructure</div><h1>The Right Plan for Your <span>Scale</span></h1><p>From individual prototypes to global enterprise delivery, we have a plan built for your specific nodal requirements.</p></div></section><section class="lp-section"><div class="lp-container"><div class="pricing-wrapper"><div class="pricing-card"><div style="color: var(--on-surface-muted); margin-bottom: 1rem;"><i data-lucide="zap" size="28"></i></div><h3>Developer Free</h3><p style="font-size: 0.9rem; margin-bottom: 0;">For hobbyists and early-stage prototypes.</p><div class="price-tag">₹0 <small>/forever</small></div><ul><li><i data-lucide="check" size="18"></i> 100MB Asset Storage</li><li><i data-lucide="check" size="18"></i> 10GB Edge Bandwidth</li><li><i data-lucide="check" size="18"></i> Smart WebP Conversion</li><li><i data-lucide="check" size="18"></i> Public API Access</li><li class="disabled"><i data-lucide="x" size="18"></i> Ad-Free XP Viewers</li><li class="disabled"><i data-lucide="x" size="18"></i> Custom i3 Subdomains</li></ul><a href="signup.html" class="btn btn-secondary" style="width: 100%; border-color: var(--outline-variant) !important;">Create Free Account</a></div><div class="pricing-card highlighted"><div class="popular-badge">Most Popular</div><div style="color: var(--primary); margin-bottom: 1rem;"><i data-lucide="rocket" size="28"></i></div><h3>Pro Scale</h3><p style="font-size: 0.9rem; margin-bottom: 0;">For growing apps requiring pure speed.</p><div class="price-tag">₹1,999 <small>/month</small></div><ul><li><i data-lucide="check" size="18"></i> 50GB Ultra-Fast Storage</li><li><i data-lucide="check" size="18"></i> 1TB High-Priority Bandwidth</li><li><i data-lucide="check" size="18"></i> AVIF + HEIF Processing</li><li><i data-lucide="check" size="18"></i><strong>Ad-Free XP Viewer Links</strong></li><li><i data-lucide="check" size="18"></i> Private i3 Subdomains</li><li><i data-lucide="check" size="18"></i> Priority Email Support</li></ul><a href="signup.html" class="btn btn-primary" style="width: 100%;">Upgrade to Pro</a></div><div class="pricing-card"><div style="color: var(--tertiary); margin-bottom: 1rem;"><i data-lucide="shield-check" size="28"></i></div><h3>Enterprise</h3><p style="font-size: 0.9rem; margin-bottom: 0;">For massive systems and total control.</p><div class="price-tag">Custom <small>/usage</small></div><ul><li><i data-lucide="check" size="18"></i> Unlimited Petabyte Storage</li><li><i data-lucide="check" size="18"></i> Multi-CDN Tier 1 Logic</li><li><i data-lucide="check" size="18"></i> Dedicated Success Manager</li><li><i data-lucide="check" size="18"></i> Custom SLA & Legal Trust</li><li><i data-lucide="check" size="18"></i> 24/7 Phone & Slack Support</li></ul><a href="contact.html" class="btn btn-secondary" style="width: 100%; border-color: var(--outline-variant) !important;">Contact Sales</a></div></div><p style="text-align: center; color: var(--on-surface-muted); font-size: 0.95rem;"> Looking for a custom quote? <a href="contact.html" style="color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 4px;">Chat with our infra experts</a>. </p></div></section><footer class="lp-footer"><div class="lp-container"><div class="lp-footer-grid"><div class="lp-footer-brands-col"><a href="index.html" class="lp-logo" style="margin-bottom: 2rem; filter: brightness(0) invert(1);"><img src="assets/logo.png" alt="ImgNodus Logo"><span>ImgNodus</span></a><p>The core image infrastructure for India's digital revolution. Built for global scale, serving lightning-fast assets to millions.</p></div><div class="lp-footer-link-col"><h4>Product</h4><ul class="lp-footer-links"><li><a href="index.html#playground">Playground</a></li><li><a href="docs.html">Documentation</a></li><li><a href="pricing.html">Pricing</a></li></ul></div><div class="lp-footer-link-col"><h4>Legal</h4><ul class="lp-footer-links"><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li><li><a href="refund.html">Refund Policy</a></li></ul></div><div class="lp-footer-link-col"><h4>Reach Us</h4><p style="font-size: 0.85rem; color: #fff; margin-bottom: 0.5rem;">+91 8076108584</p><p style="font-size: 0.75rem; color: rgba(255,255,255,0.4);">Delhi, India</p></div></div><div class="lp-footer-bottom"><p>© 2026 ImgNodus Infrastructure. Part of the Explyra Ecosystem.</p><div class="lp-footer-bottom-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Support</a></div></div></div></footer> <script src="js/main.js"></script> <script src="js/cookie-consent.js"></script> <script>
+        // Lucide is initialized in main.js, but we can call it again just in case
+        lucide.createIcons();
+    </script>
+</body></html>

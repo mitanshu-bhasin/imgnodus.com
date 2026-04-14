@@ -149,6 +149,7 @@
                 </div>
 
                 <a href="index.html" class="lp-nav-item active desktop-only">Home</a>
+                <a href="tools/index.html" class="lp-nav-item desktop-only">Tools</a>
                 <a href="docs.html" class="lp-nav-item desktop-only">Developers</a>
                 <a href="index.html#pricing" class="lp-nav-item desktop-only">Pricing</a>
                 <a href="founders.html" class="lp-nav-item desktop-only">Founders</a>
@@ -743,31 +744,36 @@
 
     <!-- IR AI Widget -->
     <div class="chat-window" id="chatWindow">
-        <div class="chat-header" style="background: #02042b; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-top-left-radius: 16px; border-top-right-radius: 16px;">
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <div style="background: rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-weight: 800; color: #fff; font-size: 1.2rem; font-family: 'Inter Tight', sans-serif;">I</div>
-                <div>
-                    <span style="display: block; font-weight: 700; font-size: 1.1rem; line-height: 1.2; color: #fff; font-family: 'Inter Tight', sans-serif;">IR</span>
-                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; color: #94a3b8; font-weight: 500; line-height: 1.2; margin-top: 4px;">
-                        <span style="display: inline-block; width: 6px; height: 6px; background: #22c55e; border-radius: 50%;"></span> Online
-                    </span>
-                </div>
+        <div class="chat-header">
+            <div class="chat-header-left">
+                <i data-lucide="zap" size="20" style="color: #0d9488;"></i>
+                <span>ImgNodus AI</span>
             </div>
-            <div id="closeChat" style="cursor: pointer; padding: 4px; display: flex; align-items: center; transition: all 0.2s; color: #94a3b8;"><i data-lucide="x" size="20"></i></div>
+            <div class="chat-header-actions">
+                <i data-lucide="headphones" size="18" style="cursor: pointer;" onclick="window.location.href='contact.html'"></i>
+                <i data-lucide="x" size="20" id="closeChat" style="cursor: pointer; color: #64748b;"></i>
+            </div>
         </div>
-        <div class="chat-body" id="chatBody" style="flex: 1; overflow-y: auto; overflow-x: hidden; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; background: #f8fafc; scroll-behavior: smooth;">
+        <div class="chat-body" id="chatBody">
             <!-- Messages render here -->
         </div>
-        <div class="chat-input" style="padding: 1rem; border-top: 1px solid var(--outline-variant); background: #ffffff; display: flex; gap: 0.75rem; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; align-items: center;">
-            <input type="text" id="chatInput" placeholder="Reply to IR..." style="flex: 1; min-height: 48px; border: 1px solid #e2e8f0; background: #f1f5f9; color: #0f172a; border-radius: 8px; padding: 0 1rem; font-size: 0.95rem; font-family: 'Inter Tight', sans-serif; outline: none; transition: 0.2s;">
-            <button class="btn" id="sendBtn" style="border-radius: 8px; min-width: 48px; width: 48px; height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; background: #02042b; color: #fff; border: none; cursor: pointer; transition: background 0.2s;"><i data-lucide="send" size="18"></i></button>
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                <button class="add-btn" id="imageBtn"><i data-lucide="plus" size="20"></i></button>
+                <input type="text" id="chatInput" placeholder="Ask a question...">
+                <button class="send-btn-small" id="sendBtn"><i data-lucide="send" size="18"></i></button>
+            </div>
+            <div id="imagePreviewContainer" style="display: none; padding: 10px; border-top: 1px solid #f1f5f9; display: flex; gap: 10px;">
+                <!-- Preview here -->
+            </div>
         </div>
     </div>
 
     <!-- IR Style Floating Button -->
     <div class="ask-ir-fab" id="askBtn">
-        <span>Ask IR</span>
-        <div class="sparkle-container"><i data-lucide="sparkles" size="16"></i></div>
+        <span>Ask ImgNodus</span>
+        <div class="sparkle-container"><i data-lucide="sparkles" size="16" style="color: #fbbf24;"></i></div>
     </div>
 
     <script src="/js/env-config.js"></script>

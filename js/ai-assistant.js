@@ -11,6 +11,11 @@ const sendBtn = document.getElementById('sendBtn');
 let chatHistory = JSON.parse(localStorage.getItem('imgnodus_chat_history')) || [];
 let isFirstOpen = true;
 
+// Rate Limiting implementation
+const messageTimestamps = [];
+const RATE_LIMIT_COUNT = 3;
+const RATE_LIMIT_WINDOW = 60000; // 1 minute
+
 function scrollToBottom() {
     setTimeout(() => {
         chatBody.scrollTop = chatBody.scrollHeight;
@@ -21,8 +26,13 @@ function initChat() {
     chatBody.innerHTML = '';
     
     if (chatHistory.length > 0) {
-        chatHistory.forEach(msg => {
-            appendMessage(msg.text, msg.isUser, false);
+        chatHistory.forEach((msg, index) => {
+            // If it's the first message and not user, treat as greeting
+            if (index === 0 && !msg.isUser) {
+                renderGreeting(msg.text);
+            } else {
+                appendMessage(msg.text, msg.isUser, false);
+            }
         });
         showFaqOptions();
         scrollToBottom();
@@ -30,19 +40,39 @@ function initChat() {
 }
 initChat();
 
-// Event Delegation for both opening and closing to handle potential Lucide element replacement
+function renderGreeting(text) {
+    const hours = new Date().getHours();
+    let welcome = "Good Morning";
+    if (hours >= 12 && hours < 17) welcome = "Good Afternoon";
+    else if (hours >= 17) welcome = "Good Evening";
+
+    const container = document.createElement('div');
+    container.innerHTML = `
+        <h2 class="greeting-text">${welcome}! 👋</h2>
+        <p class="sub-greeting">${text}</p>
+    `;
+    chatBody.appendChild(container);
+}
+
+// Premium Toggle Logic
 document.addEventListener('click', (e) => {
     // Open/Toggle
     if (e.target.closest('#askBtn')) {
-        const isOpen = chatWindow.style.display === 'flex';
-        chatWindow.style.display = isOpen ? 'none' : 'flex';
+        const isActive = chatWindow.classList.contains('active');
+        if (isActive) {
+            chatWindow.classList.remove('active');
+            setTimeout(() => { chatWindow.style.display = 'none'; }, 800); // Match CSS transition
+        } else {
+            chatWindow.style.display = 'flex';
+            setTimeout(() => { chatWindow.classList.add('active'); }, 10);
+        }
         
-        if (!isOpen && chatHistory.length === 0 && isFirstOpen) {
+        if (!isActive && chatHistory.length === 0 && isFirstOpen) {
             isFirstOpen = false;
             (async () => {
-                const greeting = "Hi, I'm IR. I can help answer queries about image infrastructure and optimize your asset workflows. What can I do for you today?";
-                await typeMessage(greeting, false);
-                chatHistory.push({ text: greeting, isUser: false });
+                const subGreeting = "How can I help you today?";
+                renderGreeting(subGreeting);
+                chatHistory.push({ text: subGreeting, isUser: false });
                 saveHistory();
                 showFaqOptions();
             })();
@@ -51,7 +81,8 @@ document.addEventListener('click', (e) => {
     
     // Close
     if (e.target.closest('#closeChat')) {
-        chatWindow.style.display = 'none';
+        chatWindow.classList.remove('active');
+        setTimeout(() => { chatWindow.style.display = 'none'; }, 800);
     }
 });
 
@@ -59,9 +90,48 @@ function saveHistory() {
     localStorage.setItem('imgnodus_chat_history', JSON.stringify(chatHistory));
 }
 
-async function getGeminiResponse(userMessage) {
+const imageUpload = document.getElementById('imageUpload');
+const imageBtn = document.getElementById('imageBtn');
+const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+
+let pendingImage = null;
+
+// Image Handling
+imageBtn.addEventListener('click', () => imageUpload.click());
+
+imageUpload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            pendingImage = {
+                mime: file.type,
+                data: event.target.result.split(',')[1] // Base64 after comma
+            };
+            showImagePreview(event.target.result);
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function showImagePreview(src) {
+    imagePreviewContainer.style.display = 'flex';
+    imagePreviewContainer.innerHTML = `
+        <div style="position: relative;">
+            <img src="${src}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #eef2f6;">
+            <div id="removeImage" style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid #fff;">&times;</div>
+        </div>
+    `;
+    document.getElementById('removeImage').onclick = () => {
+        pendingImage = null;
+        imagePreviewContainer.style.display = 'none';
+        imageUpload.value = '';
+    };
+}
+
+async function getGeminiResponse(userMessage, imgData = null) {
     const prompt = `
-    You are IR, a highly intelligent AI assistant for "ImgNodus", a high-performance image hosting infrastructure.
+    You are ImgNodus AI, a highly intelligent AI assistant for "ImgNodus", a high-performance image hosting infrastructure.
     
     Product Details:
     - ImgNodus offers: Auto WebP conversion, Global Nodal CDN (200+ edges), Developer-first SDKs, and scalable storage.
@@ -73,12 +143,22 @@ async function getGeminiResponse(userMessage) {
     Provide a helpful, short response. DO NOT include SDK code or code snippets unless the user explicitly asks for them. Keep it conversational.
     `;
 
+    const parts = [{ text: prompt }];
+    if (imgData) {
+        parts.push({
+            inline_data: {
+                mime_type: imgData.mime,
+                data: imgData.data
+            }
+        });
+    }
+
     try {
         const response = await fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }]
+                contents: [{ parts: parts }]
             })
         });
 
@@ -86,7 +166,7 @@ async function getGeminiResponse(userMessage) {
         return data.candidates[0].content.parts[0].text;
     } catch (error) {
         console.error('Gemini Error:', error);
-        return "I'm having trouble connecting to the network. Please try again later.";
+        return "I'm having trouble connecting to the nodal network. Please try again later.";
     }
 }
 
@@ -94,23 +174,28 @@ function formatText(text) {
     return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
 }
 
-function appendMessage(text, isUser = false, save = true) {
+function appendMessage(text, isUser = false, save = true, imgPreviewSrc = null) {
     const msgDiv = document.createElement('div');
     msgDiv.className = `message ${isUser ? 'user' : 'bot'}`;
     
-    if (!isUser) {
-        const textContent = document.createElement('div');
-        textContent.innerHTML = formatText(text);
-        msgDiv.appendChild(textContent);
-    } else {
-        msgDiv.innerHTML = formatText(text);
+    if (imgPreviewSrc) {
+        const img = document.createElement('img');
+        img.src = imgPreviewSrc;
+        img.style.width = '100%';
+        img.style.borderRadius = '8px';
+        img.style.marginBottom = '8px';
+        msgDiv.appendChild(img);
     }
+
+    const textContent = document.createElement('div');
+    textContent.innerHTML = formatText(text);
+    msgDiv.appendChild(textContent);
 
     chatBody.appendChild(msgDiv);
     chatBody.scrollTop = chatBody.scrollHeight;
     
     if (save) {
-        chatHistory.push({ text, isUser });
+        chatHistory.push({ text, isUser, img: imgPreviewSrc });
         saveHistory();
     }
 }
@@ -120,36 +205,84 @@ async function typeMessage(text, isUser = false) {
     msgDiv.className = `message ${isUser ? 'user' : 'bot'}`;
     
     const textContent = document.createElement('div');
-    if (!isUser) {
-        msgDiv.appendChild(textContent);
-    } else {
-        msgDiv.innerHTML = "";
-    }
-    
+    msgDiv.appendChild(textContent);
     chatBody.appendChild(msgDiv);
     
     let currentText = "";
     for (let i = 0; i < text.length; i++) {
         currentText += text[i];
-        if (!isUser) {
-            textContent.innerHTML = formatText(currentText);
-        } else {
-            msgDiv.innerHTML = formatText(currentText);
-        }
+        textContent.innerHTML = formatText(currentText);
         scrollToBottom();
         await new Promise(r => setTimeout(r, 15)); // typing speed
     }
 }
 
+async function handleSendMessage() {
+    const text = chatInput.value.trim();
+    if (!text && !pendingImage) return;
+
+    // Check Rate Limit
+    const now = Date.now();
+    while (messageTimestamps.length > 0 && now - messageTimestamps[0] > RATE_LIMIT_WINDOW) {
+        messageTimestamps.shift();
+    }
+
+    if (messageTimestamps.length >= RATE_LIMIT_COUNT) {
+        const limitMsg = document.createElement('div');
+        limitMsg.className = 'rate-limit-card';
+        limitMsg.innerText = "Please wait, we are processing your request. You are trying again and again. Please wait a minute.";
+        chatBody.appendChild(limitMsg);
+        scrollToBottom();
+        setTimeout(() => { limitMsg.remove(); }, 5000);
+        return;
+    }
+
+    messageTimestamps.push(now);
+
+    const imgPreviewSrc = pendingImage ? `data:${pendingImage.mime};base64,${pendingImage.data}` : null;
+    const currentPendingImg = pendingImage ? { ...pendingImage } : null;
+
+    appendMessage(text || "Image shared", true, true, imgPreviewSrc);
+    
+    chatInput.value = '';
+    pendingImage = null;
+    imagePreviewContainer.style.display = 'none';
+    imageUpload.value = '';
+
+    const existingFaqs = document.querySelector('.faq-container:not(.disabled-faqs)');
+    if (existingFaqs) {
+        existingFaqs.classList.add('disabled-faqs');
+        existingFaqs.style.opacity = '0.5';
+        existingFaqs.style.pointerEvents = 'none';
+    }
+
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'message bot typing-indicator';
+    typingDiv.innerHTML = '<div style="display: flex; gap: 4px;"><span>.</span><span>.</span><span>.</span></div>';
+    chatBody.appendChild(typingDiv);
+    scrollToBottom();
+
+    const botResponse = await getGeminiResponse(text || "Help me with this image", currentPendingImg);
+    chatBody.removeChild(typingDiv);
+    
+    await typeMessage(botResponse, false);
+    chatHistory.push({ text: botResponse, isUser: false });
+    saveHistory();
+    
+    showFaqOptions();
+}
+
 function showFaqOptions() {
-    if (document.querySelector('.faq-container:not(.disabled-faqs)')) return;
+    const oldFaqs = document.querySelectorAll('.disabled-faqs');
+    oldFaqs.forEach(f => f.remove());
+
+    if (document.querySelector('.faq-container')) return;
     
     const faqs = [
         { icon: "cloud-upload", text: "How to Upload Images" },
         { icon: "settings-2", text: "Configure WebP Format" },
         { icon: "credit-card", text: "Pricing & Limits" },
-        { icon: "key", text: "Generate API Keys" },
-        { icon: "message-circle", text: "Other" }
+        { icon: "key", text: "Generate API Keys" }
     ];
     
     const container = document.createElement('div');
@@ -168,35 +301,7 @@ function showFaqOptions() {
     
     chatBody.appendChild(container);
     if(window.lucide) lucide.createIcons();
-    chatBody.scrollTop = chatBody.scrollHeight;
-}
-
-async function handleSendMessage() {
-    const text = chatInput.value.trim();
-    if (!text) return;
-
-    appendMessage(text, true);
-    chatInput.value = '';
-
-    const existingFaqs = document.querySelector('.faq-container:not(.disabled-faqs)');
-    if (existingFaqs) {
-        existingFaqs.classList.add('disabled-faqs');
-    }
-
-    const typingDiv = document.createElement('div');
-    typingDiv.className = 'message bot typing-indicator';
-    typingDiv.innerHTML = '<div><span></span><span></span><span></span></div>';
-    chatBody.appendChild(typingDiv);
-    chatBody.scrollTop = chatBody.scrollHeight;
-
-    const botResponse = await getGeminiResponse(text);
-    chatBody.removeChild(typingDiv);
-    
-    await typeMessage(botResponse, false);
-    chatHistory.push({ text: botResponse, isUser: false });
-    saveHistory();
-    
-    showFaqOptions();
+    scrollToBottom();
 }
 
 sendBtn.addEventListener('click', handleSendMessage);
