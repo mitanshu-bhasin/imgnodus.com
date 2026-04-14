@@ -192,28 +192,32 @@ async function handleSend() {
     await typeConciergeMessage(response);
 }
 
-function showHelpOptions() {
+function showHelpOptions(isStartup = false) {
     const options = [
         { t: "Create API Key", id: "api", practical: true },
         { t: "Upload Image", id: "upload", practical: true },
-        { t: "How to use API in terminal?", id: "q1", practical: false, ans: "To use the API via terminal, use this curl command:\n\n```bash\ncurl -X POST https://api.imgnodus.com/v1/upload \\\n  -H 'X-API-Key: YOUR_KEY' \\\n  -F 'image=@photo.jpg'\n```", copy: "curl -X POST https://api.imgnodus.com/v1/upload -H 'X-API-Key: YOUR_KEY' -F 'image=@photo.jpg'" },
-        { t: "What is institutional hosting?", id: "q2", practical: false, ans: "ImgNodus provides dedicated nodes for high-traffic enterprise image delivery with guaranteed 99.9% uptime." },
-        { t: "How to connect GCP Bucket?", id: "q3", practical: false, ans: "Navigate to 'Connect Storage', enter your Project ID and Bucket name, and run the generated gsutil command in your shell." }
+        { t: "API terminal usage?", id: "q1", practical: false, ans: "To use the API via terminal, use this curl command:\n\n```bash\ncurl -X POST https://api.imgnodus.com/v1/upload \\\n  -H 'X-API-Key: YOUR_KEY' \\\n  -F 'image=@photo.jpg'\n```", copy: "curl -X POST https://api.imgnodus.com/v1/upload -H 'X-API-Key: YOUR_KEY' -F 'image=@photo.jpg'" },
+        { t: "GCP connection help", id: "q3", practical: false, ans: "Navigate to 'Connect Storage', enter your Project ID and Bucket name, and run the generated gsutil command in your shell." }
     ];
     
-    const div = document.createElement('div');
-    div.style.cssText = 'display:flex; flex-direction:column; gap:8px; margin-top:10px;';
+    const container = document.createElement('div');
+    container.className = 'dash-help-options';
+    if (isStartup) container.style.justifyContent = 'center';
 
     options.forEach(opt => {
         const btn = document.createElement('button');
+        btn.className = 'dash-help-chip';
         btn.innerHTML = `<span>${opt.t}</span>${opt.practical ? '<span class="practical-badge">Practical</span>' : ''}`;
-        btn.style.cssText = 'display:flex; align-items:center; padding:10px 14px; border-radius:12px; border:1px solid #eef2f6; background:white; color:#1e293b; font-size:0.85rem; font-weight:600; cursor:pointer; text-align:left;';
         btn.onclick = () => opt.practical ? runWalkthrough(opt.id) : appendConciergeMessage(opt.ans, false, opt.copy);
-        div.appendChild(btn);
+        container.appendChild(btn);
     });
-    dashHelpBody.appendChild(div);
+    
+    dashHelpBody.appendChild(container);
     dashHelpBody.scrollTop = dashHelpBody.scrollHeight;
 }
+
+// Show options on first load
+setTimeout(() => showHelpOptions(true), 1000);
 
 let voiceEnabled = false;
 const toggleVoiceBtn = document.getElementById('toggleVoiceBtn');

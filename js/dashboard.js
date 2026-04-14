@@ -1,10 +1,18 @@
 import { auth, db } from './firebase-config.js';
+
+// Global error handling for easier debugging
+window.onerror = function(msg, url, lineNo, columnNo, error) {
+    console.error('Global Error: ', msg, ' at ', url, ':', lineNo);
+    return false;
+};
 import { onAuthStateChanged, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import {
     doc, onSnapshot, collection, query, orderBy, limit, where,
     setDoc, deleteField, getDocs, addDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { uploadImage, deleteImage } from './uploader.js';
+import { uploadVideo, deleteVideo } from './video-uploader.js';
+import { uploadDoc, deleteDoc as deleteAssetDoc } from './doc-uploader.js';
 
 // ── UI Elements ──
 const storageBar = document.getElementById('storageBar');
@@ -22,6 +30,7 @@ let userApiKeys = [];
 let currentFolder = '';
 let userFolders = [];
 let currentUserData = null;
+let editingKeyIdx = -1;
 
 // ── Navigation ──
 const sidebar = document.querySelector('.sidebar');
@@ -30,49 +39,132 @@ const closeSidebar = document.getElementById('closeSidebar');
 
 if (mobileMenuTab) {
     mobileMenuTab.addEventListener('click', () => {
-        sidebar.classList.add('mobile-active');
+        if (sidebar) sidebar.classList.add('mobile-active');
     });
 }
 
 if (closeSidebar) {
     closeSidebar.addEventListener('click', () => {
-        sidebar.classList.remove('mobile-active');
+        if (sidebar) sidebar.classList.remove('mobile-active');
     });
 }
 
 document.querySelectorAll('[data-section]').forEach(trigger => {
     trigger.addEventListener('click', (e) => {
         e.preventDefault();
-        sidebar.classList.remove('mobile-active'); // Close on navigation
-        switchSection(trigger.getAttribute('data-section'));
+        const section = trigger.getAttribute('data-section');
+        switchSection(section);
     });
 });
 
-function switchSection(sectionId) {
-    document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.toggle('active', item.getAttribute('data-section') === sectionId);
-    });
-    document.querySelectorAll('.dashboard-section').forEach(section => {
-        section.classList.toggle('active', section.id === `section-${sectionId}`);
-    });
-    if (sectionId === 'api-keys') renderApiKeyList();
-    if (sectionId === 'storage') setupBYOSListeners();
-    if (sectionId === 'settings') {
-        const upgradeInSettings = document.getElementById('upgradePlanBtnInSettings');
-        if (upgradeInSettings) upgradeInSettings.onclick = (e) => { e.preventDefault(); if (window.openUpgrade) window.openUpgrade(); };
-    }
-}
+window.addEventListener('hashchange', () => {
+    const section = window.location.hash.slice(1) || 'home';
+    switchSection(section, false);
+});
 
 // ── Auth Check ──
 onAuthStateChanged(auth, (user) => {
     if (!user) {
         window.location.href = 'login.html';
     } else {
-        if (userEmailText) userEmailText.textContent = user.email;
-        setupDashboardListeners(user);
-        setupUploadListeners();
+        if (userEmailText) {
+            userEmailText.textContent = user.email || 'User';
+        }
+        const userNameEl = document.getElementById('userName');
+        if (userNameEl) {
+            userNameEl.textContent = user.displayName || user.email?.split('@')[0] || 'User';
+        }
+        
+        try {
+            setupDashboardListeners(user);
+            setupUploadListeners();
+            setupVideoUploadListeners();
+            setupDocUploadListeners();
+        } catch (initErr) {
+            console.error("Dashboard Init Error:", initErr);
+        }
+
+        // Route to initial section on first load
+        const initialHash = window.location.hash.slice(1);
+        if (initialHash) {
+            switchSection(initialHash, false);
+        } else {
+            switchSection('home', true);
+        }
     }
 });
+
+// Expose globally for easier debugging and external calls
+window.switchSection = switchSection;
+
+function switchSection(sectionId, updateHash = true) {
+    console.log("switchSection called with:", sectionId);
+    try {
+        if (updateHash) {
+            window.location.hash = sectionId;
+        }
+
+        if (sidebar) sidebar.classList.remove('mobile-active');
+
+        // Update nav item active state
+        document.querySelectorAll('.nav-item').forEach(item => {
+            const itemSection = item.getAttribute('data-section');
+            if (itemSection) {
+                item.classList.toggle('active', itemSection === sectionId);
+            }
+        });
+
+        // Toggle visibility of sections
+        const sections = document.querySelectorAll('.dashboard-section');
+        console.log(`Found ${sections.length} dashboard sections.`);
+        
+        let found = false;
+        sections.forEach(section => {
+            const isTarget = section.id === `section-${sectionId}`;
+            section.classList.toggle('active', isTarget);
+            if (isTarget) {
+                found = true;
+                section.style.display = 'block';
+                console.log(`Activated section: ${section.id}`);
+            } else {
+                section.style.display = 'none';
+            }
+        });
+
+        // Default to home if section not found
+        if (!found && sectionId !== 'home') {
+            console.warn(`Section section-${sectionId} not found in DOM.`);
+            switchSection('home');
+            return;
+        }
+
+        // Trigger data loads
+        if (auth.currentUser) {
+            try {
+                if (sectionId === 'videos') loadVideos(auth.currentUser.uid);
+                else if (sectionId === 'docs') loadDashboardDocs(auth.currentUser.uid);
+                else if (sectionId === 'api-keys') renderApiKeyList();
+                else if (sectionId === 'storage') setupBYOSListeners();
+            } catch (loadErr) {
+                console.warn("Section load error:", loadErr);
+            }
+        }
+
+        if (sectionId === 'settings') {
+            const upgradeInSettings = document.getElementById('upgradePlanBtnInSettings');
+            if (upgradeInSettings) {
+                upgradeInSettings.onclick = (e) => {
+                    e.preventDefault();
+                    if (window.openUpgrade) window.openUpgrade();
+                };
+            }
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+    } catch (err) {
+        console.error("Navigation error:", err);
+    }
+}
 
 // ── Upgrade to Pro / WhatsApp ──
 const upgradeBtn = document.getElementById('upgradeBtn');
@@ -99,11 +191,15 @@ function setupDashboardListeners(user) {
         if (!docSnap.exists()) {
             await setDoc(doc(db, "users", user.uid), {
                 email: user.email || '', phoneNumber: user.phoneNumber || '', uid: user.uid,
-                storageUsed: 0, bandwidthUsed: 0,
+                storageUsed: 0, 
+                videoStorageUsed: 0,
+                docStorageUsed: 0,
+                bandwidthUsed: 0, // Images bandwidth (not capped usually)
+                mediaBandwidthUsed: 0, // Video/Docs bandwidth
                 tier: 'free',
                 maxUploadSize: 31457280, // 30MB
                 storageLimit: 524288000, // 500MB
-                bandwidthLimit: 10737418240, // 10GB
+                bandwidthLimit: 2147483648, // 2GB for Media
                 apiKeys: [], folders: ['root'],
                 profileCompleted: false,
                 safetyScore: 100,
@@ -151,24 +247,45 @@ function setupDashboardListeners(user) {
 
         // Setup generic top nav elements
         const userName = data.fullName || 'Developer';
-        if (document.getElementById('userName')) document.getElementById('userName').textContent = userName;
-        if (document.getElementById('topNavAvatar')) document.getElementById('topNavAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
-        document.getElementById('settingsAvatar').src = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
+        const userNameEl = document.getElementById('userName');
+        if (userNameEl) userNameEl.textContent = userName;
+        
+        const userEmailEl = document.getElementById('userEmail');
+        if (userEmailEl) userEmailEl.textContent = user.email || data.email;
+
+        // ── Populate Infrastructure Settings ──
+        const infraWebp = document.getElementById('infraAutoWebp');
+        const infraComp = document.getElementById('infraCompression');
+        const infraCompVal = document.getElementById('infraCompressionVal');
+        const infraNsfw = document.getElementById('infraNsfw');
+
+        if (infraWebp) infraWebp.checked = data.infraAutoWebp !== false;
+        if (infraComp) {
+            infraComp.value = data.infraCompression || 85;
+            if (infraCompVal) infraCompVal.textContent = infraComp.value + '%';
+        }
+        if (infraNsfw) infraNsfw.checked = data.hostingNSFW === true;
+        
+        const topNavAvatar = document.getElementById('topNavAvatar');
+        const settingsAvatar = document.getElementById('settingsAvatar');
+        const avatarUrl = data.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${userName}`;
+        
+        if (topNavAvatar) topNavAvatar.src = avatarUrl;
+        if (settingsAvatar) settingsAvatar.src = avatarUrl;
 
         // Settings page inputs
-        document.getElementById('settingsName').value = data.fullName || '';
-        document.getElementById('settingsDOB').value = data.dob || '';
-        document.getElementById('settingsSource').value = data.source || '';
-        if (document.getElementById('infraAutoWebp')) document.getElementById('infraAutoWebp').checked = data.infraAutoWebp !== false;
-        if (document.getElementById('infraCompression')) {
-            document.getElementById('infraCompression').value = data.infraCompression || 85;
-            document.getElementById('infraCompressionVal').textContent = (data.infraCompression || 85) + '%';
-        }
-
+        const sName = document.getElementById('settingsName');
+        const sDob = document.getElementById('settingsDOB');
+        const sSource = document.getElementById('settingsSource');
+        
+        if (sName) sName.value = data.fullName || '';
+        if (sDob) sDob.value = data.dob || '';
+        if (sSource) sSource.value = data.source || '';
+        
         // Email Verification Badge
         const badge = document.getElementById('emailVerifiedBadge');
-        if (user.email) {
-            document.getElementById('userEmail').textContent = user.email;
+        if (badge && user.email) {
+            if (userEmailEl) userEmailEl.textContent = user.email;
             if (user.emailVerified) {
                 badge.innerHTML = '<span style="color: #22c55e"><i data-lucide="check-circle" size="12"></i> Verified</span>';
             } else {
@@ -380,6 +497,183 @@ async function setupUploadListeners() {
     });
 }
 
+// --- Video Hosting Logic ---
+async function setupVideoUploadListeners() {
+    const vDropZone = document.getElementById('videoDropZone');
+    const vFileInput = document.getElementById('videoFileInput');
+    if (!vDropZone || !vFileInput) return;
+
+    vDropZone.addEventListener('click', () => vFileInput.click());
+    vDropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        vDropZone.style.borderColor = '#a855f7';
+        vDropZone.style.background = 'rgba(168, 85, 247, 0.05)';
+    });
+    vDropZone.addEventListener('dragleave', () => {
+        vDropZone.style.borderColor = '#a855f7';
+        vDropZone.style.background = '';
+    });
+    vDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        vDropZone.style.borderColor = '#a855f7';
+        vDropZone.style.background = '';
+        if (e.dataTransfer.files.length) handleVideoUpload(e.dataTransfer.files[0]);
+    });
+    vFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleVideoUpload(e.target.files[0]);
+        vFileInput.value = '';
+    });
+}
+
+async function handleVideoUpload(file) {
+    const vDropZone = document.getElementById('videoDropZone');
+    const origHTML = vDropZone.innerHTML;
+
+    try {
+        // 1. Initial State
+        vDropZone.innerHTML = `
+            <div style="color: #a855f7; margin-bottom: 1rem;"><i data-lucide="loader" size="48" class="spin"></i></div>
+            <h3>Preparing Stream...</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">${file.name}</p>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+
+        // 2. Perform Upload
+        const result = await uploadVideo(file, (status) => {
+            vDropZone.innerHTML = `
+                <div style="color: #a855f7; margin-bottom: 1rem;"><i data-lucide="upload-cloud" size="48" class="spin"></i></div>
+                <h3>Uploading to Infrastructure...</h3>
+                <p style="font-size: 0.875rem; color: var(--text-muted);">${status.message}</p>
+            `;
+            if (window.lucide) window.lucide.createIcons();
+        });
+
+        // 3. Save to Firestore for indexing
+        await addDoc(collection(db, "users", auth.currentUser.uid, "videos"), {
+            name: result.name,
+            url: result.url,
+            size: result.size,
+            type: result.type,
+            appwriteId: result.appwriteId,
+            uploadedAt: new Date().toISOString()
+        });
+
+        // 4. Update Stats (Track usage)
+        const userRef = doc(db, "users", auth.currentUser.uid);
+        await setDoc(userRef, {
+            videoStorageUsed: (currentUserData.videoStorageUsed || 0) + result.size
+        }, { merge: true });
+
+        vDropZone.innerHTML = `
+            <div style="color: #22c55e; margin-bottom: 1rem;"><i data-lucide="check-circle" size="48"></i></div>
+            <h3>Video Hosted!</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">${result.name} • Optimized for Global Delivery</p>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        setTimeout(() => { vDropZone.innerHTML = origHTML; if (window.lucide) window.lucide.createIcons(); }, 4000);
+
+    } catch (err) {
+        console.error("Video Host Error:", err);
+        vDropZone.innerHTML = origHTML;
+        if (window.lucide) window.lucide.createIcons();
+        window.showToast("Video Host Error: " + err.message, "error");
+    }
+}
+
+function loadVideos(uid) {
+    const q = query(
+        collection(db, "users", uid, "videos"),
+        orderBy("uploadedAt", "desc"),
+        limit(50)
+    );
+
+    onSnapshot(q, (snapshot) => {
+        const videos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderVideos(videos);
+    });
+}
+
+function renderVideos(videos) {
+    const videoList = document.getElementById('videoList');
+    if (!videoList) return;
+
+    if (videos.length === 0) {
+        videoList.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 5rem;">You haven\'t hosted any videos yet.</p>';
+        return;
+    }
+
+    videoList.innerHTML = videos.map(vid => `
+        <div class="file-item">
+            <div class="file-preview" style="background: #1e293b; display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="play-circle" size="32" style="color: #a855f7;"></i>
+            </div>
+            <div class="file-info">
+                <span class="file-name">${vid.name}</span>
+                <span class="file-meta">
+                    ${vid.type.split('/')[1].toUpperCase()} • ${(vid.size / (1024 * 1024)).toFixed(1)} MB • Global VDN Active
+                </span>
+            </div>
+            <div class="action-group">
+                <button class="copy-btn copy-vid-url" data-url="${vid.url}"><i data-lucide="link"></i> Copy Link</button>
+                <button class="copy-btn preview-vid" data-url="${vid.url}" style="background: var(--primary-bg); color: var(--primary);"><i data-lucide="monitor"></i> Preview</button>
+                <button class="copy-btn delete-vid" data-id="${vid.id}" data-appwrite-id="${vid.appwriteId}" data-size="${vid.size}" style="background: #fee2e2; color: #ef4444;"><i data-lucide="trash-2"></i></button>
+            </div>
+        </div>
+    `).join('');
+
+    if (window.lucide) window.lucide.createIcons();
+
+    // Listeners
+    videoList.querySelectorAll('.copy-vid-url').forEach(btn => {
+        btn.onclick = () => {
+            navigator.clipboard.writeText(btn.dataset.url);
+            window.showToast("Video URL copied!");
+        };
+    });
+
+    videoList.querySelectorAll('.preview-vid').forEach(btn => {
+        btn.onclick = () => window.open(btn.dataset.url, '_blank');
+    });
+
+    videoList.querySelectorAll('.delete-vid').forEach(btn => {
+        btn.onclick = async () => {
+             const vidId = btn.dataset.id;
+             const appwriteId = btn.dataset.appwriteId;
+             const size = Number(btn.dataset.size);
+
+             if (!confirm("Permanently delete this video from infrastructure?")) return;
+             
+             const origBtn = btn.innerHTML;
+             btn.innerHTML = '<i data-lucide="loader" class="spin"></i>';
+             btn.disabled = true;
+             if (window.lucide) window.lucide.createIcons();
+
+             try {
+                 // 1. Delete from Appwrite
+                 await deleteVideo(appwriteId);
+
+                 // 2. Delete from Firestore
+                 const { doc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+                 await deleteDoc(doc(db, "users", auth.currentUser.uid, "videos", vidId));
+
+                 // 3. Reclaim Quota
+                 const userRef = doc(db, "users", auth.currentUser.uid);
+                 await setDoc(userRef, {
+                    videoStorageUsed: (currentUserData.videoStorageUsed || 0) - size
+                 }, { merge: true });
+
+                 window.showToast("Video deleted successfully.");
+             } catch (err) {
+                 console.error("Delete Error:", err);
+                 window.showToast("Delete failed: " + err.message, "error");
+                 btn.innerHTML = origBtn;
+                 btn.disabled = false;
+                 if (window.lucide) window.lucide.createIcons();
+             }
+        };
+    });
+}
+
 async function handleUpload(file) {
     const dropZone = document.getElementById('dropZone');
 
@@ -515,27 +809,33 @@ function updateStatsUI(data) {
     }
 
     const sLimit = data.storageLimit || 524288000;
-    const bLimit = data.bandwidthLimit || 10737418240;
+    const mediaLimit = 524288000; // 500MB for Media
+    const bLimit = 2147483648; // 2GB for Media Bandwidth
 
     const sp = ((data.storageUsed || 0) / sLimit) * 100;
-    const bp = ((data.bandwidthUsed || 0) / bLimit) * 100;
+    const mp = (((data.videoStorageUsed || 0) + (data.docStorageUsed || 0)) / mediaLimit) * 100;
+    const bp = ((data.mediaBandwidthUsed || 0) / bLimit) * 100;
 
-    if (storageBar) storageBar.style.width = `${Math.min(sp, 100)}%`;
-    if (bandwidthBar) bandwidthBar.style.width = `100%`;
+    // Bar Updates
+    const storageBarEl = document.getElementById('storageBar');
+    const mediaStorageBarEl = document.getElementById('mediaStorageBar');
+    const bandwidthBarEl = document.getElementById('bandwidthBar');
 
-    if (storageUsedText) storageUsedText.textContent = ((data.storageUsed || 0) / (1024 * 1024)).toFixed(2);
-    if (bandwidthUsedText) bandwidthUsedText.textContent = "Unlimited";
+    if (storageBarEl) storageBarEl.style.width = `${Math.min(sp, 100)}%`;
+    if (mediaStorageBarEl) mediaStorageBarEl.style.width = `${Math.min(mp, 100)}%`;
+    if (bandwidthBarEl) bandwidthBarEl.style.width = `${Math.min(bp, 100)}%`;
 
-    // Limits
-    const slt = document.getElementById('storageLimitText');
-    const blt = document.getElementById('bandwidthLimitText');
-    if (slt) slt.textContent = (sLimit / (1024 * 1024)).toFixed(0);
-    if (blt) blt.textContent = "∞";
+    // Text Updates
+    const storageUsedTextEl = document.getElementById('storageUsedText');
+    const mediaStorageUsedTextEl = document.getElementById('mediaStorageUsedText');
+    const bandwidthUsedTextEl = document.getElementById('bandwidthUsedText');
 
-    const spe = document.getElementById('storagePercent');
-    const bpe = document.getElementById('bandwidthPercent');
-    if (spe) spe.textContent = Math.round(sp);
-    if (bpe) bpe.textContent = "100";
+    if (storageUsedTextEl) storageUsedTextEl.textContent = ((data.storageUsed || 0) / (1024 * 1024)).toFixed(1);
+    if (mediaStorageUsedTextEl) mediaStorageUsedTextEl.textContent = (((data.videoStorageUsed || 0) + (data.docStorageUsed || 0)) / (1024 * 1024)).toFixed(1);
+    if (bandwidthUsedTextEl) {
+        const valueGB = (data.mediaBandwidthUsed || 0) / (1024 * 1024 * 1024);
+        bandwidthUsedTextEl.textContent = valueGB.toFixed(1);
+    }
 
     // Tier Display
     const tierBadge = document.getElementById('emailVerifiedBadge');
@@ -545,38 +845,28 @@ function updateStatsUI(data) {
         tierBadge.style.color = tier === 'FREE' ? '#3395ff' : tier === 'PRO' ? '#7c3aed' : '#f59e0b';
     }
 
-    // New Pro logic
+    // UI visibility items (Upgrade buttons)
     const isPro = data.tier === 'pro';
-    const upgradeBtns = [
-        document.getElementById('upgradeBtn'),
-        document.getElementById('upgradePlanBtn'),
-        document.getElementById('upgradePlanBtnInSettings')
-    ];
-
-    upgradeBtns.forEach(btn => {
+    document.querySelectorAll('#upgradeBtn, #upgradePlanBtn, #upgradePlanBtnInSettings').forEach(btn => {
         if (btn) btn.style.display = isPro ? 'none' : 'flex';
     });
 
     const planTierBadge = document.getElementById('planTierBadge');
-    const proExpiryElement = document.getElementById('proExpiryDate');
-    const planDescription = document.getElementById('planDescription');
-
     if (planTierBadge) {
         planTierBadge.textContent = isPro ? 'Pro Plan Active' : 'Free Plan';
         planTierBadge.style.background = isPro ? 'rgba(124, 58, 237, 0.1)' : 'rgba(37, 99, 235, 0.1)';
         planTierBadge.style.color = isPro ? '#7c3aed' : '#2563eb';
     }
 
-    if (proExpiryElement && isPro && data.proExpiry) {
-        proExpiryElement.style.display = 'inline-block';
+    if (isPro && data.proExpiry && document.getElementById('proExpiryDate')) {
         const date = new Date(data.proExpiry);
-        proExpiryElement.innerHTML = `Expires on: <b>${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</b>`;
+        document.getElementById('proExpiryDate').innerHTML = `Expires: <b>${date.toLocaleDateString()}</b>`;
     }
 
-    if (planDescription) {
-        planDescription.textContent = isPro
-            ? 'You have unlimited storage and worldwide CDN delivery active.'
-            : 'You are currently on the free trial with 500MB storage.';
+    if (document.getElementById('planDescription')) {
+        document.getElementById('planDescription').textContent = isPro
+            ? 'Unlimited images storage & Worldwide CDN delivery enabled.'
+            : 'You are on the standard trial with 500MB free storage.';
     }
 }
 
@@ -791,15 +1081,21 @@ function renderApiKeyList() {
     }
     apiKeyListContainer.innerHTML = userApiKeys.map((k, i) => `
         <tr style="border-bottom: 1px solid var(--border);">
-            <td style="padding: 1rem; font-weight: 600;">${k.label}</td>
+            <td style="padding: 1rem; font-weight: 600;">
+                <div>${k.label}</div>
+                <div style="font-size: 0.7rem; color: var(--on-surface-variant); font-weight: 400; margin-top: 0.25rem;">
+                    ${k.allowedDomains ? `<i data-lucide="globe" size="10"></i> ${k.allowedDomains.substring(0, 20)}...` : '<i data-lucide="unlock" size="10"></i> Public'}
+                </div>
+            </td>
             <td style="padding: 1rem; font-family: monospace;">
                 <span id="key-${i}">••••••••••••••••</span>
                 <button class="copy-btn reveal-key-btn" data-idx="${i}" data-keyval="${k.key}" style="margin-left: 0.5rem; font-size: 0.7rem; display: inline-flex;">Reveal</button>
             </td>
             <td style="padding: 1rem;"><span class="status-badge ${k.status}">${k.status.toUpperCase()}</span></td>
             <td style="padding: 1rem;">${new Date(k.createdAt).toLocaleDateString()}</td>
-            <td style="padding: 1rem;">—</td>
+            <td style="padding: 1rem;">${k.expiresAt ? new Date(k.expiresAt).toLocaleDateString() : '—'}</td>
             <td style="padding: 1rem; text-align: right; display: flex; gap: 0.5rem; justify-content: flex-end;">
+                ${k.status === 'active' ? `<button class="edit-key-btn" data-idx="${i}" style="background: none; border: none; cursor: pointer; color: var(--primary); padding: 4px;"><i data-lucide="edit-2" size="16"></i></button>` : ''}
                 ${k.status === 'active' ? `<button class="view-snippets-btn" data-key="${k.key}" style="background: var(--surface-alt); padding: 0.25rem 0.75rem; border-radius: 4px; border: 1px solid var(--outline); cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--on-surface);">Snippets</button>` : ''}
                 ${k.status === 'active' ? `<button class="revoke-key-btn" data-idx="${i}" style="color: #ef4444; border: none; background: none; cursor: pointer; font-weight: 600;">Revoke</button>` : '<span style="color: var(--text-muted);">Revoked</span>'}
             </td>
@@ -828,6 +1124,30 @@ function renderApiKeyList() {
             openSnippetsModal(btn.dataset.key);
         });
     });
+
+    apiKeyListContainer.querySelectorAll('.edit-key-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            const keyData = userApiKeys[idx];
+            editingKeyIdx = idx;
+
+            document.getElementById('keyLabelInput').value = keyData.label || '';
+            document.getElementById('keyAllowedDomains').value = keyData.allowedDomains || '';
+            document.getElementById('keyAllowedIPs').value = keyData.allowedIPs || '';
+            if (keyData.expiresAt) {
+                const diff = Math.ceil((keyData.expiresAt - Date.now()) / (1000 * 60 * 60 * 24));
+                document.getElementById('keyExpiryInput').value = diff > 0 ? diff : '';
+            } else {
+                document.getElementById('keyExpiryInput').value = '';
+            }
+
+            keyModal.querySelector('h3').textContent = 'Edit API Key';
+            confirmKeyBtn.textContent = 'Save Changes';
+            keyModal.style.display = 'flex';
+        });
+    });
+
+    if (window.lucide) window.lucide.createIcons();
 }
 
 // ── Snippets Modal ──
@@ -908,8 +1228,13 @@ document.getElementById('openModalBtn')?.addEventListener('click', () => {
         return;
     }
 
+    editingKeyIdx = -1;
+    keyModal.querySelector('h3').textContent = 'New API Key';
+    confirmKeyBtn.textContent = 'Generate Key';
     keyModal.style.display = 'flex';
     keyLabelInput.value = '';
+    document.getElementById('keyAllowedDomains').value = '';
+    document.getElementById('keyAllowedIPs').value = '';
     if (keyExpiryInput) keyExpiryInput.value = '';
     keyLabelInput.focus();
 });
@@ -919,17 +1244,43 @@ keyModal?.addEventListener('click', (e) => { if (e.target === keyModal) keyModal
 confirmKeyBtn?.addEventListener('click', async () => {
     const label = keyLabelInput.value.trim() || 'New Key';
     const expiryDays = keyExpiryInput ? parseInt(keyExpiryInput.value) : 0;
-    const newKey = 'IR_KEY_' + (Math.random().toString(36).substr(2, 16) + Math.random().toString(36).substr(2, 16)).toUpperCase();
-
-    let expiresAtTime = null;
-    if (expiryDays > 0) {
-        expiresAtTime = Date.now() + (expiryDays * 24 * 60 * 60 * 1000);
-    }
+    const allowedDomains = document.getElementById('keyAllowedDomains').value.trim();
+    const allowedIPs = document.getElementById('keyAllowedIPs').value.trim();
 
     confirmKeyBtn.disabled = true;
-    confirmKeyBtn.textContent = 'Generating...';
+    confirmKeyBtn.textContent = editingKeyIdx >= 0 ? 'Saving...' : 'Generating...';
+
     try {
-        const latestKeys = [...userApiKeys, { key: newKey, label, createdAt: Date.now(), status: 'active', expiresAt: expiresAtTime }];
+        let expiresAtTime = null;
+        if (expiryDays > 0) {
+            expiresAtTime = Date.now() + (expiryDays * 24 * 60 * 60 * 1000);
+        }
+
+        let latestKeys = [...userApiKeys];
+
+        if (editingKeyIdx >= 0) {
+            // Update Existing
+            latestKeys[editingKeyIdx] = {
+                ...latestKeys[editingKeyIdx],
+                label,
+                expiresAt: expiresAtTime,
+                allowedDomains,
+                allowedIPs
+            };
+        } else {
+            // Create New
+            const newKey = 'IR_KEY_' + (Math.random().toString(36).substr(2, 16) + Math.random().toString(36).substr(2, 16)).toUpperCase();
+            latestKeys.push({
+                key: newKey,
+                label,
+                createdAt: Date.now(),
+                status: 'active',
+                expiresAt: expiresAtTime,
+                allowedDomains,
+                allowedIPs
+            });
+        }
+
         await setDoc(doc(db, "users", auth.currentUser.uid), { apiKeys: latestKeys }, { merge: true });
         keyModal.style.display = 'none';
         userApiKeys = latestKeys;
@@ -1037,7 +1388,8 @@ document.getElementById('settingsInfraForm')?.addEventListener('submit', async (
     try {
         await setDoc(doc(db, "users", auth.currentUser.uid), {
             infraAutoWebp: document.getElementById('infraAutoWebp').checked,
-            infraCompression: parseInt(document.getElementById('infraCompression').value)
+            infraCompression: parseInt(document.getElementById('infraCompression').value),
+            hostingNSFW: document.getElementById('infraNsfw').checked
         }, { merge: true });
 
         setTimeout(() => {
@@ -1320,4 +1672,138 @@ document.addEventListener('DOMContentLoaded', () => {
 // Since dashboard.js is an ES module, we should also manually attach it if DOM was ready
 if (document.readyState === 'complete' || document.readyState === 'interactive') {
     document.getElementById('buyCryptoBtn')?.addEventListener('click', startCryptoPayment);
+}
+// ── Document Uploading ──
+function setupDocUploadListeners() {
+    const input = document.getElementById('docUploadInput');
+    if (!input) return;
+
+    input.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files);
+        if (files.length === 0) return;
+
+        for (const file of files) {
+            try {
+                window.showToast(`Uploading ${file.name}...`, 'success');
+                const asset = await uploadDoc(file);
+                
+                // Add to user documents
+                const docRef = collection(db, "users", auth.currentUser.uid, "documents");
+                await addDoc(docRef, {
+                    ...asset,
+                    uploadedAt: new Date().toISOString()
+                });
+
+                window.showToast(`Document uploaded successfully: ${file.name}`, 'success');
+
+                // Update usage tracking
+                const userRef = doc(db, "users", auth.currentUser.uid);
+                await setDoc(userRef, {
+                    docStorageUsed: (currentUserData.docStorageUsed || 0) + file.size
+                }, { merge: true });
+
+                loadDashboardDocs(auth.currentUser.uid);
+            } catch (err) {
+                window.showToast(`Error: ${err.message}`);
+            }
+        }
+    });
+}
+
+/**
+ * Loads and renders documents in the dashboard
+ */
+async function loadDashboardDocs(uid) {
+    const docList = document.getElementById('docList');
+    if (!docList) return;
+
+    try {
+        const q = query(collection(db, "users", uid, "documents"), orderBy("uploadedAt", "desc"));
+        const snap = await getDocs(q);
+        
+        if (snap.empty) {
+            docList.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1; text-align: center; padding: 4rem 2rem;">
+                    <div style="width: 64px; height: 64px; background: var(--surface-alt); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                        <i data-lucide="file-text" size="32" style="color: var(--on-surface-variant);"></i>
+                    </div>
+                    <p style="color: var(--on-surface-variant); font-weight: 500;">No documents found. Start by uploading one!</p>
+                </div>`;
+            if (window.lucide) window.lucide.createIcons();
+            return;
+        }
+
+        docList.innerHTML = '';
+        snap.forEach(docSnap => {
+            const data = docSnap.data();
+            const card = document.createElement('div');
+            card.className = 'asset-card';
+            card.style.cssText = 'padding: 1.25rem; background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 12px; display: flex; flex-direction: column; gap: 0.75rem;';
+            
+            card.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="width: 40px; height: 40px; border-radius: 8px; background: var(--surface-alt); display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                        <i data-lucide="file-text"></i>
+                    </div>
+                    <button class="delete-doc-btn" data-id="${docSnap.id}" data-file-id="${data.appwriteId || ''}" data-size="${data.size || 0}" style="background:none; border:none; color:#ef4444; cursor:pointer; padding:4px;">
+                        <i data-lucide="trash-2" size="16"></i>
+                    </button>
+                </div>
+                <div style="font-weight: 700; color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem;">${data.name}</div>
+                <div style="font-size: 0.8rem; color: var(--on-surface-variant);">${(data.size / 1024 / 1024).toFixed(2)} MB • ${data.type.split('/').pop().toUpperCase()}</div>
+                <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
+                    <a href="${data.url}" target="_blank" class="btn btn-primary" style="flex:1; font-size: 0.8rem; padding: 0.5rem; justify-content: center;">
+                        <i data-lucide="external-link" size="14"></i> View
+                    </a>
+                    <button class="copy-link-btn btn" data-url="${data.url}" style="padding: 0.5rem; border: 1px solid var(--outline-variant);">
+                        <i data-lucide="copy" size="14"></i>
+                    </button>
+                </div>
+            `;
+            docList.appendChild(card);
+        });
+
+        // Add Listeners
+        docList.querySelectorAll('.delete-doc-btn').forEach(btn => {
+            btn.onclick = async () => {
+                if (confirm('Delete this document forever?')) {
+                    try {
+                        const id = btn.dataset.id;
+                        const fileId = btn.dataset.fileId;
+                        const size = Number(btn.dataset.size);
+
+                        if (fileId) await deleteAssetDoc(fileId);
+                        await deleteDoc(doc(db, "users", uid, "documents", id));
+                        
+                        // Reclaim Quota
+                        const userRef = doc(db, "users", uid);
+                        await setDoc(userRef, {
+                            docStorageUsed: Math.max(0, (currentUserData.docStorageUsed || 0) - size)
+                        }, { merge: true });
+
+                        loadDashboardDocs(uid);
+                        window.showToast('Document deleted.', 'success');
+                    } catch (e) {
+                        window.showToast("Error: " + e.message);
+                    }
+                }
+            };
+        });
+
+        docList.querySelectorAll('.copy-link-btn').forEach(btn => {
+            btn.onclick = () => {
+                navigator.clipboard.writeText(btn.dataset.url).then(() => {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '<i data-lucide="check" size="14"></i>';
+                    setTimeout(() => { btn.innerHTML = orig; if (window.lucide) window.lucide.createIcons(); }, 2000);
+                    if (window.lucide) window.lucide.createIcons();
+                });
+            };
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+    } catch (e) {
+        console.error(e);
+        window.showToast("Failed to load documents.");
+    }
 }

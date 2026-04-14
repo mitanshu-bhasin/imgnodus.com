@@ -1,12 +1,13 @@
 .dashboard {
     display: flex;
-    min-height: 100vh;
+    height: 100vh;
     background-color: var(--surface-dim);
+    overflow: hidden;
 }
 
 .sidebar {
     width: 280px;
-    background: var(--surface-dark);
+    background: #00011c;
     color: white;
     padding: 2.5rem 1.5rem;
     display: flex;
@@ -14,55 +15,84 @@
     height: 100vh;
     position: sticky;
     top: 0;
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.04);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
+    overflow: hidden; /* Prevent sidebar itself from scrolling */
+}
+
+.sidebar-scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+    padding-right: 4px;
 }
 
 [data-theme="dark"] .sidebar {
-    background: #000000;
+    background: #00010c;
 }
 
 .sidebar .logo {
     display: flex;
+    flex-direction: column;
+    padding-left: 0.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.logo-main {
+    display: flex;
     align-items: center;
     gap: 0.75rem;
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 800;
+    color: white;
     text-decoration: none;
     letter-spacing: -0.02em;
-    padding-left: 0.5rem;
+}
+
+.logo-main img {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+}
+
+.logo-sub {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #6366f1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: -0.25rem;
+    padding-left: 2.75rem; /* Adjusted for smaller icon/text */
+    opacity: 0.9;
 }
 
 .sidebar-nav {
-    margin-top: 3.5rem;
     flex: 1;
 }
 
 .nav-item {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
+    gap: 1.25rem;
+    padding: 1.1rem 1.5rem;
     color: #94a3b8;
     text-decoration: none;
     border-radius: 12px;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
     font-weight: 600;
-    font-size: 0.95rem;
-    height: auto;
-    /* Fixes index.css inheritance bug */
-    transition: all 0.2s;
+    font-size: 1rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.nav-item:hover,
-.nav-item.active {
+.nav-item:hover, .nav-item.active {
     background: rgba(37, 99, 235, 0.15);
     color: #60a5fa;
 }
 
 .nav-item.active {
-    background: var(--primary);
-    color: white;
+    background: var(--primary) !important;
+    color: white !important;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
@@ -70,6 +100,27 @@
     flex: 1;
     padding: 2.5rem 3.5rem;
     overflow-y: auto;
+}
+
+.dashboard-section {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.dashboard-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .top-bar {
@@ -119,9 +170,17 @@
     animation: pulse 2s infinite;
 }
 
-.status-online { background: #22c55e; }
-.status-warning { background: #f59e0b; }
-.status-offline { background: #ef4444; }
+.status-online {
+    background: #22c55e;
+}
+
+.status-warning {
+    background: #f59e0b;
+}
+
+.status-offline {
+    background: #ef4444;
+}
 
 .health-info {
     display: flex;
@@ -143,8 +202,15 @@
 }
 
 @keyframes pulse {
-    0% { transform: scale(1); opacity: 0.4; }
-    100% { transform: scale(2.5); opacity: 0; }
+    0% {
+        transform: scale(1);
+        opacity: 0.4;
+    }
+
+    100% {
+        transform: scale(2.5);
+        opacity: 0;
+    }
 }
 
 .user-profile {
@@ -603,7 +669,8 @@ td {
 
     .top-bar p {
         font-size: 0.75rem;
-        display: none; /* Hide subtitle on mobile for space */
+        display: none;
+        /* Hide subtitle on mobile for space */
     }
 
     .user-profile {
@@ -612,8 +679,10 @@ td {
         max-width: fit-content;
     }
 
-    .user-profile #userEmail, .user-profile #emailVerifiedBadge {
-        display: none; /* Hide text metadata to prevent overlap */
+    .user-profile #userEmail,
+    .user-profile #emailVerifiedBadge {
+        display: none;
+        /* Hide text metadata to prevent overlap */
     }
 
     .user-profile img {
@@ -948,8 +1017,15 @@ td {
 }
 
 @keyframes slideDownIn {
-    from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .dashboard-banner.danger {
@@ -970,8 +1046,13 @@ td {
     height: 24px;
 }
 
-.dashboard-banner.danger i { color: #e11d48; }
-.dashboard-banner.warning i { color: #f59e0b; }
+.dashboard-banner.danger i {
+    color: #e11d48;
+}
+
+.dashboard-banner.warning i {
+    color: #f59e0b;
+}
 
 .banner-content h4 {
     margin: 0 0 0.25rem 0;

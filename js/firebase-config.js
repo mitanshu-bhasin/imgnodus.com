@@ -4,7 +4,7 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase
 import { getStorage } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
 
-const env = window.env || {};
+const env = window._env_ || window.env || {};
 
 const firebaseConfig = {
   apiKey: env.FIREBASE_API_KEY || "AIzaSyDadazHFf525KrsOoQWUP5yJ7q7uxyf3lw",

@@ -3,11 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Documentation | ImgNodus API</title>
+    <title>Documentation | ImgNodus - API Reference & Integration Guides</title>
+    <meta name="description" content="Explore ImgNodus technical documentation. Detailed guides on image transformation APIs, React/Next.js integrations, and global CDN delivery optimization.">
+    <meta name="keywords" content="image API documentation, ImgNodus docs, image transformation guide, React image component documentation, image infrastructure integration">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="apple-touch-icon" href="assets/logo.png">
+
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/docs.css">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <meta name="keywords" content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
 </head>
 <body>
     <div class="lp-mobile-overlay" id="mobileOverlay"></div>
@@ -168,6 +175,11 @@
             <a href="#list" class="docs-nav-link">List Assets</a>
             <a href="#delete" class="docs-nav-link">Delete Asset</a>
 
+            <h5>Video VDN</h5>
+            <a href="#vid-intro" class="docs-nav-link">Introduction</a>
+            <a href="#vid-upload" class="docs-nav-link">Video Upload</a>
+            <a href="#vid-delivery" class="docs-nav-link">Dynamic Delivery</a>
+
             <h5>Optimization</h5>
             <a href="#webp" class="docs-nav-link">Auto WebP</a>
             <a href="#resize" class="docs-nav-link">On-the-fly Resize</a>
@@ -268,6 +280,43 @@ const data = await res.json();</code></pre>
     method: 'DELETE',
     headers: { 'Authorization': 'Bearer YOUR_KEY' }
 });</code></pre>
+            </section>
+
+            <section id="vid-intro" class="doc-section">
+                <div class="vdn-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.8rem; background: rgba(168, 85, 247, 0.1); color: #a855f7; border-radius: 99px; font-size: 0.75rem; font-weight: 700; margin-bottom: 1.5rem;">
+                    <i data-lucide="zap"></i> VIDEO VDN v1.0 ACTIVE
+                </div>
+                <h2>Video Infrastructure</h2>
+                <p>The ImgNodus Video VDN (Video Delivery Network) is a specialized engine for high-bandwidth assets. Unlike the Image API, it uses the <strong>Appwrite NYC Storage</strong> cluster paired with <strong>Cloudflare Workers</strong> for global edge delivery.</p>
+                <div class="doc-alert info" style="border-left-color: #a855f7;">
+                    <i data-lucide="info" style="color: #a855f7;"></i>
+                    <div>
+                        <strong>Key Difference:</strong> Video endpoints are located on a separate high-bandwidth cluster in the US-East (New York) region to support streaming and 500MB+ files.
+                    </div>
+                </div>
+            </section>
+
+            <section id="vid-upload" class="doc-section">
+                <h3>Video Upload</h3>
+                <p><span class="endpoint-tag method-post" style="background: #a855f7;">POST</span> <code>https://nyc.cloud.appwrite.io/.../files</code></p>
+                <p>Videos must be uploaded directly to the NYC storage bucket using your Appwrite Project ID and Secret API key from the dashboard.</p>
+                <div class="code-header" style="background: #1e1b4b;"><span>Video Stream (cURL)</span><button class="copy-btn-docs" onclick="copyCode(this)">Copy</button></div>
+                <pre><code>curl -X POST https://nyc.cloud.appwrite.io/v1/storage/buckets/69de2e01002d45c83374/files \
+     -H "X-Appwrite-Project: [PROJECT_ID]" \
+     -H "X-Appwrite-Key: [API_KEY]" \
+     -F "file=@my-video.mp4"</code></pre>
+            </section>
+
+            <section id="vid-delivery" class="doc-section">
+                <h3>Dynamic VDN Delivery</h3>
+                <p>Always deliver video assets through our VDN proxy to benefit from aggressive edge caching and optimized peering.</p>
+                <div class="doc-card" style="border-left: 4px solid #a855f7;">
+                    <i data-lucide="globe" class="card-icon" style="color: #a855f7;" size="24"></i>
+                    <div>
+                        <p>Standard VDN Format:</p>
+                        <code>https://video.imgnodus.com/v1/view/69de2e01002d45c83374/{asset_id}</code>
+                    </div>
+                </div>
             </section>
 
             <section id="webp" class="doc-section">

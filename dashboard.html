@@ -4,7 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | ImgNodus</title>
+    <title>Console Dashboard | ImgNodus - Manage Your Image Infrastructure</title>
+    <meta name="description" content="Access your ImgNodus console to manage your image assets, API keys, and cloud storage integrations. Monitor real-time performance and CDN delivery.">
+    <meta name="keywords" content="image dashboard, developer console, manage CDN, image hosting, API keys, GCP storage integration, ImgNodus console">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="apple-touch-icon" href="assets/logo.png">
+
     <script>
         (function () {
             const t = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -13,12 +21,10 @@
     </script>
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/dashboard.css">
-    <link rel="stylesheet" href="css/dashboard-assistant.css">
+    <link rel="stylesheet" href="css/cookie-consent.css">
+    <script src="js/env-config.js"></script>
     <script src="js/main.js" defer></script>
-    <script src="/js/env-config.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <meta name="keywords"
-        content="image infrastructure, CDN, WebP conversion, AI image optimization, image hosting, developer image API, React image component, real-time image scaling, secure image delivery, ImgNodus">
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 
@@ -26,36 +32,40 @@
     <div class="dashboard">
         <!-- Sidebar -->
         <aside class="sidebar">
-            <div style="display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 2rem;">
-                <a href="index.html"
-                    style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: white;">
-                    <img src="assets/logo.png" alt="ImgNodus Logo" style="height: 32px;">
-                    <span style="font-weight: 800; font-size: 1.2rem;">ImgNodus</span>
-                </a>
-                <a href="https://explyra.me" target="_blank"
-                    style="font-size: 0.6rem; color: #4d8eff; font-weight: 700; text-decoration: none; padding-left: 2.75rem; letter-spacing: 0.05em;">BY
-                    EXPLYRA</a>
+            <div class="logo">
+                <div class="logo-main">
+                    <img src="assets/logo.png" alt="ImgNodus Logo">
+                    <span>ImgNodus</span>
+                </div>
+                <div class="logo-sub">BY EXPLYRA</div>
             </div>
 
-            <nav class="sidebar-nav">
-                <a href="#" class="nav-item active" data-section="home"><i data-lucide="layout-dashboard"></i>
-                    Dashboard</a>
-                <a href="#" class="nav-item" data-section="images"><i data-lucide="image"></i> My Images</a>
-                <a href="#" class="nav-item" data-section="api-keys"><i data-lucide="key"></i> API Keys</a>
-                <a href="#" class="nav-item" data-section="storage"><i data-lucide="database"></i> Connect Storage</a>
-                <a href="#" class="nav-item" data-section="settings"><i data-lucide="settings"></i> Settings</a>
-                <a href="reports.html" class="nav-item" style="color: #ef4444;"><i data-lucide="shield-alert"></i>
-                    Report Abuse</a>
-            </nav>
+            <div class="sidebar-scroll-content">
+                <nav class="sidebar-nav">
+                    <a href="#home" class="nav-item active" data-section="home"><i data-lucide="layout-dashboard"></i>
+                        Dashboard</a>
+                    <a href="#images" class="nav-item" data-section="images"><i data-lucide="image"></i> My Images</a>
+                    <a href="#videos" class="nav-item" data-section="videos"><i data-lucide="video"></i> Video Hosting</a>
+                    <a href="#docs" class="nav-item" data-section="docs"><i data-lucide="file-text"></i>
+                        Documents</a>
+                    <a href="#api-keys" class="nav-item" data-section="api-keys"><i data-lucide="key"></i> API Keys</a>
+                    <a href="#storage" class="nav-item" data-section="storage"><i data-lucide="database"></i> Connect
+                        Storage</a>
+                    <a href="#settings" class="nav-item" data-section="settings"><i data-lucide="settings"></i> Settings</a>
+                    <a href="reports.html" class="nav-item" style="color: #ef4444; margin-top: 1rem;"><i
+                            data-lucide="alert-circle"></i>
+                        Report Abuse</a>
+                </nav>
 
-            <div style="margin-top: auto;">
-                <button id="logoutBtn" class="nav-item"
-                    style="background: transparent; border: none; width: 100%; cursor: pointer;">
-                    <i data-lucide="log-out"></i> Logout
-                </button>
+                <div style="margin-top: auto; display: flex; flex-direction: column; gap: 0.25rem;">
+                    <button id="logoutBtn" class="nav-item"
+                        style="background: transparent; border: none; width: 100%; cursor: pointer;">
+                        <i data-lucide="log-out"></i> Logout
+                    </button>
+                </div>
             </div>
             <button id="closeSidebar" class="mobile-only-btn"
-                style="position: absolute; right: 1rem; top: 1rem; color: white; background: transparent; border: none;"><i
+                style="position: absolute; right: 1rem; top: 1rem; color: var(--on-surface); background: transparent; border: none;"><i
                     data-lucide="x" size="24"></i></button>
         </aside>
 
@@ -75,21 +85,16 @@
                         <p>Here's what's happening with your images today.</p>
                     </div>
                 </div>
-                <div class="user-profile">
-                    <button onclick="toggleTheme()" class="btn-icon"
-                        style="background: var(--surface-alt); border: 1px solid var(--outline-variant); padding: 0.5rem; border-radius: 8px; cursor: pointer; color: var(--on-surface);">
-                        <i data-lucide="moon" class="theme-toggle-icon" size="20"></i>
+                <div class="user-profile" style="background: transparent; border: none; box-shadow: none; gap: 1rem;">
+                    <button onclick="toggleTheme()" class="btn-icon" style="width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--outline-variant); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <i data-lucide="moon" class="theme-toggle-icon" style="color: var(--on-surface);"></i>
                     </button>
-                    <a href="#" id="upgradeBtn" class="btn btn-primary"
-                        style="padding: 0.5rem 1rem; font-size: 0.85rem; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">Upgrade
-                        to Pro</a>
-                    <div style="text-align: right;">
-                        <div id="userEmail" style="font-weight: 600; font-size: 0.875rem;">loading...</div>
-                        <div style="font-size: 0.75rem; color: #3395ff;" id="emailVerifiedBadge">Free Plan</div>
+                    <a href="#" id="upgradeBtn" class="btn btn-primary" style="border-radius: 12px; font-size: 0.9rem; padding: 0.65rem 1.5rem; font-weight: 700;">Upgrade to Pro</a>
+                    <div style="text-align: right; margin-left: 0.5rem;">
+                        <div id="userEmail" style="font-weight: 700; font-size: 0.95rem;">Welcome</div>
+                        <div style="font-size: 0.75rem; color: var(--primary); font-weight: 700;" id="emailVerifiedBadge">FREE PLAN</div>
                     </div>
-                    <img id="topNavAvatar" src="https://api.dicebear.com/7.x/initials/svg?seed=User" alt="Profile"
-                        width="40" height="40"
-                        style="border-radius: 50%; border: 2px solid white; box-shadow: var(--shadow-sm);">
+                    <div class="avatar" style="width: 44px; height: 44px; border-radius: 10px; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; border: 2px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">MB</div>
                 </div>
             </div>
             <!-- Home Section -->
@@ -97,29 +102,60 @@
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="stat-header">
-                            <span>STORAGE USAGE</span>
+                            <span>STORAGE INFRASTRUCTURE</span>
                             <i data-lucide="database" size="16"></i>
                         </div>
-                        <div class="usage-text"><span id="storageUsedText">0</span> / <span
-                                id="storageLimitText">500</span> MB</div>
-                        <div class="usage-bar">
-                            <div id="storageBar" class="usage-fill"></div>
+                        
+                        <!-- Images Usage -->
+                        <div style="margin-bottom: 1.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem;">
+                                <div style="font-size: 0.75rem; font-weight: 700; color: var(--on-surface-variant);">1. IMAGES QUOTA</div>
+                                <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary);"><span id="storageUsedText">0</span> / 500 MB</div>
+                            </div>
+                            <div class="usage-bar" style="margin: 0;">
+                                <div id="storageBar" class="usage-fill"></div>
+                            </div>
                         </div>
-                        <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 0.5rem;"><strong
-                                id="storagePercent" style="color: var(--on-surface);">0</strong>% used</p>
+
+                        <!-- Videos & Docs -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem;">
+                                <div style="font-size: 0.75rem; font-weight: 700; color: var(--on-surface-variant);">2. VIDEOS & DOCS</div>
+                                <div style="font-size: 0.85rem; font-weight: 700; color: #a855f7;"><span id="mediaStorageUsedText">0</span> / 500 MB</div>
+                            </div>
+                            <div class="usage-bar" style="margin: 0; background: rgba(168, 85, 247, 0.1);">
+                                <div id="mediaStorageBar" class="usage-fill" style="background: #a855f7; width: 0%;"></div>
+                            </div>
+                        </div>
                     </div>
+
                     <div class="stat-card">
                         <div class="stat-header">
-                            <span>BANDWIDTH USAGE</span>
+                            <span>BANDWIDTH DELIVERY</span>
                             <i data-lucide="wifi" size="16"></i>
                         </div>
-                        <div class="usage-text"><span id="bandwidthUsedText">0</span> / <span
-                                id="bandwidthLimitText">10</span> GB</div>
-                        <div class="usage-bar">
-                            <div id="bandwidthBar" class="usage-fill" style="background: #fbbf24; width: 0%;"></div>
+                        
+                        <!-- Image Bandwidth -->
+                        <div style="margin-bottom: 1.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem;">
+                                <div style="font-size: 0.75rem; font-weight: 700; color: var(--on-surface-variant);">CDN PERFORMANCE</div>
+                                <div style="font-size: 0.85rem; font-weight: 700; color: #10b981;">UNLIMITED</div>
+                            </div>
+                            <div class="usage-bar" style="margin: 0; background: rgba(16, 185, 129, 0.1);">
+                                <div class="usage-fill" style="background: #10b981; width: 100%;"></div>
+                            </div>
                         </div>
-                        <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 0.5rem;"><strong
-                                id="bandwidthPercent" style="color: var(--on-surface);">0</strong>% used</p>
+
+                        <!-- Media Bandwidth -->
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem;">
+                                <div style="font-size: 0.75rem; font-weight: 700; color: var(--on-surface-variant);">MEDIA DELIVERY</div>
+                                <div style="font-size: 0.85rem; font-weight: 700; color: var(--google-yellow);"><span id="bandwidthUsedText">0</span> / 2 GB</div>
+                            </div>
+                            <div class="usage-bar" style="margin: 0; background: var(--surface-alt); border-radius: 100px; height: 10px; overflow: hidden;">
+                                <div id="bandwidthBar" class="usage-fill" style="background: var(--google-yellow); width: 0%; border-radius: 100px;"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -155,23 +191,23 @@
                         <span>INFRASTRUCTURE HEALTH</span>
                         <i data-lucide="activity" size="16"></i>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
                         <div class="health-item">
-                            <div class="health-dot status-online"></div>
+                            <div class="health-dot" style="background: var(--google-green);"></div>
                             <div class="health-info">
                                 <span class="health-label">API Cluster</span>
                                 <span class="health-status">Operational</span>
                             </div>
                         </div>
                         <div class="health-item">
-                            <div class="health-dot status-online"></div>
+                            <div class="health-dot" style="background: var(--google-green);"></div>
                             <div class="health-info">
                                 <span class="health-label">Global CDN</span>
-                                <span class="health-status">99.9% Uptime</span>
+                                <span class="health-status">99.9% Up</span>
                             </div>
                         </div>
                         <div class="health-item">
-                            <div class="health-dot status-online"></div>
+                            <div class="health-dot" style="background: var(--google-green);"></div>
                             <div class="health-info">
                                 <span class="health-label">Storage (US-C1)</span>
                                 <span class="health-status">Active</span>
@@ -191,6 +227,75 @@
                         <p
                             style="text-align: center; color: var(--on-surface-variant); padding: 3rem; font-weight: 500;">
                             No images uploaded yet.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Videos Section -->
+            <section id="section-videos" class="dashboard-section">
+                <!-- Video Usage -->
+                <div class="stats-grid" style="margin-bottom: 2rem;">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>VIDEO STORAGE (BYOS)</span>
+                            <i data-lucide="hard-drive" size="16"></i>
+                        </div>
+                        <div class="usage-text"><span id="videoStorageUsedText">0</span> / 500 MB</div>
+                        <div class="usage-bar">
+                            <div id="videoStorageBar" class="usage-fill" style="background: #a855f7;"></div>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 0.5rem;">Dedicated Appwrite Storage</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>VIDEO BANDWIDTH</span>
+                            <i data-lucide="zap" size="16"></i>
+                        </div>
+                        <div class="usage-text"><span id="videoBandwidthText">0</span> / 2 GB</div>
+                        <div class="usage-bar">
+                            <div id="videoBandwidthBar" class="usage-fill" style="background: #22c55e;"></div>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 0.5rem;">CF Worker Proxy (VDN)</p>
+                    </div>
+                </div>
+
+                <div id="videoDropZone" class="upload-section" style="border-color: #a855f7; background: rgba(168, 85, 247, 0.02);">
+                    <div style="color: #a855f7; margin-bottom: 1rem;"><i data-lucide="film" size="48"></i></div>
+                    <h3>Fast Video Upload</h3>
+                    <p style="font-size: 0.95rem; color: var(--on-surface-variant);">MP4, MOV, AVI support (Max 500MB)</p>
+                    <input type="file" id="videoFileInput" hidden accept="video/mp4,video/quicktime,video/x-msvideo">
+                </div>
+
+                <div class="file-list" style="margin-top: 2rem;">
+                    <h3 style="margin-bottom: 1rem;">Video Library</h3>
+                    <div id="videoList">
+                        <p style="text-align: center; color: var(--on-surface-variant); padding: 3rem; font-weight: 500;">
+                            No videos hosted yet.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Documents Section -->
+            <section id="section-docs" class="dashboard-section">
+                <div class="stat-card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <div>
+                            <h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 800; color:var(--on-surface);">Document Hosting</h2>
+                            <p style="color: var(--on-surface-variant); font-size: 0.9rem;">Upload PDFs, Folder archives, and static documents up to 500MB.</p>
+                        </div>
+                        <label class="btn btn-primary" style="cursor: pointer;">
+                            <i data-lucide="upload-cloud"></i> Upload Document
+                            <input type="file" id="docUploadInput" style="display: none;" multiple>
+                        </label>
+                    </div>
+
+                    <div id="docList" class="asset-grid">
+                        <div class="empty-state" style="grid-column: 1/-1; text-align: center; padding: 4rem 2rem;">
+                            <div style="width: 64px; height: 64px; background: var(--surface-alt); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                                <i data-lucide="file-text" size="32" style="color: var(--on-surface-variant);"></i>
+                            </div>
+                            <p style="color: var(--on-surface-variant); font-weight: 500;">No documents found. Start by uploading one!</p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -239,28 +344,37 @@
 
             <!-- Custom Modal for API Key -->
             <div id="keyModal" class="modal-overlay"
-                style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+                style="display: none; position: fixed; inset: 0; background: rgba(32,33,36,0.6); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
                 <div class="modal-content"
-                    style="background: var(--surface); padding: 2.5rem; border-radius: 20px; width: 450px; box-shadow: var(--shadow-xl); border: 1px solid var(--outline-variant);">
-                    <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--on-surface);">
-                        New API Key</h3>
-                    <p style="color: var(--on-surface-variant); font-size: 0.95rem; margin-bottom: 2rem;">Give your key
-                        a label to easily identify it later.</p>
+                    style="background: var(--surface); padding: 3rem; border-radius: var(--radius-lg); width: 500px; max-width: 95vw; box-shadow: var(--shadow-xl); border: 1px solid var(--outline-variant);">
+                    <h3 style="font-size: 1.5rem; color: var(--on-surface); margin-bottom: 0.5rem;">New API Key</h3>
+                    <p style="color: var(--on-surface-variant); font-size: 0.9rem; margin-bottom: 2rem;">Label your key for environment tracking.</p>
                     <div class="form-group" style="margin-bottom: 2rem;">
-                        <label style="font-weight: 600; font-size: 0.9rem; color: var(--on-surface);">Key Label</label>
-                        <input type="text" id="keyLabelInput" class="form-input" placeholder="e.g. Production Node"
-                            style="width: 100%; box-sizing: border-box; margin-top: 0.5rem; margin-bottom: 1rem;">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: var(--on-surface);">Key Label</label>
+                        <input type="text" id="keyLabelInput" class="form-input" placeholder="e.g. Production Cluster"
+                            style="width: 100%; box-sizing: border-box; margin-top: 0.5rem; margin-bottom: 1.25rem; border-radius: var(--radius-sm);">
 
-                        <label style="font-weight: 600; font-size: 0.9rem; color: var(--on-surface);">Expires In
-                            (Days)</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                            <div>
+                                <label style="font-weight: 600; font-size: 0.8rem; color: var(--on-surface);">Allowed Domains</label>
+                                <input type="text" id="keyAllowedDomains" class="form-input" placeholder="*.example.com"
+                                    style="width: 100%; box-sizing: border-box; margin-top: 0.4rem; font-size: 0.8rem; border-radius: var(--radius-sm);">
+                            </div>
+                            <div>
+                                <label style="font-weight: 600; font-size: 0.8rem; color: var(--on-surface);">Allowed IPs</label>
+                                <input type="text" id="keyAllowedIPs" class="form-input" placeholder="Any / 0.0.0.0"
+                                    style="width: 100%; box-sizing: border-box; margin-top: 0.4rem; font-size: 0.8rem; border-radius: var(--radius-sm);">
+                            </div>
+                        </div>
+
+                        <label style="font-weight: 600; font-size: 0.85rem; color: var(--on-surface);">Expires In (Days)</label>
                         <input type="number" id="keyExpiryInput" class="form-input"
-                            placeholder="Leave blank for no expiry" min="1"
-                            style="width: 100%; box-sizing: border-box; margin-top: 0.5rem;">
+                            placeholder="Never" min="1"
+                            style="width: 100%; box-sizing: border-box; margin-top: 0.5rem; border-radius: var(--radius-sm);">
                     </div>
                     <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                        <button id="closeModalBtn" class="btn copy-btn">Cancel</button>
-                        <button id="confirmKeyBtn" class="btn btn-primary" style="padding: 0.75rem 1.5rem;">Generate
-                            Key</button>
+                        <button id="closeModalBtn" class="btn btn-secondary">Cancel</button>
+                        <button id="confirmKeyBtn" class="btn btn-primary">Generate</button>
                     </div>
                 </div>
             </div>
@@ -357,28 +471,27 @@
 
                 <!-- Plan info banner -->
                 <div id="storagePlanBanner"
-                    style="margin-bottom:1.5rem;padding:1.25rem 1.5rem;border-radius:14px;background:linear-gradient(135deg,rgba(37,99,235,0.1),rgba(77,142,255,0.05));border:1px solid rgba(77,142,255,0.2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
-                    <div style="display:flex;align-items:center;gap:1rem;">
+                    style="margin-bottom:2rem;padding:1.5rem;border-radius:var(--radius-lg);background:var(--primary-bg);border:1px solid var(--primary-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;">
+                    <div style="display:flex;align-items:center;gap:1.25rem;">
                         <div
-                            style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#4f8eff);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                            <i data-lucide="database" size="20" style="color:white;"></i>
+                            style="width:48px;height:48px;border-radius:12px;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i data-lucide="database" size="24" style="color:white;"></i>
                         </div>
                         <div>
-                            <div style="font-weight:700;font-size:1rem;color:var(--on-surface);" id="planBannerTitle">
+                            <div style="font-weight:700;font-size:1.1rem;color:var(--on-surface);" id="planBannerTitle">
                                 ImgNodus Storage — Free Plan</div>
-                            <div style="font-size:0.82rem;color:var(--on-surface-variant);margin-top:2px;"
+                            <div style="font-size:0.875rem;color:var(--on-surface-variant);margin-top:2px;"
                                 id="planBannerDesc">500 MB storage · 10 GB/mo bandwidth · Managed by ImgNodus</div>
                         </div>
                     </div>
-                    <div style="display:flex;gap:0.75rem;align-items:center;">
+                    <div style="display:flex;gap:1rem;align-items:center;">
                         <span id="planStatusPill"
-                            style="padding:0.35rem 0.9rem;border-radius:999px;font-size:0.75rem;font-weight:700;background:rgba(34,197,94,0.12);color:#22c55e;display:flex;align-items:center;gap:0.4rem;">
+                            style="padding:0.4rem 1rem;border-radius:100px;font-size:0.75rem;font-weight:700;background:var(--secondary-light);color:var(--secondary);display:flex;align-items:center;gap:0.5rem;border: 1px solid var(--secondary);">
                             <span
-                                style="width:6px;height:6px;background:#22c55e;border-radius:50%;display:inline-block;animation:ping 1.5s ease-in-out infinite;"></span>
+                                style="width:8px;height:8px;background:var(--secondary);border-radius:50%;display:inline-block;animation:pulse 2s infinite;"></span>
                             Active
                         </span>
-                        <a href="index.html#pricing" id="upgradePlanBtn" class="btn btn-primary"
-                            style="padding:0.5rem 1.1rem;font-size:0.82rem;font-weight:700;display:flex;align-items:center;gap:0.4rem;">
+                        <a href="index.html#pricing" id="upgradePlanBtn" class="btn btn-primary">
                             <i data-lucide="zap" size="14"></i> Upgrade to Pro
                         </a>
                     </div>
@@ -665,6 +778,20 @@
                                         visual quality and minimized file size.</p>
                                 </div>
                             </div>
+
+                            <div style="display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: var(--surface-alt); border-radius: 12px; margin-bottom: 2rem; border: 1px solid var(--outline-variant);">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 700; color: var(--on-surface);">Enable NSFW Content Mode</div>
+                                    <div style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 0.25rem;">
+                                        If enabled, images will bypass AI scanning and be hosted via our high-privacy cluster (dc.imgnodus.com).
+                                    </div>
+                                </div>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="infraNsfw">
+                                    <span class="slider"></span>
+                                </div>
+                            </div>
+
                             <button type="submit" class="btn btn-primary" id="saveInfraSettingsBtn"
                                 style="padding: 0.75rem 1.5rem;">Save Infrastructure Settings</button>
                         </form>
@@ -1192,6 +1319,50 @@
             setTimeout(remove, 5000);
         };
     </script>
+    <style>
+        .dash-help-widget {
+            position: fixed; bottom: 85px; right: 20px; width: 380px; height: 500px;
+            background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            display: none; flex-direction: column; overflow: hidden; z-index: 9999;
+            border: 1px solid #e2e8f0; transition: all 0.3s ease; transform: translateY(20px); opacity: 0;
+        }
+        .dash-help-widget.active { display: flex; transform: translateY(0); opacity: 1; }
+        .dash-help-header { padding: 1rem 1.25rem; background: #1e293b; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .dash-help-body { flex: 1; padding: 1.25rem; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
+        .dash-help-input { padding: 1rem; border-top: 1px solid #e2e8f0; background: white; }
+        .dash-input-box { display: flex; gap: 8px; align-items: center; background: #f1f5f9; padding: 6px 12px; border-radius: 12px; }
+        .dash-input-box input { flex: 1; border: none; background: transparent; padding: 8px 0; outline: none; font-size: 0.9rem; }
+        .dash-help-fab { position: fixed; bottom: 20px; right: 20px; background: #2563eb; color: white; padding: 12px 24px; border-radius: 999px; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 15px rgba(37,99,235,0.3); z-index: 9998; font-weight: 700; transition: transform 0.2s; }
+        .dash-help-fab:hover { transform: scale(1.05); }
+        .dim-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10001; display: none; backdrop-filter: blur(4px); }
+        .dim-overlay.active { display: block; }
+        .walkthrough-step-banner { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 12px 24px; border-radius: 999px; display: none; align-items: center; gap: 12px; z-index: 10002; box-shadow: 0 10px 40px rgba(0,0,0,0.2); border: 2px solid #2563eb; }
+        .walkthrough-step-banner.active { display: flex; }
+        .visual-cursor { position: fixed; width: 32px; height: 32px; background: rgba(37,99,235,0.4); border: 2px solid #2563eb; border-radius: 50%; pointer-events: none; z-index: 10003; display: none; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 20px rgba(37,99,235,0.4); }
+        .glow-step { box-shadow: 0 0 25px #2563eb !important; border: 2px solid #2563eb !important; transition: box-shadow 0.3s !important; }
+        .practical-badge { font-size: 0.65rem; background: rgba(37,99,235,0.1); color: #2563eb; padding: 2px 8px; border-radius: 4px; margin-left: auto; }
+        [data-theme="dark"] .dash-help-widget { background: #0f172a; border-color: #1e293b; }
+        [data-theme="dark"] .dash-help-body { background: #020617; }
+        [data-theme="dark"] .dash-help-input { background: #0f172a; border-color: #1e293b; }
+        [data-theme="dark"] .dash-input-box { background: #1e293b; color: white; }
+        [data-theme="dark"] .dash-input-box input { color: white; }
+        
+        .dash-add-btn, .dash-send-btn {
+            background: none; border: none; cursor: pointer; color: #2563eb; display: flex; align-items: center; justify-content: center;
+        }
+        .dash-send-btn { opacity: 0.7; transition: opacity 0.2s; }
+        .dash-send-btn:hover { opacity: 1; }
+        
+        .dash-help-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .dash-help-chip { 
+            padding: 8px 14px; background: white; border: 1px solid #e2e8f0; border-radius: 100px; 
+            font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; 
+            color: #1e293b; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .dash-help-chip:hover { border-color: #2563eb; color: #2563eb; background: rgba(37,99,235,0.05); transform: translateY(-1px); }
+        [data-theme="dark"] .dash-help-chip { background: #1e293b; border-color: #334155; color: #f8fafc; }
+        [data-theme="dark"] .dash-help-chip:hover { border-color: #60a5fa; color: #60a5fa; }
+    </style>
     <!-- Help & Support Widget (Bottom Right) -->
     <div class="dash-help-widget" id="dashHelpWindow">
         <div class="dash-help-header">
@@ -1205,9 +1376,9 @@
             </div>
         </div>
         <div class="dash-help-body" id="dashHelpBody">
-            <div class="concierge-welcome" id="conciergeWelcome">
-                <h2>Hello there! 👋</h2>
-                <p>I can help you navigate the dashboard or answer technical questions. Type <strong>/help</strong> to see what I can do.</p>
+            <div class="concierge-welcome" id="conciergeWelcome" style="text-align: center; padding: 1rem 0;">
+                <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: var(--on-surface);">Hello there! 👋</h3>
+                <p style="font-size: 0.85rem; color: var(--on-surface-variant); line-height: 1.5;">I am your AI assistant. Type <strong>/help</strong> to see how I can automate your workflow.</p>
             </div>
         </div>
         <div class="dash-help-input">
@@ -1234,6 +1405,78 @@
     <!-- Interactive Cursor -->
     <div id="visualCursor" class="visual-cursor"></div>
 
+    <script>
+        // Production-Grade Ultra-Fast Navigation Fix
+        (function() {
+            function fastSwitch(sectionId) {
+                console.log('Fast-switching to:', sectionId);
+                const sections = document.querySelectorAll('.dashboard-section');
+                const navItems = document.querySelectorAll('.nav-item');
+                
+                let found = false;
+                sections.forEach(s => {
+                    const isTarget = s.id === 'section-' + sectionId;
+                    s.style.display = isTarget ? 'block' : 'none';
+                    s.classList.toggle('active', isTarget);
+                    if (isTarget) found = true;
+                });
+
+                navItems.forEach(item => {
+                    const itemSection = item.getAttribute('data-section');
+                    if (itemSection) {
+                        item.classList.toggle('active', itemSection === sectionId);
+                    }
+                });
+
+                if (!found && sectionId !== 'home') fastSwitch('home');
+                else window.location.hash = sectionId;
+            }
+
+            // Bind to all data-section elements immediately
+            document.addEventListener('click', (e) => {
+                const trigger = e.target.closest('[data-section]');
+                if (trigger) {
+                    e.preventDefault();
+                    fastSwitch(trigger.getAttribute('data-section'));
+                }
+            });
+
+            // Handle hash change
+            window.addEventListener('hashchange', () => {
+                const section = window.location.hash.slice(1) || 'home';
+                fastSwitch(section);
+            });
+
+            // Initial route
+            const initialHash = window.location.hash.slice(1);
+            if (initialHash) fastSwitch(initialHash);
+            
+            // Expose globally
+            window.switchSection = fastSwitch;
+
+            // Global Logout Fallback
+            window.handleGlobalLogout = async function() {
+                if (confirm("Are you sure you want to log out?")) {
+                    try {
+                        const { auth } = await import('./js/firebase-config.js');
+                        const { signOut } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js');
+                        await signOut(auth);
+                        window.location.href = 'index.html';
+                    } catch (e) {
+                        window.location.href = 'index.html';
+                    }
+                }
+            };
+
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.handleGlobalLogout();
+                });
+            }
+        })();
+    </script>
     <script type="module" src="js/dashboard.js" defer></script>
     <script type="module" src="js/dashboard-assistant.js"></script>
     <script src="js/cookie-consent.js"></script>

@@ -116,14 +116,50 @@ export async function uploadImage(file, folder = 'root', useApi = false, apiKey 
     // 3. APPLY INFRASTRUCTURE SETTINGS
     let infraAutoWebp = true;
     let infraCompression = 85;
+    let hostingNSFW = false;
     try {
         const userDoc = await getDoc(doc(db, "users", user.uid));
         if (userDoc.exists()) {
             const data = userDoc.data();
             infraAutoWebp = data.infraAutoWebp !== false;
             infraCompression = data.infraCompression || 85;
+            hostingNSFW = data.hostingNSFW === true;
         }
     } catch(e) {}
+
+    // Special Case: NSFW / High-Privacy Hosting
+    if (hostingNSFW) {
+        onStatus({ type: 'uploading', message: 'Routing to High-Privacy DC cluster...' });
+        
+        // We use the Appwrite cluster for NSFW to bypass GCP standard scans
+        const formData = new FormData();
+        formData.append('fileId', 'unique()');
+        formData.append('file', file);
+        formData.append('permissions[]', 'read("any")');
+
+        const env = window._env_;
+        const uploadUrl = `${env.APPWRITE_ENDPOINT || "https://nyc.cloud.appwrite.io/v1"}/storage/buckets/69de2e01002d45c83374/files`;
+
+        const response = await fetch(uploadUrl, {
+            method: 'POST',
+            headers: {
+                'X-Appwrite-Project': env.APPWRITE_PROJECT,
+                'X-Appwrite-Key': env.APPWRITE_KEY
+            },
+            body: formData
+        });
+
+        if (!response.ok) throw new Error("Private host upload failed");
+
+        const data = await response.json();
+        return {
+            url: `https://dc.imgnodus.com/v1/view/69de2e01002d45c83374/${data.$id}`,
+            name: data.name,
+            size: data.sizeOriginal,
+            folder: folder === 'root' ? '' : folder,
+            isNSFW: true
+        };
+    }
 
     let finalFile = file;
     // If Auto-WebP is active, we can pre-optimize locally to save bandwidth
@@ -131,9 +167,6 @@ export async function uploadImage(file, folder = 'root', useApi = false, apiKey 
         onStatus({ type: 'optimizing', message: 'Converting to WebP locally...' });
         const webpBlob = await convertToWebP(file, infraCompression / 100);
         finalFile = new File([webpBlob], file.name.replace(/\.[^/.]+$/, "") + ".webp", { type: 'image/webp' });
-    } else {
-        // Just compress potentially
-        // For simplicity, we just use the user's file or the API will handle it
     }
 
     onStatus({ type: 'uploading', message: 'Sending to node...' });
@@ -144,7 +177,7 @@ export async function uploadImage(file, folder = 'root', useApi = false, apiKey 
     formData.append('infraAutoWebp', infraAutoWebp);
     formData.append('infraCompression', infraCompression);
     
-    const apiUrl = 'https://imgnodus-api-411853553644.us-central1.run.app/v1/upload';
+    const apiUrl = `${window._env_?.API_IMG || 'https://imgnodus-api-411853553644.us-central1.run.app/v1'}/upload`;
     
     const headers = {};
     if (apiKey) {
